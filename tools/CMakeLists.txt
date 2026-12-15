@@ -24,9 +24,18 @@ target_link_libraries(benchcomposite PRIVATE Qt6::Core Qt6::Gui driftengine drif
 drift_copy_effects(benchcomposite)
 drift_copy_transitions(benchcomposite)
 
-add_executable(benchhdr benchhdr.cpp)
+add_executable(benchhdr benchhdr.cpp
+    ${CMAKE_SOURCE_DIR}/src/playback/preview/CompositorService.cpp
+    ${CMAKE_SOURCE_DIR}/src/playback/PlaybackClock.cpp
+    ${CMAKE_SOURCE_DIR}/src/playback/stats/PerfLog.cpp
+    ${CMAKE_SOURCE_DIR}/src/playback/stats/PlaybackStats.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/platform/ProcessMemory.cpp)
 target_include_directories(benchhdr PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(benchhdr PRIVATE Qt6::Core Qt6::Gui driftengine driftcore)
+target_compile_definitions(benchhdr PRIVATE
+    DRIFT_BENCH_EFFECTS_DIR="${CMAKE_SOURCE_DIR}/effects"
+    DRIFT_BENCH_TRANSITIONS_DIR="${CMAKE_SOURCE_DIR}/transitions"
+    DRIFT_BENCH_FONTS_DIR="${CMAKE_SOURCE_DIR}/fonts")
 drift_copy_effects(benchhdr)
 drift_copy_transitions(benchhdr)
 

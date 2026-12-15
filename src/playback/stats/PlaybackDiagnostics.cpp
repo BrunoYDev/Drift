@@ -211,6 +211,8 @@ QVariantMap PlaybackDiagnostics::benchmarkClip(const QString &path, const QSize 
         out.insert(QStringLiteral("colorSignal"), tel.colorSignal);
         out.insert(QStringLiteral("toneMapMode"), tel.toneMapMode);
         out.insert(QStringLiteral("fallbackReason"), tel.fallbackReason);
+        out.insert(QStringLiteral("workingColorSpace"), tel.workingColorSpace);
+        out.insert(QStringLiteral("floatTarget"), tel.floatTarget);
         out.insert(QStringLiteral("importLatencyMs"), tel.importLatencyMs);
     }
     return out;
@@ -388,11 +390,13 @@ QString PlaybackDiagnostics::formatPlainText(const QVariantMap &info)
         out += QStringLiteral("- Preview upload: %1\n")
                    .arg(b.value(QStringLiteral("uploadPath")).toString());
         if (b.value(QStringLiteral("uploadBitDepth")).toInt() > 0) {
-            out += QStringLiteral("- Video precision: %1-bit source / %2-bit upload (%3, %4, toneMap=%5, import=%6 ms)\n")
+            const QString workingSpace = b.value(QStringLiteral("workingColorSpace")).toString();
+            out += QStringLiteral("- Video precision: %1-bit source / %2-bit upload (%3, %4%5, toneMap=%6, import=%7 ms)\n")
                        .arg(b.value(QStringLiteral("sourceBitDepth")).toInt())
                        .arg(b.value(QStringLiteral("uploadBitDepth")).toInt())
                        .arg(b.value(QStringLiteral("pixelFormat")).toString(),
                             b.value(QStringLiteral("colorSignal")).toString(),
+                            workingSpace.isEmpty() ? QString() : QStringLiteral(", space=%1").arg(workingSpace),
                             b.value(QStringLiteral("toneMapMode")).toString())
                        .arg(b.value(QStringLiteral("importLatencyMs")).toDouble(), 0, 'f', 2);
             const QString fallback = b.value(QStringLiteral("fallbackReason")).toString();

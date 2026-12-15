@@ -15,6 +15,9 @@
 
 namespace drift {
 class BakeReaderPool;
+namespace hdr {
+struct LinearRec2020Frame;
+}
 }
 
 // What prepare() last asked of each clip's frame history, so past frames are decoded only when the
@@ -160,6 +163,13 @@ public:
 
     QImage compositeAt(drift::TimeUs timelineUs) const;
     QImage compositeAt(drift::TimeUs timelineUs, const RenderOptions &options) const;
+
+    // Typed float HDR composite in linear Rec.2020 absolute luminance (cd/m^2, nits).
+    // Requires an HDR10 project (Project::isHdr()) and float GL targets; rejects unsupported
+    // HDR paths explicitly instead of silently truncating or tone mapping.
+    bool compositeLinearRec2020At(drift::TimeUs timelineUs, const RenderOptions &options,
+                                  drift::hdr::LinearRec2020Frame &out,
+                                  QString *errorOut = nullptr) const;
 
     // Composite and leave the frame on the GPU. Returns an invalid handle when
     // OpenGL is unavailable, in which case callers should use compositeAt.

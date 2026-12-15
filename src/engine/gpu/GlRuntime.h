@@ -60,6 +60,13 @@ namespace drift::gl {
 class D3d11GlInterop;
 #endif
 
+struct TargetColorDomain
+{
+    bool hdrLinearRec2020 = false;
+    double sdrWhiteNits = 203.0;
+    bool operator==(const TargetColorDomain &) const = default;
+};
+
 struct FrameHistoryStore;
 
 // A framebuffer plus its size. Owns the FBO; hand it back to GlRuntime with
@@ -349,6 +356,10 @@ public:
     // tile without this, so two scrubs of the same timestamp would not match.
     QImage readTarget(const GlTarget &target);
 
+    // glFinish then read an unclamped float RGBA target (e.g. GL_RGBA16F linear Rec.2020 nits)
+    // as top-to-bottom 4-float pixels.
+    bool readLinearTarget(const GlTarget &target, std::vector<float> &rgbaOut);
+
     // Export NV12 ring. Convert the composited (premultiplied) canvas to BT.709
     // limited NV12 and pack into a PIXEL_PACK_BUFFER without waiting. `slot` is
     // 0 .. kExportNv12Slots-1. The GL context must be current (call from exec()).
@@ -432,12 +443,30 @@ public:
         QString uploadPath;
         QString toneMapMode;
         QString fallbackReason;
+        QString workingColorSpace;
         double importLatencyMs = 0.0;
         bool isHardwareDecode = false;
         bool hasColorConflicts = false;
+        bool floatTarget = false;
     };
     static VideoPreviewTelemetry lastVideoPreviewTelemetry();
     static void restoreVideoPreviewTelemetry(const VideoPreviewTelemetry &telemetry);
+
+    struct MemoryTelemetry
+    {
+        size_t pooledTargetCount = 0;
+        size_t pooledTargetBytes = 0;
+        size_t imageUploadCount = 0;
+        size_t imageUploadBytes = 0;
+        size_t videoSourceCacheCount = 0;
+        size_t videoSourceCacheBytes = 0;
+        size_t uploadSlotCount = 0;
+        size_t uploadSlotBytes = 0;
+        size_t presentRingBytes = 0;
+        size_t totalTrackedGpuBytes = 0;
+    };
+    // GL-thread snapshot of bounded GPU pools/caches; safe from any thread via exec().
+    MemoryTelemetry memoryTelemetry();
 
     // Outcome of the last bring-up attempt. Safe from any thread, and never starts
     // one itself — call available() first if you want an attempt made rather than a
@@ -567,6 +596,11 @@ private:
         int colorKind = 0;
         int chromaLocation = 0;
         int effectivePixFmt = 0;
+        bool hdrLinearRec2020 = false;
+        qint64 sdrWhiteNitsMilli = 203000;
+        bool floatColor = false;
+        VideoPreviewTelemetry telemetry;
+        PreviewUploadPath uploadPath = PreviewUploadPath::None;
         GlTarget target;
     };
     std::list<CachedVideoSource> m_videoSourceLru;
@@ -647,6 +681,8 @@ private:
     int m_cudaTexH = 0;
     bool m_cudaImportFailed = false;
     bool m_cuda10ImportFailed = false;
+    QString m_cudaDeclineReason;
+    QString m_cuda10DeclineReason;
     // Consecutive map/copy refusals. Cleared by any frame that lands; interop only latches off
     // once this many in a row say the driver is not going to cooperate.
     int m_cudaCopyFailures = 0;
@@ -694,9 +730,16 @@ private:
 
     friend GLuint cachedUploadTexture(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QImage &image);
     friend GlTarget promoteVideoFrameToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl,
-                                                    const PreviewVideoFrame &frame);
+                                                    const PreviewVideoFrame &frame,
+                                                    const TargetColorDomain &domain);
     friend GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
-                                              const PreviewVideoFrame &frame);
+                                              const PreviewVideoFrame &frame,
+                                              const TargetColorDomain &domain);
+    friend GlTarget promoteImageToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QImage &image,
+                                         const QSize &fallbackSize, const TargetColorDomain &domain);
+    friend GlTarget promoteImageToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl,
+                                               const QImage &image, const QSize &fallbackSize,
+                                               const TargetColorDomain &domain);
 };
 
 GlRuntime &runtime();
@@ -783,27 +826,40 @@ GLuint uploadAudioTexture(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QStrin
 
 // Upload a QImage into a pooled FBO, so sources, intermediate buffers and the
 // canvas all share one texture orientation. A null image becomes transparent
-// black at fallbackSize.
+// black at fallbackSize. When domain.hdrLinearRec2020 is true, promotes sRGB to
+// premultiplied linear Rec.2020 absolute nits in GL_RGBA16F.
 GlTarget promoteImageToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QImage &image,
-                              const QSize &fallbackSize);
+                              const QSize &fallbackSize, const TargetColorDomain &domain = {});
 
 // Like promoteImageToTarget, but reuses a cached GL texture when QImage::cacheKey
 // matches a recent upload (decoder/still cache hits). Always returns a fresh
 // pooled FBO the caller may mutate and release.
 GlTarget promoteImageToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QImage &image,
-                                    const QSize &fallbackSize);
+                                    const QSize &fallbackSize, const TargetColorDomain &domain = {});
 
-// Preview video → RGBA FBO. Hardware CUDA and VAAPI frames stay on the GPU — CUDA copies
-// into the pooled textures on the decoder's own stream, VAAPI imports its dma-buf directly;
-// everything else uploads NV12 through a pooled PBO. Colour and display rotation are applied
-// in the convert shader.
+// Promotes an SDR sRGB GL target (straight or premultiplied) to a premultiplied linear Rec.2020
+// absolute-nits GL_RGBA16F target. Consumes `sdrTarget` (releases it back to `rt`).
+GlTarget promoteSdrTargetToHdr(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &&sdrTarget,
+                               double sdrWhiteNits);
+
+// Post-composition SDR preview tone mapping from a premultiplied linear Rec.2020 nits GL_RGBA16F
+// target into an SDR RGBA8 target (premultiplied sRGB Rec.709 [0, 1]).
+bool toneMapHdrTargetToSdr(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GlTarget &hdrTarget,
+                           GlTarget &sdrDest, double sdrWhiteNits);
+
+// Preview video → RGBA FBO (RGBA8 in SDR, or RGBA16F linear Rec.2020 nits in HDR).
+// Hardware CUDA and VAAPI frames stay on the GPU — CUDA copies into the pooled textures
+// on the decoder's own stream, VAAPI imports its dma-buf directly; everything else uploads
+// through a pooled PBO. Colour and display rotation are applied in the convert shader.
 GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
-                                   const PreviewVideoFrame &frame);
+                                   const PreviewVideoFrame &frame,
+                                   const TargetColorDomain &domain = {});
 
 // promoteVideoFrameToTarget through the video source cache while GlRuntime::cacheVideoSources
 // is set; with it clear, the cache is emptied and this is the plain promote.
 GlTarget promoteVideoFrameToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl,
-                                         const PreviewVideoFrame &frame);
+                                         const PreviewVideoFrame &frame,
+                                         const TargetColorDomain &domain = {});
 
 void setPackageUniforms(QOpenGLShaderProgram *program, const drift::GpuEffectDefinition &gpu,
                         const QMap<QString, QVariant> &parameters, const QSize &resolution,

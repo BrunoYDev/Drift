@@ -134,7 +134,7 @@ AVPixelFormat hwGetFormat(AVCodecContext *ctx, const AVPixelFormat *pixFmts)
 
     for (const AVPixelFormat *p = pixFmts; *p != AV_PIX_FMT_NONE; ++p) {
         if (*p == prefer) {
-            if (request->maxSurfaces > 0)
+            if (request && request->maxSurfaces > 0)
                 fitHwSurfacePool(ctx, *p, request);
 
                 const AVPixelFormat streamSwFmt =
@@ -2084,14 +2084,17 @@ bool ClipReader::advanceVideoTo(drift::TimeUs sourceUs, bool *hwFailure,
             m_lastVideoPtsUs = ptsUs;
             g_videoFramesDecoded.fetch_add(1, std::memory_order_relaxed);
 
-            if (m_hwAccelActive && m_streamColorSignal.bitDepth >= 10) {
+            const int expectedDepth = qMax(
+                m_streamColorSignal.bitDepth,
+                pixelFormatBitDepth(m_videoCtx ? m_videoCtx->sw_pix_fmt : AV_PIX_FMT_NONE));
+            if (m_hwAccelActive && expectedDepth >= 10) {
                 const AVPixelFormat swFmt = effectiveFramePixelFormat(decoded);
                 const int swDepth = pixelFormatBitDepth(swFmt);
                 if (swDepth > 0 && swDepth < 10) {
                     const char *fmtName = av_get_pix_fmt_name(swFmt);
                     markHwFailure(
                         QStringLiteral("hardware decoder truncated %1-bit stream to %2-bit surface (%3)")
-                            .arg(m_streamColorSignal.bitDepth)
+                            .arg(expectedDepth)
                             .arg(swDepth)
                             .arg(QString::fromUtf8(fmtName ? fmtName : "unknown")));
                     av_frame_unref(decoded);

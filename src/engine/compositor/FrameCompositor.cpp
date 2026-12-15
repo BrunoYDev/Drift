@@ -1,5 +1,6 @@
 #include "engine/compositor/FrameCompositor.h"
 
+#include "engine/color/HdrFrameConverter.h"
 #include "engine/audio/analysis/AudioFrameAnalysis.h"
 #include "engine/decode/probe/StillImage.h"
 
@@ -1756,14 +1757,16 @@ GpuLayer buildGpuLayer(const drift::Project &project, const drift::Clip &clip,
         rotation = 0.0;
         layer.screenSpace = true;
     } else if (clip.type == drift::ClipType::Composite) {
-        if (const drift::Project *nested = nestedProject(project, clip)) {
-            const NestedScope scope(clip);
-            FrameCompositor::RenderOptions nestedOptions;
-            auto scene = std::make_shared<GpuScene>(
-                buildGpuScene(*nested, clip.timelineToSourceUs(timelineUs), canvasWidth,
-                              canvasHeight, renderScale, nestedOptions, true));
-            if (!scene->items.isEmpty())
-                layer.nested = std::move(scene);
+        if (!project.isHdr()) {
+            if (const drift::Project *nested = nestedProject(project, clip)) {
+                const NestedScope scope(clip);
+                FrameCompositor::RenderOptions nestedOptions;
+                auto scene = std::make_shared<GpuScene>(
+                    buildGpuScene(*nested, clip.timelineToSourceUs(timelineUs), canvasWidth,
+                                  canvasHeight, renderScale, nestedOptions, true));
+                if (!scene->items.isEmpty())
+                    layer.nested = std::move(scene);
+            }
         }
         layer.effects = resolvedClipEffects(clip, clipTimeUs);
     } else {
@@ -1986,6 +1989,19 @@ void liftNestedModels(GpuScene &scene, int compositeIndex, const QSizeF &canvas)
     scene.items.append(lifted);
 }
 
+bool isSupportedHdrClipType(drift::ClipType type)
+{
+    switch (type) {
+    case drift::ClipType::Video:
+    case drift::ClipType::Image:
+    case drift::ClipType::Text:
+    case drift::ClipType::Subtitle:
+        return true;
+    default:
+        return false;
+    }
+}
+
 // `nested` builds a composite's timeline: its layer sits on the parent's canvas, so the project
 // background belongs to the outermost scene alone.
 GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, int width, int height,
@@ -1993,9 +2009,20 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
 {
     GpuScene scene;
     scene.canvasSize = QSize(width, height);
+    scene.colorSpace = project.isHdr()
+        ? GpuScene::ColorSpace::HdrLinearRec2020Nits
+        : GpuScene::ColorSpace::SdrRec709;
+    scene.sdrWhiteNits = project.colorSettings().sdrWhiteNits;
     scene.previewStream = options.stream;
     scene.cacheVideoSources = options.cacheVideoSources;
     scene.scopeReadbackWidth = options.scopeReadbackWidth;
+
+    const auto noteHdrUnsupported = [&scene](const QString &reason) {
+        if (scene.colorSpace == GpuScene::ColorSpace::HdrLinearRec2020Nits
+            && scene.unsupportedReason.isEmpty()) {
+            scene.unsupportedReason = reason;
+        }
+    };
 
     const int projectWidth = project.width();
     const int projectHeight = project.height();
@@ -2005,6 +2032,7 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
     if (nested) {
         scene.backgroundColor = QColor(0, 0, 0, 0);
     } else if (options.editor.active) {
+        noteHdrUnsupported(QStringLiteral("3D editor view is not supported in HDR compositing"));
         // The 3D view looks at the world, not the camera's frame: the project background is what
         // the camera sees behind everything, so it has no place here.
         scene.backgroundColor = QColor(0x30, 0x30, 0x33);
@@ -2012,14 +2040,20 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
         scene.backgroundColor = Qt::black;
         scene.backgroundBlur = true;
         scene.blurStrengthPx = bg.blurStrength;
-        // The bottommost visual frame, decoded once — the CPU path decoded it a
-        // second time here, effects and all.
-        scene.blurSource = bottommostVisualFrame(project, timelineUs, width, height);
+        if (project.isHdr()) {
+            noteHdrUnsupported(QStringLiteral("Blurred background is not supported in HDR compositing"));
+        } else {
+            // The bottommost visual frame, decoded once — the CPU path decoded it a
+            // second time here, effects and all.
+            scene.blurSource = bottommostVisualFrame(project, timelineUs, width, height);
+        }
     } else if (bg.kind == drift::BackgroundKind::Transparent) {
         scene.backgroundColor = QColor(0, 0, 0, 0);
     } else {
         scene.backgroundColor = bg.color.isValid() ? bg.color : QColor(Qt::black);
     }
+    if (!nested && options.maskView.mode != MaskViewMode::Off)
+        noteHdrUnsupported(QStringLiteral("Mask view overlay is not supported in HDR compositing"));
 
     DepthOccluder nearestOccluder;
     QHash<QString, DepthOccluder> occluders;
@@ -2324,6 +2358,16 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
                 // shader's u_time is a pure function of window position, like
                 // u_progress.
                 item.transitionTimeUs = timelineUs - transitionStart;
+                item.transitionKindId = activeTransition->kindId;
+                if (project.isHdr()) {
+                    if (!isSupportedHdrClipType(fromClip->type) || !isSupportedHdrClipType(toClip->type))
+                        noteHdrUnsupported(QStringLiteral("Clip type is not supported in HDR compositing"));
+                    if (activeTransition->kindId != QLatin1String("crossfade")) {
+                        noteHdrUnsupported(
+                            QStringLiteral("Transition '%1' is not supported in HDR compositing")
+                                .arg(activeTransition->kindId));
+                    }
+                }
                 if (const TransitionPresetEntry *def = transitionDefForId(activeTransition->kindId);
                     def && def->gpu.valid) {
                     item.transitionKey = QLatin1String(kTransitionCacheKeyPrefix) + activeTransition->kindId;
@@ -2342,6 +2386,11 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
                 continue;
 
             if (clip.type == drift::ClipType::Adjustment) {
+                if (project.isHdr()
+                    && (clip.adjustmentKind == drift::AdjustmentKind::VideoEffects
+                        || clip.adjustmentKind == drift::AdjustmentKind::Mask)) {
+                    noteHdrUnsupported(QStringLiteral("Adjustment layers are not supported in HDR compositing"));
+                }
                 // An audio adjustment shares the timeline with the visual ones but belongs to the
                 // mixer; rendering it here would blit the canvas for an empty effect chain.
                 if (clip.adjustmentKind != drift::AdjustmentKind::VideoEffects
@@ -2382,6 +2431,10 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
                 continue;
             }
 
+            if (project.isHdr() && !isSupportedHdrClipType(clip.type)) {
+                noteHdrUnsupported(QStringLiteral("Clip type is not supported in HDR compositing"));
+                continue;
+            }
             const bool editingText = !nested && clip.type == drift::ClipType::Text && options.textEdit.active()
                                      && options.textEdit.clipId == clip.id;
             GpuItem item;
@@ -2489,7 +2542,8 @@ bool FrameCompositor::prepareFromBake(drift::TimeUs timelineUs, const RenderOpti
     // A bake is the finished picture at project size: the 3D view, the inline text editor, the mask
     // view and a bypassed effect all need the layers behind it, and a transparent background cannot
     // be stored in it. Bakes are of the main timeline, so an open composite tab never reads them.
-    if (!options.useBakes || !m_project->activeSequenceId().isEmpty() || options.editor.active || options.textEdit.active() || !options.maskView.clipId.isEmpty()
+    if (!options.useBakes || m_project->isHdr() || !m_project->activeSequenceId().isEmpty()
+        || options.editor.active || options.textEdit.active() || !options.maskView.clipId.isEmpty()
         || renderScale > 1.0 + 1e-6 || m_project->background().kind == drift::BackgroundKind::Transparent)
         return false;
 
@@ -2538,7 +2592,7 @@ bool FrameCompositor::prepare(drift::TimeUs timelineUs, const RenderOptions &opt
         return true;
     }
 
-    const AllowProxiesScope proxies(options.allowProxies);
+    const AllowProxiesScope proxies(options.allowProxies && !m_project->isHdr());
     const ExportingScope exporting(options.exporting);
     // One scope per compositor and preview stream: the preview, an export and every thumbnail pass
     // each step their clips' frame histories on their own, so none disturbs another.
@@ -2582,6 +2636,34 @@ QImage FrameCompositor::compositeAt(drift::TimeUs timelineUs, const RenderOption
         return {};
 
     return GpuCompositor::render(scene);
+}
+
+bool FrameCompositor::compositeLinearRec2020At(drift::TimeUs timelineUs, const RenderOptions &options,
+                                               drift::hdr::LinearRec2020Frame &out,
+                                               QString *errorOut) const
+{
+    out = {};
+    if (!m_project) {
+        if (errorOut)
+            *errorOut = QStringLiteral("No project set");
+        return false;
+    }
+    if (!m_project->isHdr()) {
+        if (errorOut)
+            *errorOut = QStringLiteral("Project color mode is SDR; linear Rec.2020 HDR composite requires Hdr10Pq");
+        return false;
+    }
+
+    GpuScene scene;
+    int width = 0;
+    int height = 0;
+    double renderScale = 1.0;
+    if (!prepare(timelineUs, options, &scene, &width, &height, &renderScale)) {
+        if (errorOut)
+            *errorOut = QStringLiteral("Failed to prepare HDR scene");
+        return false;
+    }
+    return GpuCompositor::renderLinearRec2020(scene, out, errorOut);
 }
 
 GpuFrameTexture FrameCompositor::compositeToTextureAt(drift::TimeUs timelineUs,

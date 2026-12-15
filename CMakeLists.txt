@@ -971,6 +971,8 @@ add_library(driftengine STATIC
     src/engine/color/HdrColorMath.h
     src/engine/color/HdrFrameConverter.h
     src/engine/color/HdrFrameConverter.cpp
+    src/engine/color/HdrReferenceCompositor.h
+    src/engine/color/HdrReferenceCompositor.cpp
     src/engine/color/ScopeAnalysis.h
     src/engine/color/ScopeAnalysis.cpp
     src/engine/compositor/FrameCompositor.h

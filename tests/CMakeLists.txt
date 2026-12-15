@@ -39,6 +39,23 @@ drift_copy_effects(tst_hdrdecode)
 drift_copy_transitions(tst_hdrdecode)
 add_test(NAME HdrDecode COMMAND tst_hdrdecode)
 
+qt_add_executable(tst_hdrcompositor
+    tst_hdrcompositor.cpp)
+target_include_directories(tst_hdrcompositor PRIVATE ../src)
+target_link_libraries(tst_hdrcompositor PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::OpenGL driftengine driftcore)
+target_compile_definitions(tst_hdrcompositor PRIVATE
+    DRIFT_TEST_EFFECTS_DIR="${CMAKE_SOURCE_DIR}/effects"
+    DRIFT_TEST_TRANSITIONS_DIR="${CMAKE_SOURCE_DIR}/transitions"
+    DRIFT_TEST_ANIMATIONS_DIR="${CMAKE_SOURCE_DIR}/animations"
+    DRIFT_TEST_FONTS_DIR="${CMAKE_SOURCE_DIR}/fonts"
+    DRIFT_TEST_EMOJI_FONT_DIR="${CMAKE_SOURCE_DIR}/emoji-fonts")
+if(DRIFT_WITH_SKIA)
+    target_compile_definitions(tst_hdrcompositor PRIVATE DRIFT_WITH_SKIA)
+endif()
+drift_copy_effects(tst_hdrcompositor)
+drift_copy_transitions(tst_hdrcompositor)
+add_test(NAME HdrCompositor COMMAND tst_hdrcompositor)
+
 qt_add_executable(tst_keyframeview
     tst_keyframeview.cpp
     ../src/app/editor/sessions/KeyframeCurves.cpp

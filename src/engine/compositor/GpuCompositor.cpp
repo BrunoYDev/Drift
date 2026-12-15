@@ -3,6 +3,8 @@
 #include "engine/render2d/skia/SkiaRuntime.h"
 #endif
 
+#include "engine/color/HdrColorMath.h"
+#include "engine/color/HdrFrameConverter.h"
 #include "engine/packages/effects/EffectCatalog.h"
 #include "engine/face/props/FaceModelTransform.h"
 #include "engine/face/tracking/FaceTrack.h"
@@ -578,6 +580,131 @@ void main() {
 }
 )";
 
+// Premultiplied linear-light dissolve in Rec.2020 absolute nits (GL_RGBA16F).
+constexpr const char *kHdrDissolveFragShader = R"(#version 330 core
+in vec2 v_texCoord;
+out vec4 fragColor;
+uniform sampler2D u_fromTexture;
+uniform sampler2D u_toTexture;
+uniform float u_progress;
+void main() {
+    vec4 a = texture(u_fromTexture, v_texCoord);
+    vec4 b = texture(u_toTexture, v_texCoord);
+    fragColor = mix(a, b, clamp(u_progress, 0.0, 1.0));
+}
+)";
+
+QMutex g_hdrErrorMutex;
+QString g_lastHdrError;
+
+void setLastHdrError(const QString &err)
+{
+    QMutexLocker lock(&g_hdrErrorMutex);
+    g_lastHdrError = err;
+}
+
+bool validateHdrSceneRecursive(const GpuScene &scene, bool checkGl, bool floatTargetsAvailable,
+                               int maxDim, QString *reasonOut);
+
+bool validateHdrLayer(const GpuLayer &layer, bool checkGl, bool floatTargetsAvailable, int maxDim,
+                      QString *reasonOut)
+{
+    auto reject = [reasonOut](const QString &msg) {
+        if (reasonOut)
+            *reasonOut = msg;
+        return false;
+    };
+
+    if (!layer.valid)
+        return true;
+    if (!layer.effects.isEmpty())
+        return reject(QStringLiteral("Clip/lane effect '%1' is not supported in HDR compositing")
+                          .arg(layer.effects.first().catalogId));
+    if (!layer.shaderAnims.isEmpty())
+        return reject(QStringLiteral("Shader clip animations are not supported in HDR compositing"));
+    if (!drift::masksAreInert(layer.masks))
+        return reject(QStringLiteral("Masks are not supported in HDR compositing"));
+    if (!layer.fgr.isNull())
+        return reject(QStringLiteral("Cutout foreground is not supported in HDR compositing"));
+    if (layer.maskView != MaskViewMode::Off)
+        return reject(QStringLiteral("Mask view overlay is not supported in HDR compositing"));
+    if (layer.model3d != nullptr)
+        return reject(QStringLiteral("3D model clips are not supported in HDR compositing"));
+    if (layer.procedural != nullptr)
+        return reject(QStringLiteral("Procedural clips are not supported in HDR compositing"));
+    if (layer.depthOcclude || layer.emitDepthCanvas || layer.reliefDepth > 0.f || layer.occluderItem >= 0)
+        return reject(QStringLiteral("Depth occlusion is not supported in HDR compositing"));
+    if (!layer.trackInputs.isEmpty())
+        return reject(QStringLiteral("Track effect inputs are not supported in HDR compositing"));
+
+    if (layer.video.isValid()) {
+        if (layer.video.colorKind == drift::ColorSignalKind::Unsupported)
+            return reject(QStringLiteral("Unsupported video color signal in HDR compositing"));
+        if (layer.video.colorKind == drift::ColorSignalKind::Hdr10 && !layer.video.isHdr10())
+            return reject(QStringLiteral("HDR10 video frame truncated below 10-bit PQ contract"));
+    }
+
+    if (layer.nested)
+        return reject(QStringLiteral("Nested composite layers are not supported in HDR compositing"));
+
+    return true;
+}
+
+bool validateHdrSceneRecursive(const GpuScene &scene, bool checkGl, bool floatTargetsAvailable,
+                               int maxDim, QString *reasonOut)
+{
+    auto reject = [reasonOut](const QString &msg) {
+        if (reasonOut)
+            *reasonOut = msg;
+        return false;
+    };
+
+    if (scene.colorSpace != GpuScene::ColorSpace::HdrLinearRec2020Nits)
+        return true;
+    if (!scene.unsupportedReason.isEmpty())
+        return reject(scene.unsupportedReason);
+    if (scene.canvasSize.isEmpty())
+        return reject(QStringLiteral("Invalid or empty HDR canvas size"));
+    if (!std::isfinite(scene.sdrWhiteNits) || scene.sdrWhiteNits <= 0.0
+        || scene.sdrWhiteNits > drift::hdr::kPqPeakNits) {
+        return reject(QStringLiteral("Invalid project sdrWhiteNits for HDR compositing"));
+    }
+    if (checkGl && !floatTargetsAvailable)
+        return reject(QStringLiteral("RGBA16F float render targets are unavailable on this GL context"));
+    if (checkGl && maxDim > 0
+        && (scene.canvasSize.width() > maxDim || scene.canvasSize.height() > maxDim)) {
+        return reject(QStringLiteral("HDR canvas dimensions exceed GL_MAX_TEXTURE_SIZE"));
+    }
+    if (scene.editorView)
+        return reject(QStringLiteral("3D editor view is not supported in HDR compositing"));
+    if (scene.backgroundBlur)
+        return reject(QStringLiteral("Blurred background is not supported in HDR compositing"));
+
+    for (const GpuItem &item : scene.items) {
+        if (item.isAdjustment)
+            return reject(QStringLiteral("Adjustment layers are not supported in HDR compositing"));
+        if (item.blend != drift::BlendMode::Normal)
+            return reject(QStringLiteral("Blend modes other than Normal are not supported in HDR compositing"));
+        if (item.isTransition) {
+            const QString kind = !item.transitionKindId.isEmpty()
+                ? item.transitionKindId
+                : (item.transitionKey.startsWith(QLatin1String("transition:"))
+                       ? item.transitionKey.mid(11)
+                       : item.transitionKey);
+            if (kind != QLatin1String("crossfade"))
+                return reject(QStringLiteral("Transition '%1' is not supported in HDR compositing").arg(kind));
+            if (!validateHdrLayer(item.from, checkGl, floatTargetsAvailable, maxDim, reasonOut)
+                || !validateHdrLayer(item.to, checkGl, floatTargetsAvailable, maxDim, reasonOut)) {
+                return false;
+            }
+        } else {
+            if (!validateHdrLayer(item.layer, checkGl, floatTargetsAvailable, maxDim, reasonOut))
+                return false;
+        }
+    }
+    return true;
+}
+
 // A composed canvas is premultiplied, while every layer target is straight alpha.
 GlTarget unpremultipliedCopy(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GlTarget &canvas)
 {
@@ -586,7 +713,7 @@ GlTarget unpremultipliedCopy(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GlT
     if (!program)
         return {};
 
-    GlTarget out = rt.acquireTarget(canvas.width, canvas.height);
+    GlTarget out = rt.acquireTarget(canvas.width, canvas.height, false, canvas.floatColor);
     if (out.isValid()) {
         out.fbo->bind();
         gl->glViewport(0, 0, out.width, out.height);
@@ -598,34 +725,45 @@ GlTarget unpremultipliedCopy(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GlT
         bindQuad(rt, gl);
         program->release();
         out.fbo->release();
+        out.premultiplied = false;
     }
     return out;
 }
 
-GlTarget nestedLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuScene &nested)
+GlTarget nestedLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuScene &nested,
+                           bool *lostVideo = nullptr)
 {
-    GlTarget canvas = rt.acquireTarget(nested.canvasSize.width(), nested.canvasSize.height());
+    const bool isHdr = (nested.colorSpace == GpuScene::ColorSpace::HdrLinearRec2020Nits);
+    GlTarget canvas = rt.acquireTarget(nested.canvasSize.width(), nested.canvasSize.height(), false, isHdr);
     if (!canvas.isValid())
         return {};
-    composeOnGlThread(rt, nested, canvas);
+    composeOnGlThread(rt, nested, canvas, lostVideo);
 
     GlTarget out = unpremultipliedCopy(rt, gl, canvas);
     rt.releaseTarget(std::move(canvas));
     return out;
 }
 
+GlTarget straightenCropTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget source,
+                              const QRectF &crop, double angle);
+
 // Targets keep the image's top row at y = 0, so the normalized crop maps straight to GL pixels.
-GlTarget cropTarget(GlRuntime &rt, GlTarget source, const QRectF &crop)
+GlTarget cropTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget source, const QRectF &crop)
 {
+    if (source.floatColor)
+        return straightenCropTarget(rt, gl, std::move(source), crop, 0.0);
+
     const QRect pixels = QRectF(crop.x() * source.width, crop.y() * source.height,
                                 crop.width() * source.width, crop.height() * source.height)
                              .toAlignedRect()
                          & QRect(0, 0, source.width, source.height);
     GlTarget out = rt.acquireTarget(qMax(1, pixels.width()), qMax(1, pixels.height()));
-    if (out.isValid())
+    if (out.isValid()) {
         QOpenGLFramebufferObject::blitFramebuffer(out.fbo.get(), QRect(0, 0, out.width, out.height),
                                                   source.fbo.get(), pixels, GL_COLOR_BUFFER_BIT,
                                                   GL_LINEAR);
+        out.premultiplied = source.premultiplied;
+    }
     rt.releaseTarget(std::move(source));
     return out;
 }
@@ -656,16 +794,29 @@ GlTarget straightenCropTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget
 {
     QOpenGLShaderProgram *program = rt.builtinProgram(
         QStringLiteral("__straighten_crop__"), kQuadVertexShader, kStraightenCropFragShader);
-    if (!program)
-        return cropTarget(rt, std::move(source), crop);
+    if (!program) {
+        if (source.floatColor) {
+            rt.releaseTarget(std::move(source));
+            return {};
+        }
+        return cropTarget(rt, gl, std::move(source), crop);
+    }
     GlTarget out = rt.acquireTarget(qMax(1, qRound(crop.width() * source.width)),
-                                    qMax(1, qRound(crop.height() * source.height)));
-    if (!out.isValid())
+                                    qMax(1, qRound(crop.height() * source.height)),
+                                    false, source.floatColor);
+    if (!out.isValid()) {
+        if (source.floatColor) {
+            rt.releaseTarget(std::move(source));
+            return {};
+        }
         return source;
+    }
     const double radians = qDegreesToRadians(angle);
     out.fbo->bind();
     gl->glViewport(0, 0, out.width, out.height);
     gl->glDisable(GL_BLEND);
+    gl->glClearColor(0.f, 0.f, 0.f, 0.f);
+    gl->glClear(GL_COLOR_BUFFER_BIT);
     program->bind();
     program->setUniformValue("u_layer", 0);
     program->setUniformValue("u_frame", QVector4D(crop.x(), crop.y(), crop.width(), crop.height()));
@@ -673,9 +824,12 @@ GlTarget straightenCropTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget
     program->setUniformValue("u_turn", QVector2D(std::cos(radians), std::sin(radians)));
     gl->glActiveTexture(GL_TEXTURE0);
     gl->glBindTexture(GL_TEXTURE_2D, source.texture());
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     bindQuad(rt, gl);
     program->release();
     out.fbo->release();
+    out.premultiplied = source.premultiplied;
     rt.releaseTarget(std::move(source));
     return out;
 }
@@ -789,16 +943,17 @@ HistoryNeeds historyNeeds(const GpuLayer &layer)
     return needs;
 }
 
-// A decoded video frame as the layer's source: converted to RGBA, then straightened or cropped to the
-// clip's source frame.
+// A decoded video frame as the layer's source: converted to RGBA (or linear Rec.2020 nits
+// in HDR), then straightened or cropped to the clip's source frame.
 GlTarget videoSourceTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const PreviewVideoFrame &video,
-                           const QRectF &crop, double cropAngle)
+                           const QRectF &crop, double cropAngle,
+                           const TargetColorDomain &domain = {})
 {
-    GlTarget target = promoteVideoFrameToTargetCached(rt, gl, video);
+    GlTarget target = promoteVideoFrameToTargetCached(rt, gl, video, domain);
     if (target.isValid() && cropAngle != 0.0)
         target = straightenCropTarget(rt, gl, std::move(target), crop, cropAngle);
     else if (target.isValid() && crop != QRectF(0, 0, 1, 1))
-        target = cropTarget(rt, std::move(target), crop);
+        target = cropTarget(rt, gl, std::move(target), crop);
     return target;
 }
 
@@ -836,7 +991,8 @@ drift::gl::NeighbourAtlas buildNeighbourAtlas(GlRuntime &rt, QOpenGLExtraFunctio
 
 // `modelDepth`: for a model layer that takes part in depth occlusion, its packed depth.
 GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLayer &layer,
-                          const QSize &canvasSize, GlTarget *modelDepth = nullptr)
+                          const QSize &canvasSize, GlTarget *modelDepth = nullptr,
+                          const TargetColorDomain &domain = {}, bool *lostVideo = nullptr)
 {
     if (!layer.valid || !layer.hasPixels())
         return {};
@@ -858,9 +1014,9 @@ GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLay
                                                                           layer.globalAudio->beat}
                                                    : std::array<float, 3>{});
     } else if (layer.nested) {
-        target = nestedLayerTarget(rt, gl, *layer.nested);
+        target = nestedLayerTarget(rt, gl, *layer.nested, lostVideo);
     } else if (layer.video.isValid()) {
-        target = videoSourceTarget(rt, gl, layer.video, layer.videoCrop, layer.videoCropAngle);
+        target = videoSourceTarget(rt, gl, layer.video, layer.videoCrop, layer.videoCropAngle, domain);
     } else {
 #ifdef DRIFT_WITH_SKIA
         if (layer.vector) {
@@ -870,12 +1026,14 @@ GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLay
             if (!target.isValid() && layer.source.isNull()) {
                 const QImage raster = drift::skia::SkiaRuntime::rasterize(*layer.vector);
                 if (!raster.isNull())
-                    target = promoteImageToTarget(rt, gl, raster, raster.size());
+                    target = promoteImageToTarget(rt, gl, raster, raster.size(), domain);
+            } else if (target.isValid() && domain.hdrLinearRec2020 && !target.floatColor) {
+                target = promoteSdrTargetToHdr(rt, gl, std::move(target), domain.sdrWhiteNits);
             }
         }
 #endif
         if (!target.isValid() && !layer.source.isNull())
-            target = promoteImageToTargetCached(rt, gl, layer.source, layer.source.size());
+            target = promoteImageToTargetCached(rt, gl, layer.source, layer.source.size(), domain);
     }
     if (!target.isValid())
         return {};
@@ -1088,15 +1246,16 @@ void drawReliefGrid(QOpenGLExtraFunctions *gl, const QSize &depthSize)
     gl->glDeleteVertexArrays(1, &vao);
 }
 
-// Straight alpha → premultiplied, so a mip chain can be averaged without the
-// transparent texels dragging the colour toward black.
+// Straight alpha → premultiplied (identity when u_srcPremul > 0.5), so a mip chain can be
+// averaged without transparent texels dragging colour toward black or double-premultiplying.
 constexpr const char *kPremultiplyFragShader = R"(#version 330 core
 in vec2 v_texCoord;
 out vec4 fragColor;
 uniform sampler2D u_currentTexture;
+uniform float u_srcPremul;
 void main() {
     vec4 c = texture(u_currentTexture, v_texCoord);
-    fragColor = vec4(c.rgb * c.a, c.a);
+    fragColor = (u_srcPremul > 0.5) ? c : vec4(c.rgb * c.a, c.a);
 }
 )";
 
@@ -1106,7 +1265,7 @@ void main() {
 // sample it trilinearly.
 GlTarget mipmappedLayerCopy(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GlTarget &src)
 {
-    GlTarget copy = rt.acquireTarget(src.width, src.height);
+    GlTarget copy = rt.acquireTarget(src.width, src.height, false, src.floatColor);
     if (!copy.isValid())
         return {};
 
@@ -1129,16 +1288,22 @@ GlTarget mipmappedLayerCopy(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GlTa
         gl->glClear(GL_COLOR_BUFFER_BIT);
         program->bind();
         program->setUniformValue("u_currentTexture", 0);
+        program->setUniformValue("u_srcPremul", 0.f);
         gl->glActiveTexture(GL_TEXTURE0);
         gl->glBindTexture(GL_TEXTURE_2D, src.texture());
         bindQuad(rt, gl);
         program->release();
         copy.fbo->release();
     }
+    copy.premultiplied = true;
 
+    while (gl->glGetError() != GL_NO_ERROR) {
+    }
     gl->glBindTexture(GL_TEXTURE_2D, copy.texture());
     gl->glGenerateMipmap(GL_TEXTURE_2D);
-    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    const bool mipOk = (gl->glGetError() == GL_NO_ERROR);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                        mipOk ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     return copy;
 }
@@ -1819,9 +1984,12 @@ GlTarget maskCanvasTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLay
 // With `canvasMask`, the transition reading this side consumes its masks: the layer is drawn
 // whole and its mask stack comes back laid out on the canvas instead.
 GlTarget renderIsolatedLayer(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLayer &layer,
-                             const QSize &canvasSize, GlTarget *canvasMask = nullptr)
+                             const QSize &canvasSize, GlTarget *canvasMask = nullptr,
+                             const TargetColorDomain &domain = {}, bool keepPremul = false,
+                             bool *lostVideo = nullptr)
 {
-    GlTarget isolated = rt.acquireTarget(canvasSize.width(), canvasSize.height());
+    GlTarget isolated = rt.acquireTarget(canvasSize.width(), canvasSize.height(), false,
+                                         domain.hdrLinearRec2020);
     if (!isolated.isValid())
         return {};
 
@@ -1831,14 +1999,22 @@ GlTarget renderIsolatedLayer(GlRuntime &rt, QOpenGLExtraFunctions *gl, const Gpu
     gl->glClearColor(0.f, 0.f, 0.f, 0.f);
     gl->glClear(GL_COLOR_BUFFER_BIT);
     isolated.fbo->release();
+    isolated.premultiplied = true;
 
     // A transition that reads this side's masks has consumed them, cutout foreground included.
     GpuLayer whole = layer;
     if (canvasMask)
         whole.fgr = {};
-    GlTarget source = buildLayerTarget(rt, gl, whole, canvasSize);
-    if (!source.isValid())
+    GlTarget source = buildLayerTarget(rt, gl, whole, canvasSize, nullptr, domain, lostVideo);
+    if (!source.isValid()) {
+        if (domain.hdrLinearRec2020 && whole.valid && whole.hasPixels()) {
+            if (lostVideo)
+                *lostVideo = true;
+            rt.releaseTarget(std::move(isolated));
+            return {};
+        }
         return isolated; // transparent, which is what a shader sampling this side expects
+    }
 
     // Isolated layers always composite source-over: the clip's own blend mode has
     // nothing to blend against here, and the transition shader does the mixing.
@@ -1851,6 +2027,9 @@ GlTarget renderIsolatedLayer(GlRuntime &rt, QOpenGLExtraFunctions *gl, const Gpu
         drawLayerOnCanvas(rt, gl, isolated, source, layer, drift::BlendMode::Normal, canvasSize);
     }
     rt.releaseTarget(std::move(source));
+
+    if (keepPremul)
+        return isolated;
 
     // Drawing source-over leaves the canvas premultiplied; transition and effect shaders, and
     // the draw that composites a transition's result, take straight alpha like any layer target.
@@ -1947,9 +2126,18 @@ void fillBackground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &canvas, 
     gl->glViewport(0, 0, canvas.width, canvas.height);
     gl->glDisable(GL_BLEND);
     const QColor &c = scene.backgroundColor.isValid() ? scene.backgroundColor : QColor(Qt::black);
-    gl->glClearColor(float(c.redF()), float(c.greenF()), float(c.blueF()), float(c.alphaF()));
+    if (scene.colorSpace == GpuScene::ColorSpace::HdrLinearRec2020Nits) {
+        const auto mapped = drift::hdr::sdr709ToLinear2020Nits(
+            {c.redF(), c.greenF(), c.blueF()}, drift::hdr::SdrTransfer::Srgb, scene.sdrWhiteNits);
+        const float a = float(c.alphaF());
+        const drift::hdr::Rgb nits = mapped.value_or(drift::hdr::Rgb{0.0, 0.0, 0.0});
+        gl->glClearColor(float(nits.r) * a, float(nits.g) * a, float(nits.b) * a, a);
+    } else {
+        gl->glClearColor(float(c.redF()), float(c.greenF()), float(c.blueF()), float(c.alphaF()));
+    }
     gl->glClear(GL_COLOR_BUFFER_BIT);
     canvas.fbo->release();
+    canvas.premultiplied = true;
 
     if (!scene.backgroundBlur || scene.blurSource.isNull())
         return;
@@ -2039,6 +2227,8 @@ void composeOnGlThread(GlRuntime &rt, const GpuScene &scene, GlTarget &outCanvas
     if (!gl)
         return;
 
+    const bool isHdr = (scene.colorSpace == GpuScene::ColorSpace::HdrLinearRec2020Nits);
+    const TargetColorDomain domain{isHdr, scene.sdrWhiteNits};
     const drift::gl::HistoryComposite historyPass(rt, scene.historyScope);
     const QSize canvasSize = scene.canvasSize;
 
@@ -2217,14 +2407,17 @@ void composeOnGlThread(GlRuntime &rt, const GpuScene &scene, GlTarget &outCanvas
 
         if (!item.isTransition) {
             GlTarget modelDepth;
-            GlTarget layerTarget = buildLayerTarget(rt, gl, item.layer, canvasSize, &modelDepth);
+            GlTarget layerTarget = buildLayerTarget(rt, gl, item.layer, canvasSize, &modelDepth,
+                                                    domain, lostVideo);
             const auto releaseModelDepth = qScopeGuard([&] {
                 if (modelDepth.isValid())
                     rt.releaseTarget(std::move(modelDepth));
             });
             if (!layerTarget.isValid()) {
-                if (lostVideo && item.layer.valid && item.layer.video.isValid())
+                if (lostVideo && item.layer.valid
+                    && (item.layer.video.isValid() || (isHdr && item.layer.hasPixels()))) {
                     *lostVideo = true;
+                }
                 continue;
             }
             OcclusionDraw occlusion;
@@ -2258,6 +2451,55 @@ void composeOnGlThread(GlRuntime &rt, const GpuScene &scene, GlTarget &outCanvas
             rt.releaseTarget(std::move(layerTarget));
             if (item.layer.emitDepthCanvas)
                 depthCanvases[itemIndex] = depthCanvasTarget(rt, gl, item.layer, canvasSize);
+            continue;
+        }
+
+        if (isHdr) {
+            GlTarget fromTarget = renderIsolatedLayer(rt, gl, item.from, canvasSize, nullptr, domain,
+                                                      /*keepPremul=*/true, lostVideo);
+            GlTarget toTarget = renderIsolatedLayer(rt, gl, item.to, canvasSize, nullptr, domain,
+                                                    /*keepPremul=*/true, lostVideo);
+            if (!fromTarget.isValid() || !toTarget.isValid()) {
+                rt.releaseTarget(std::move(fromTarget));
+                rt.releaseTarget(std::move(toTarget));
+                if (lostVideo)
+                    *lostVideo = true;
+                continue;
+            }
+
+            GlTarget mixed = rt.acquireTarget(canvasSize.width(), canvasSize.height(), false, true);
+            QOpenGLShaderProgram *dissolve = rt.builtinProgram(
+                QStringLiteral("__hdr_dissolve__"), kQuadVertexShader, kHdrDissolveFragShader);
+            if (mixed.isValid() && dissolve) {
+                mixed.fbo->bind();
+                gl->glViewport(0, 0, mixed.width, mixed.height);
+                gl->glDisable(GL_BLEND);
+                gl->glClearColor(0.f, 0.f, 0.f, 0.f);
+                gl->glClear(GL_COLOR_BUFFER_BIT);
+                dissolve->bind();
+                dissolve->setUniformValue("u_fromTexture", 0);
+                dissolve->setUniformValue("u_toTexture", 1);
+                dissolve->setUniformValue("u_progress", float(qBound(0.0, item.progress, 1.0)));
+                gl->glActiveTexture(GL_TEXTURE0);
+                gl->glBindTexture(GL_TEXTURE_2D, fromTarget.texture());
+                gl->glActiveTexture(GL_TEXTURE1);
+                gl->glBindTexture(GL_TEXTURE_2D, toTarget.texture());
+                gl->glActiveTexture(GL_TEXTURE0);
+                bindQuad(rt, gl);
+                dissolve->release();
+                mixed.fbo->release();
+                mixed.premultiplied = true;
+
+                GpuLayer full;
+                full.valid = true;
+                full.rect = QRectF(0, 0, canvasSize.width(), canvasSize.height());
+                drawLayerOnCanvas(rt, gl, canvas, mixed, full, drift::BlendMode::Normal, canvasSize);
+            } else if (lostVideo) {
+                *lostVideo = true;
+            }
+            rt.releaseTarget(std::move(mixed));
+            rt.releaseTarget(std::move(fromTarget));
+            rt.releaseTarget(std::move(toTarget));
             continue;
         }
 
@@ -2333,6 +2575,22 @@ bool isAvailable()
     return runtime().available();
 }
 
+bool supportsHdrFloatCompositing()
+{
+    GlRuntime &rt = runtime();
+    if (!rt.available())
+        return false;
+    bool ok = false;
+    rt.exec([&] { ok = rt.supportsFloatTargets(); });
+    return ok;
+}
+
+QString lastHdrError()
+{
+    QMutexLocker lock(&g_hdrErrorMutex);
+    return g_lastHdrError;
+}
+
 int maxCanvasDimension()
 {
     static int cached = -1;
@@ -2392,9 +2650,28 @@ VideoPreviewTelemetry videoPreviewTelemetry()
     out.uploadPath = src.uploadPath;
     out.toneMapMode = src.toneMapMode;
     out.fallbackReason = src.fallbackReason;
+    out.workingColorSpace = src.workingColorSpace;
     out.importLatencyMs = src.importLatencyMs;
     out.isHardwareDecode = src.isHardwareDecode;
     out.hasColorConflicts = src.hasColorConflicts;
+    out.floatTarget = src.floatTarget;
+    return out;
+}
+
+MemoryTelemetry memoryTelemetry()
+{
+    const GlRuntime::MemoryTelemetry src = runtime().memoryTelemetry();
+    MemoryTelemetry out;
+    out.pooledTargetCount = src.pooledTargetCount;
+    out.pooledTargetBytes = src.pooledTargetBytes;
+    out.imageUploadCount = src.imageUploadCount;
+    out.imageUploadBytes = src.imageUploadBytes;
+    out.videoSourceCacheCount = src.videoSourceCacheCount;
+    out.videoSourceCacheBytes = src.videoSourceCacheBytes;
+    out.uploadSlotCount = src.uploadSlotCount;
+    out.uploadSlotBytes = src.uploadSlotBytes;
+    out.presentRingBytes = src.presentRingBytes;
+    out.totalTrackedGpuBytes = src.totalTrackedGpuBytes;
     return out;
 }
 
@@ -2438,6 +2715,66 @@ bool previewGpuIsLimited()
     return limited;
 }
 
+namespace {
+
+bool composeHdrOnGlThread(GlRuntime &rt, const GpuScene &scene, GlTarget &hdrOut, QString *errorOut)
+{
+    auto *gl = rt.functions();
+    if (!gl) {
+        if (errorOut)
+            *errorOut = QStringLiteral("OpenGL functions unavailable");
+        return false;
+    }
+
+    GLint maxDim = 0;
+    gl->glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxDim);
+    QString reason;
+    if (!validateHdrSceneRecursive(scene, true, rt.supportsFloatTargets(), int(maxDim), &reason)) {
+        setLastHdrError(reason);
+        if (errorOut)
+            *errorOut = reason;
+        return false;
+    }
+
+    hdrOut = rt.acquireTarget(scene.canvasSize.width(), scene.canvasSize.height(), false, true);
+    if (!hdrOut.isValid()) {
+        const QString msg = QStringLiteral("Failed to allocate RGBA16F HDR compositor canvas");
+        setLastHdrError(msg);
+        if (errorOut)
+            *errorOut = msg;
+        return false;
+    }
+
+    bool lostLayer = false;
+    rt.cacheVideoSources = scene.cacheVideoSources;
+    composeOnGlThread(rt, scene, hdrOut, &lostLayer);
+    rt.cacheVideoSources = false;
+    if (lostLayer) {
+        rt.releaseTarget(std::move(hdrOut));
+        const QString msg = GlRuntime::lastVideoPreviewTelemetry().fallbackReason.isEmpty()
+            ? QStringLiteral("HDR layer promotion failed")
+            : GlRuntime::lastVideoPreviewTelemetry().fallbackReason;
+        setLastHdrError(msg);
+        if (errorOut)
+            *errorOut = msg;
+        return false;
+    }
+
+    setLastHdrError(QString());
+    return true;
+}
+
+void notePostCompositeToneMapTelemetry()
+{
+    GlRuntime::VideoPreviewTelemetry t = GlRuntime::lastVideoPreviewTelemetry();
+    t.toneMapMode = QStringLiteral("post-composite-sdr");
+    t.workingColorSpace = QStringLiteral("hdr-linear-rec2020-nits");
+    t.floatTarget = true;
+    GlRuntime::restoreVideoPreviewTelemetry(t);
+}
+
+} // namespace
+
 QImage render(const GpuScene &scene)
 {
     if (scene.canvasSize.isEmpty())
@@ -2448,6 +2785,21 @@ QImage render(const GpuScene &scene)
 
     // All GL work happens on the runtime's own thread, with the context current.
     rt.exec([&] {
+        if (scene.colorSpace == GpuScene::ColorSpace::HdrLinearRec2020Nits) {
+            GlTarget hdrCanvas;
+            if (!composeHdrOnGlThread(rt, scene, hdrCanvas, nullptr))
+                return;
+            GlTarget sdrCanvas = rt.acquireTarget(scene.canvasSize.width(), scene.canvasSize.height());
+            if (sdrCanvas.isValid()
+                && toneMapHdrTargetToSdr(rt, rt.functions(), hdrCanvas, sdrCanvas, scene.sdrWhiteNits)) {
+                notePostCompositeToneMapTelemetry();
+                result = rt.readTarget(sdrCanvas);
+            }
+            rt.releaseTarget(std::move(sdrCanvas));
+            rt.releaseTarget(std::move(hdrCanvas));
+            return;
+        }
+
         GlTarget canvas = rt.acquireTarget(scene.canvasSize.width(), scene.canvasSize.height());
         if (!canvas.isValid())
             return;
@@ -2462,6 +2814,83 @@ QImage render(const GpuScene &scene)
     return result;
 }
 
+bool renderLinearRec2020(const GpuScene &scene, drift::hdr::LinearRec2020Frame &out,
+                         QString *errorOut)
+{
+    out = {};
+    if (scene.colorSpace != GpuScene::ColorSpace::HdrLinearRec2020Nits) {
+        const QString msg = QStringLiteral("renderLinearRec2020 requires an HDR linear Rec.2020 scene");
+        setLastHdrError(msg);
+        if (errorOut)
+            *errorOut = msg;
+        return false;
+    }
+    if (scene.canvasSize.isEmpty()) {
+        const QString msg = QStringLiteral("Invalid or empty HDR canvas size");
+        setLastHdrError(msg);
+        if (errorOut)
+            *errorOut = msg;
+        return false;
+    }
+
+    GlRuntime &rt = runtime();
+    if (!rt.available()) {
+        const QString msg = QStringLiteral("OpenGL compositor unavailable for HDR linear Rec.2020 render");
+        setLastHdrError(msg);
+        if (errorOut)
+            *errorOut = msg;
+        return false;
+    }
+
+    bool ok = false;
+    QString err;
+    rt.exec([&] {
+        GlTarget hdrCanvas;
+        if (!composeHdrOnGlThread(rt, scene, hdrCanvas, &err))
+            return;
+        std::vector<float> premulRgba;
+        if (!rt.readLinearTarget(hdrCanvas, premulRgba)) {
+            err = QStringLiteral("Failed to read back RGBA16F HDR canvas");
+            setLastHdrError(err);
+            rt.releaseTarget(std::move(hdrCanvas));
+            return;
+        }
+        rt.releaseTarget(std::move(hdrCanvas));
+
+        const int w = scene.canvasSize.width();
+        const int h = scene.canvasSize.height();
+        out.width = w;
+        out.height = h;
+        out.rgbaNits.resize(premulRgba.size());
+        const size_t pixels = size_t(w) * size_t(h);
+        for (size_t i = 0; i < pixels; ++i) {
+            const float a = premulRgba[i * 4u + 3u];
+            if (a > 1e-6f) {
+                const float invA = 1.0f / a;
+                out.rgbaNits[i * 4u + 0u] = premulRgba[i * 4u + 0u] * invA;
+                out.rgbaNits[i * 4u + 1u] = premulRgba[i * 4u + 1u] * invA;
+                out.rgbaNits[i * 4u + 2u] = premulRgba[i * 4u + 2u] * invA;
+                out.rgbaNits[i * 4u + 3u] = a;
+            } else {
+                out.rgbaNits[i * 4u + 0u] = 0.0f;
+                out.rgbaNits[i * 4u + 1u] = 0.0f;
+                out.rgbaNits[i * 4u + 2u] = 0.0f;
+                out.rgbaNits[i * 4u + 3u] = 0.0f;
+            }
+        }
+        out.signal.primaries = drift::ColorPrimaries::Bt2020;
+        out.signal.transfer = drift::ColorTransfer::Pq;
+        out.signal.matrix = drift::ColorMatrix::Bt2020Ncl;
+        out.signal.range = drift::ColorRange::Limited;
+        out.signal.bitDepth = 10;
+        out.actualBitDepth = 10;
+        ok = true;
+    });
+    if (!ok && errorOut && errorOut->isEmpty())
+        *errorOut = err.isEmpty() ? lastHdrError() : err;
+    return ok;
+}
+
 GpuFrameTexture renderToTexture(const GpuScene &scene)
 {
     GpuFrameTexture out;
@@ -2469,12 +2898,31 @@ GpuFrameTexture renderToTexture(const GpuScene &scene)
         return out;
 
     GlRuntime &rt = runtime();
+    const bool isHdr = (scene.colorSpace == GpuScene::ColorSpace::HdrLinearRec2020Nits);
 
     // Handing over a texture *name* only works while both contexts are in one share
     // group. Without one — Qt Quick on another graphics API, or an Android driver that
     // refused sharing — the preview would be black rather than merely slow, so read back.
     if (!rt.sharesWithGuiContext()) {
         rt.exec([&] {
+            if (isHdr) {
+                GlTarget hdrCanvas;
+                if (!composeHdrOnGlThread(rt, scene, hdrCanvas, nullptr))
+                    return;
+                GlTarget sdrCanvas = rt.acquireTarget(scene.canvasSize.width(), scene.canvasSize.height());
+                if (sdrCanvas.isValid()
+                    && toneMapHdrTargetToSdr(rt, rt.functions(), hdrCanvas, sdrCanvas, scene.sdrWhiteNits)) {
+                    notePostCompositeToneMapTelemetry();
+                    out.image = sdrCanvas.fbo->toImage(false);
+                    out.size = out.image.size();
+                    if (scene.scopeReadbackWidth > 0)
+                        out.scopeImage = out.image.scaledToWidth(scene.scopeReadbackWidth, Qt::FastTransformation);
+                }
+                rt.releaseTarget(std::move(sdrCanvas));
+                rt.releaseTarget(std::move(hdrCanvas));
+                return;
+            }
+
             GlTarget canvas = rt.acquireTarget(scene.canvasSize.width(), scene.canvasSize.height());
             if (!canvas.isValid())
                 return;
@@ -2494,19 +2942,33 @@ GpuFrameTexture renderToTexture(const GpuScene &scene)
     }
 
     rt.exec([&] {
-        GlTarget &canvas = rt.acquirePresentTarget(scene.previewStream, scene.canvasSize.width(), scene.canvasSize.height());
-        if (!canvas.isValid())
+        GlTarget hdrCanvas;
+        if (isHdr && !composeHdrOnGlThread(rt, scene, hdrCanvas, nullptr))
             return;
 
-        bool lostVideo = false;
-        rt.cacheVideoSources = scene.cacheVideoSources;
-        composeOnGlThread(rt, scene, canvas, &lostVideo);
-        rt.cacheVideoSources = false;
-        // Publishing a canvas a video layer dropped out of shows the viewer a black frame for
-        // one tick. Publishing nothing leaves the last good frame up instead, and the next
-        // composite is already on its way — a repeat reads as a dropped frame, not a flash.
-        if (lostVideo)
+        GlTarget &canvas = rt.acquirePresentTarget(scene.previewStream, scene.canvasSize.width(), scene.canvasSize.height());
+        if (!canvas.isValid()) {
+            rt.releaseTarget(std::move(hdrCanvas));
             return;
+        }
+
+        if (isHdr) {
+            const bool toned = toneMapHdrTargetToSdr(rt, rt.functions(), hdrCanvas, canvas, scene.sdrWhiteNits);
+            rt.releaseTarget(std::move(hdrCanvas));
+            if (!toned)
+                return;
+            notePostCompositeToneMapTelemetry();
+        } else {
+            bool lostVideo = false;
+            rt.cacheVideoSources = scene.cacheVideoSources;
+            composeOnGlThread(rt, scene, canvas, &lostVideo);
+            rt.cacheVideoSources = false;
+            // Publishing a canvas a video layer dropped out of shows the viewer a black frame for
+            // one tick. Publishing nothing leaves the last good frame up instead, and the next
+            // composite is already on its way — a repeat reads as a dropped frame, not a flash.
+            if (lostVideo)
+                return;
+        }
 
         if (scene.scopeReadbackWidth > 0) {
             const int w = scene.scopeReadbackWidth;
@@ -2531,6 +2993,10 @@ static_assert(kExportNv12Slots == GlRuntime::kExportNv12Slots);
 
 bool beginExportNv12(const GpuScene &scene, int outW, int outH, int slot, bool forCuda)
 {
+    if (scene.colorSpace != GpuScene::ColorSpace::SdrRec709) {
+        setLastHdrError(QStringLiteral("SDR NV12 export path cannot accept HDR linear Rec.2020 scenes (E4 scope)"));
+        return false;
+    }
     if (scene.canvasSize.isEmpty() || outW < 2 || outH < 2 || (outW % 2) || (outH % 2)
         || slot < 0 || slot >= kExportNv12Slots)
         return false;

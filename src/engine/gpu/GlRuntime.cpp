@@ -562,25 +562,9 @@ void main() {
 }
 )";
 
-// 10-bit / 16-bit YUV (P010, P016, packed YUV420P10) → RGBA16F/RGBA8 with explicit chroma siting,
-// exact sample normalization, ST 2084 PQ EOTF -> linear Rec.2020 nits, and deterministic
-// preview-only SDR tone mapping when u_isHdr10Pq > 0.5. Non-HDR10 10-bit sources skip PQ and
-// tone mapping so 10-bit SDR/untagged frames retain full 10-bit precision without HDR mislabeling.
-constexpr const char *kYuv10FragShader = R"(#version 330 core
-in vec2 v_texCoord;
-out vec4 fragColor;
-uniform sampler2D u_y;
-uniform sampler2D u_uv;
-uniform vec2 u_chromaScale;
-uniform vec2 u_chromaOffset;
-uniform mat3 u_yuvToRgb;
-uniform vec3 u_yuvOffset;
-uniform vec3 u_yuvScale;
-uniform mat3 u_texMap;
-uniform float u_sampleScale;
-uniform float u_isHdr10Pq;
-uniform float u_sdrWhiteNits;
-
+// Shared GLSL color math for HDR linear Rec.2020 absolute nits (1.0 == 1.0 cd/m^2)
+// and deterministic post-composition SDR preview tone mapping. Matches HdrColorMath.h.
+constexpr const char *kHdrColorGlslLib = R"(
 vec3 pqToNitsVec(vec3 signal)
 {
     vec3 s = clamp(signal, 0.0, 1.0);
@@ -597,6 +581,31 @@ vec3 pqToNitsVec(vec3 signal)
     return 10000.0 * lin;
 }
 
+vec3 sdrToLinearVec(vec3 sdr, float transferMode)
+{
+    vec3 c = clamp(sdr, 0.0, 1.0);
+    if (transferMode > 0.5) {
+        vec3 lo = c / 12.92;
+        vec3 hi = pow(max((c + 0.055) / 1.055, vec3(1e-7)), vec3(2.4));
+        return mix(lo, hi, greaterThan(c, vec3(0.04045)));
+    }
+    return mix(vec3(0.0), pow(max(c, vec3(1e-7)), vec3(2.4)), greaterThan(c, vec3(0.0)));
+}
+
+vec3 linear709To2020Vec(vec3 v)
+{
+    return vec3(
+        0.62740390 * v.r + 0.32928304 * v.g + 0.04331307 * v.b,
+        0.06909729 * v.r + 0.91954040 * v.g + 0.01136232 * v.b,
+        0.01639144 * v.r + 0.08801331 * v.g + 0.89559525 * v.b
+    );
+}
+
+vec3 sdr709ToLinear2020NitsVec(vec3 sdr, float transferMode, float sdrWhiteNits)
+{
+    return linear709To2020Vec(sdrToLinearVec(sdr, transferMode) * max(sdrWhiteNits, 1.0));
+}
+
 vec3 linearToSrgbVec(vec3 linear)
 {
     vec3 c = clamp(linear, 0.0, 1.0);
@@ -605,15 +614,16 @@ vec3 linearToSrgbVec(vec3 linear)
     return mix(lo, hi, greaterThan(c, vec3(0.0031308)));
 }
 
-vec3 hdrPreviewToneMapToSdrVec(vec3 nits2020)
+vec3 hdrPreviewToneMapToSdrVec(vec3 nits2020, float sdrWhiteNits)
 {
-    float peak = max(nits2020.r, max(nits2020.g, nits2020.b));
+    vec3 nits = max(nits2020, vec3(0.0));
+    float peak = max(nits.r, max(nits.g, nits.b));
     if (peak <= 0.0)
         return vec3(0.0);
-    float x = peak / max(u_sdrWhiteNits, 1.0);
+    float x = peak / max(sdrWhiteNits, 1.0);
     const float knee = 0.5;
     float xToned = (x <= knee) ? x : (knee + (1.0 - knee) * (x - knee) / ((1.0 - knee) + (x - knee)));
-    vec3 toned2020 = nits2020 * (xToned / peak);
+    vec3 toned2020 = nits * (xToned / peak);
     vec3 rgb709 = vec3(
         1.6604910 * toned2020.r - 0.58764114 * toned2020.g - 0.07284986 * toned2020.b,
        -0.12455047 * toned2020.r + 1.1328999 * toned2020.g - 0.00834942 * toned2020.b,
@@ -626,7 +636,34 @@ vec3 hdrPreviewToneMapToSdrVec(vec3 nits2020)
     }
     return linearToSrgbVec(clamp(rgb709, 0.0, 1.0));
 }
+)";
 
+// 10-bit / 16-bit YUV (P010, P016, packed YUV420P10) → RGBA16F/RGBA8 with explicit chroma siting,
+// exact sample normalization, ST 2084 PQ EOTF -> linear Rec.2020 nits.
+// When u_outputLinearNits > 0.5 (E3 HDR compositor): emits unclamped linear Rec.2020 nits
+// directly into RGBA16F (applying PQ EOTF once for HDR10, or SDR EOTF -> sdrWhiteNits for 10-bit SDR).
+// When u_outputLinearNits <= 0.5 (legacy SDR project): retains E2 preview-only tone mapping for HDR10
+// and [0, 1] passthrough for non-HDR10 10-bit sources.
+const char *yuv10FragShaderSource()
+{
+    static const QByteArray source = QByteArray("#version 330 core\n"
+        "in vec2 v_texCoord;\n"
+        "out vec4 fragColor;\n"
+        "uniform sampler2D u_y;\n"
+        "uniform sampler2D u_uv;\n"
+        "uniform vec2 u_chromaScale;\n"
+        "uniform vec2 u_chromaOffset;\n"
+        "uniform mat3 u_yuvToRgb;\n"
+        "uniform vec3 u_yuvOffset;\n"
+        "uniform vec3 u_yuvScale;\n"
+        "uniform mat3 u_texMap;\n"
+        "uniform float u_sampleScale;\n"
+        "uniform float u_isHdr10Pq;\n"
+        "uniform float u_outputLinearNits;\n"
+        "uniform float u_sdrWhiteNits;\n"
+        "uniform float u_sdrTransfer;\n")
+        + QByteArray(kHdrColorGlslLib)
+        + QByteArray(R"(
 void main() {
     vec2 src = (u_texMap * vec3(v_texCoord, 1.0)).xy;
     float y = texture(u_y, src).r * u_sampleScale;
@@ -634,14 +671,146 @@ void main() {
     vec2 chroma = texture(u_uv, chromaUv).rg * u_sampleScale;
     vec3 yuv = (vec3(y, chroma) - u_yuvOffset) * u_yuvScale;
     vec3 rgb = u_yuvToRgb * yuv;
-    if (u_isHdr10Pq > 0.5) {
+    if (u_outputLinearNits > 0.5) {
+        if (u_isHdr10Pq > 0.5) {
+            fragColor = vec4(pqToNitsVec(rgb), 1.0);
+        } else {
+            fragColor = vec4(sdr709ToLinear2020NitsVec(rgb, u_sdrTransfer, u_sdrWhiteNits), 1.0);
+        }
+    } else if (u_isHdr10Pq > 0.5) {
         vec3 nits2020 = pqToNitsVec(rgb);
-        fragColor = vec4(hdrPreviewToneMapToSdrVec(nits2020), 1.0);
+        fragColor = vec4(hdrPreviewToneMapToSdrVec(nits2020, u_sdrWhiteNits), 1.0);
     } else {
         fragColor = vec4(clamp(rgb, 0.0, 1.0), 1.0);
     }
 }
-)";
+)");
+    return source.constData();
+}
+
+const char *nv12HdrFragShaderSource()
+{
+    static const QByteArray source = QByteArray("#version 330 core\n"
+        "in vec2 v_texCoord;\n"
+        "out vec4 fragColor;\n"
+        "uniform sampler2D u_y;\n"
+        "uniform sampler2D u_uv;\n"
+        "uniform mat3 u_yuvToRgb;\n"
+        "uniform vec3 u_yuvOffset;\n"
+        "uniform vec3 u_yuvScale;\n"
+        "uniform mat3 u_texMap;\n"
+        "uniform float u_sdrWhiteNits;\n"
+        "uniform float u_sdrTransfer;\n")
+        + QByteArray(kHdrColorGlslLib)
+        + QByteArray(R"(
+void main() {
+    vec2 src = (u_texMap * vec3(v_texCoord, 1.0)).xy;
+    float y = texture(u_y, src).r;
+    vec2 chroma = texture(u_uv, src).rg;
+    vec3 yuv = (vec3(y, chroma) - u_yuvOffset) * u_yuvScale;
+    vec3 rgb = u_yuvToRgb * yuv;
+    fragColor = vec4(sdr709ToLinear2020NitsVec(rgb, u_sdrTransfer, u_sdrWhiteNits), 1.0);
+}
+)");
+    return source.constData();
+}
+
+const char *rgbaRotateHdrFragShaderSource()
+{
+    static const QByteArray source = QByteArray("#version 330 core\n"
+        "in vec2 v_texCoord;\n"
+        "out vec4 fragColor;\n"
+        "uniform sampler2D u_image;\n"
+        "uniform mat3 u_texMap;\n"
+        "uniform float u_sdrWhiteNits;\n"
+        "uniform float u_sdrTransfer;\n")
+        + QByteArray(kHdrColorGlslLib)
+        + QByteArray(R"(
+void main() {
+    vec2 src = (u_texMap * vec3(v_texCoord, 1.0)).xy;
+    vec4 c = texture(u_image, src);
+    if (c.a <= 1e-5) {
+        fragColor = vec4(0.0);
+        return;
+    }
+    vec3 nits2020 = sdr709ToLinear2020NitsVec(c.rgb, u_sdrTransfer, u_sdrWhiteNits);
+    fragColor = vec4(nits2020 * c.a, c.a);
+}
+)");
+    return source.constData();
+}
+
+const char *mediaCodecHdrFragShaderSource()
+{
+    static const QByteArray source = QByteArray("#version 330 core\n"
+        "in vec2 v_texCoord;\n"
+        "out vec4 fragColor;\n"
+        "uniform samplerExternalOES u_image;\n"
+        "uniform mat3 u_texMap;\n"
+        "uniform vec4 u_crop;\n"
+        "uniform float u_sdrWhiteNits;\n"
+        "uniform float u_sdrTransfer;\n")
+        + QByteArray(kHdrColorGlslLib)
+        + QByteArray(R"(
+void main() {
+    vec2 src = (u_texMap * vec3(v_texCoord, 1.0)).xy;
+    vec3 rgb = texture(u_image, u_crop.xy + src * u_crop.zw).rgb;
+    fragColor = vec4(sdr709ToLinear2020NitsVec(rgb, u_sdrTransfer, u_sdrWhiteNits), 1.0);
+}
+)");
+    return source.constData();
+}
+
+// Promotes an SDR sRGB texture (straight or premultiplied) into premultiplied linear Rec.2020 nits.
+// Unpremultiplying before applying the sRGB EOTF prevents dark halos on anti-aliased text/alpha edges.
+const char *sdrToHdrFragShaderSource()
+{
+    static const QByteArray source = QByteArray("#version 330 core\n"
+        "in vec2 v_texCoord;\n"
+        "out vec4 fragColor;\n"
+        "uniform sampler2D u_currentTexture;\n"
+        "uniform float u_srcPremul;\n"
+        "uniform float u_sdrWhiteNits;\n"
+        "uniform float u_sdrTransfer;\n")
+        + QByteArray(kHdrColorGlslLib)
+        + QByteArray(R"(
+void main() {
+    vec4 c = texture(u_currentTexture, v_texCoord);
+    if (c.a <= 1e-5) {
+        fragColor = vec4(0.0);
+        return;
+    }
+    vec3 straight = (u_srcPremul > 0.5) ? (c.rgb / c.a) : c.rgb;
+    vec3 nits2020 = sdr709ToLinear2020NitsVec(straight, u_sdrTransfer, u_sdrWhiteNits);
+    fragColor = vec4(nits2020 * c.a, c.a);
+}
+)");
+    return source.constData();
+}
+
+// Post-composition SDR preview tone mapping from premultiplied linear Rec.2020 nits -> premultiplied sRGB.
+const char *hdrPreviewToneMapFragShaderSource()
+{
+    static const QByteArray source = QByteArray("#version 330 core\n"
+        "in vec2 v_texCoord;\n"
+        "out vec4 fragColor;\n"
+        "uniform sampler2D u_currentTexture;\n"
+        "uniform float u_sdrWhiteNits;\n")
+        + QByteArray(kHdrColorGlslLib)
+        + QByteArray(R"(
+void main() {
+    vec4 c = texture(u_currentTexture, v_texCoord);
+    if (c.a <= 1e-5) {
+        fragColor = vec4(0.0);
+        return;
+    }
+    vec3 straightNits = max(c.rgb / c.a, vec3(0.0));
+    vec3 srgb = hdrPreviewToneMapToSdrVec(straightNits, u_sdrWhiteNits);
+    fragColor = vec4(srgb * c.a, c.a);
+}
+)");
+    return source.constData();
+}
 
 // Packed RGBA (straight alpha) with the same UV affine the NV12 convert shader uses for
 // display-matrix rotation. Alpha sources skip NV12 so this is how they reach the canvas.
@@ -1910,6 +2079,85 @@ QImage GlRuntime::readTarget(const GlTarget &target)
     return target.fbo->toImage(false).convertToFormat(QImage::Format_RGBA8888);
 }
 
+bool GlRuntime::readLinearTarget(const GlTarget &target, std::vector<float> &rgbaOut)
+{
+    rgbaOut.clear();
+    auto *gl = functions();
+    if (!gl || !target.isValid() || target.width <= 0 || target.height <= 0)
+        return false;
+
+    gl->glFinish();
+    while (gl->glGetError() != GL_NO_ERROR) {
+    }
+
+    if (QOpenGLContext *ctx = QOpenGLContext::currentContext(); ctx && !ctx->isOpenGLES()) {
+        using GlClampColorFn = void (*)(GLenum, GLboolean);
+        if (auto clampColor = reinterpret_cast<GlClampColorFn>(ctx->getProcAddress("glClampColor"))) {
+            constexpr GLenum kGlClampReadColor = 0x891C;
+            clampColor(kGlClampReadColor, GL_FALSE);
+        }
+    }
+
+    const size_t floatCount = size_t(target.width) * size_t(target.height) * 4u;
+    rgbaOut.resize(floatCount);
+
+    target.fbo->bind();
+    gl->glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    gl->glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+    gl->glReadPixels(0, 0, target.width, target.height, GL_RGBA, GL_FLOAT, rgbaOut.data());
+    target.fbo->release();
+
+    if (gl->glGetError() != GL_NO_ERROR) {
+        rgbaOut.clear();
+        return false;
+    }
+    return true;
+}
+
+GlRuntime::MemoryTelemetry GlRuntime::memoryTelemetry()
+{
+    MemoryTelemetry out;
+    exec([&] {
+        out.pooledTargetCount = m_pooledTargets;
+        out.pooledTargetBytes = m_pooledTargetBytes;
+        out.imageUploadCount = m_imageUploadLru.size();
+        out.imageUploadBytes = m_imageUploadBytes;
+        out.videoSourceCacheCount = m_videoSourceLru.size();
+        for (const CachedVideoSource &entry : m_videoSourceLru) {
+            if (entry.target.isValid()) {
+                out.videoSourceCacheBytes += size_t(entry.target.width) * size_t(entry.target.height)
+                                             * (entry.target.floatColor ? 8u : 4u);
+            }
+        }
+        out.uploadSlotCount = m_uploadSlots.size();
+        for (const VideoUploadSlot &slot : m_uploadSlots) {
+            const size_t uvW = size_t((slot.w + 1) / 2);
+            const size_t uvH = size_t((slot.h + 1) / 2);
+            const size_t elemBytes = (slot.precision == VideoUploadPrecision::EightBit) ? 1u : 2u;
+            out.uploadSlotBytes += size_t(slot.w) * size_t(slot.h) * elemBytes
+                                   + uvW * uvH * 2u * elemBytes;
+        }
+        for (const GlTarget &slot : m_presentRing) {
+            if (slot.isValid()) {
+                out.presentRingBytes += size_t(slot.width) * size_t(slot.height)
+                                        * (slot.floatColor ? 8u : 4u);
+            }
+        }
+        for (const RetiredPresent &retired : m_retiredPresent) {
+            if (retired.fbo) {
+                const bool floatColor =
+                    retired.fbo->format().internalTextureFormat() == GLenum(GL_RGBA16F);
+                out.presentRingBytes += size_t(retired.fbo->width()) * size_t(retired.fbo->height())
+                                        * (floatColor ? 8u : 4u);
+            }
+        }
+        out.totalTrackedGpuBytes = out.pooledTargetBytes + out.imageUploadBytes
+                                   + out.videoSourceCacheBytes + out.uploadSlotBytes
+                                   + out.presentRingBytes;
+    });
+    return out;
+}
+
 void GlRuntime::destroyExportNv12State()
 {
     for (int i = 0; i < kExportNv12Slots; ++i)
@@ -2888,11 +3136,16 @@ bool GlRuntime::checkCudaGlVendor(QOpenGLExtraFunctions *gl)
         const bool swGl = renderer && drift::gl::isSoftwareRenderer(QString::fromUtf8(renderer));
         m_cudaGlVendorOk = (!swGl && vendor && strstr(vendor, "NVIDIA")) ? 1 : 0;
         if (!m_cudaGlVendorOk) {
-            noteZeroCopyDecline(
+            const QString reason =
                 QStringLiteral("OpenGL renders on %1 (%2); CUDA interop needs hardware NVIDIA OpenGL")
                     .arg(vendor ? QString::fromUtf8(vendor) : QStringLiteral("an unknown GPU"),
-                         renderer ? QString::fromUtf8(renderer) : QStringLiteral("unknown renderer")));
+                         renderer ? QString::fromUtf8(renderer) : QStringLiteral("unknown renderer"));
+            m_cudaDeclineReason = reason;
+            m_cuda10DeclineReason = reason;
+            noteZeroCopyDecline(reason);
         }
+    } else if (!m_cudaGlVendorOk && !m_cudaDeclineReason.isEmpty()) {
+        noteZeroCopyDecline(m_cudaDeclineReason);
     }
     return m_cudaGlVendorOk == 1;
 }
@@ -2914,6 +3167,14 @@ bool GlRuntime::importCudaSurfacePlanes(QOpenGLExtraFunctions *gl, const AVFrame
     Q_UNUSED(copyFailures);
     return false;
 #else
+    QString &declineReasonCache = (precision == VideoUploadPrecision::SixteenBitNorm)
+        ? m_cuda10DeclineReason
+        : m_cudaDeclineReason;
+    auto recordDecline = [&](const QString &why) {
+        declineReasonCache = why;
+        noteZeroCopyDecline(why);
+    };
+
     if (!checkCudaGlVendor(gl)) {
         failedFlag = true;
         return false;
@@ -2921,7 +3182,7 @@ bool GlRuntime::importCudaSurfacePlanes(QOpenGLExtraFunctions *gl, const AVFrame
 
     CudaGlApi &api = cudaGlApi();
     if (!api.ok) {
-        noteZeroCopyDecline(QStringLiteral("the CUDA driver's GL interop entry points are unavailable"));
+        recordDecline(QStringLiteral("the CUDA driver's GL interop entry points are unavailable"));
         failedFlag = true;
         return false;
     }
@@ -2933,11 +3194,11 @@ bool GlRuntime::importCudaSurfacePlanes(QOpenGLExtraFunctions *gl, const AVFrame
     const int w = frame->width;
     const int h = frame->height;
     if (w < 2 || h < 2 || (precision == VideoUploadPrecision::EightBit && ((w % 2) || (h % 2)))) {
-        noteZeroCopyDecline(QStringLiteral("CUDA interop skipped for odd/unsupported frame dimensions"));
+        recordDecline(QStringLiteral("CUDA interop skipped for odd/unsupported frame dimensions"));
         return false;
     }
     if (!ensureVideoUploadTextures(gl, w, h, precision)) {
-        noteZeroCopyDecline(QStringLiteral("GL upload texture allocation failed for CUDA interop"));
+        recordDecline(QStringLiteral("GL upload texture allocation failed for CUDA interop"));
         failedFlag = true;
         return false;
     }
@@ -2972,7 +3233,7 @@ bool GlRuntime::importCudaSurfacePlanes(QOpenGLExtraFunctions *gl, const AVFrame
                 api.cuGraphicsUnregisterResource(yRes);
             if (uvRes)
                 api.cuGraphicsUnregisterResource(uvRes);
-            noteZeroCopyDecline(
+            recordDecline(
                 QStringLiteral("cuGraphicsGLRegisterImage failed (CUDA error %1)").arg(rc));
             failedFlag = true;
         }
@@ -2985,8 +3246,9 @@ bool GlRuntime::importCudaSurfacePlanes(QOpenGLExtraFunctions *gl, const AVFrame
                                       yWidthBytes, yHeight, uvWidthBytes, uvHeight, &why);
         if (ok) {
             copyFailures = 0;
+            declineReasonCache.clear();
         } else {
-            noteZeroCopyDecline(
+            recordDecline(
                 QStringLiteral("copying the NVDEC surface into GL textures failed: %1").arg(why));
             qWarning("GlRuntime: CUDA interop copy failed: %s", qUtf8Printable(why));
             unregisterCudaResources();
@@ -3010,9 +3272,13 @@ bool GlRuntime::importCudaNv12(QOpenGLExtraFunctions *gl, const AVFrame *frame)
     Q_UNUSED(frame);
     return false;
 #else
-    if (m_cudaImportFailed || !gl || !frame || frame->format != AV_PIX_FMT_CUDA
-        || !cudaSwFormatIsNv12(frame))
+    if (!gl || !frame || frame->format != AV_PIX_FMT_CUDA || !cudaSwFormatIsNv12(frame))
         return false;
+    if (m_cudaImportFailed) {
+        if (!m_cudaDeclineReason.isEmpty())
+            noteZeroCopyDecline(m_cudaDeclineReason);
+        return false;
+    }
     const int w = frame->width;
     const int h = frame->height;
     return importCudaSurfacePlanes(gl, frame, VideoUploadPrecision::EightBit, size_t(w), size_t(h),
@@ -3031,13 +3297,18 @@ bool GlRuntime::importCudaP010(QOpenGLExtraFunctions *gl, const AVFrame *frame)
     Q_UNUSED(frame);
     return false;
 #else
-    if (m_cuda10ImportFailed || !gl || !frame || frame->format != AV_PIX_FMT_CUDA
-        || !cudaSwFormatIsP010OrP016(frame))
+    if (!gl || !frame || frame->format != AV_PIX_FMT_CUDA || !cudaSwFormatIsP010OrP016(frame))
         return false;
+    if (m_cuda10ImportFailed) {
+        if (!m_cuda10DeclineReason.isEmpty())
+            noteZeroCopyDecline(m_cuda10DeclineReason);
+        return false;
+    }
 
     if (!supportsNorm16Textures()) {
-        noteZeroCopyDecline(
-            QStringLiteral("GL_R16/GL_RG16 norm16 textures unavailable for 10-bit CUDA interop"));
+        m_cuda10DeclineReason =
+            QStringLiteral("GL_R16/GL_RG16 norm16 textures unavailable for 10-bit CUDA interop");
+        noteZeroCopyDecline(m_cuda10DeclineReason);
         m_cuda10ImportFailed = true;
         return false;
     }
@@ -4072,20 +4343,111 @@ GLuint cachedUploadTexture(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QImag
     return tex;
 }
 
-GlTarget promoteImageToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QImage &image,
-                              const QSize &fallbackSize)
+namespace {
+
+bool runSdrToHdrPass(GlRuntime &rt, QOpenGLExtraFunctions *gl, GLuint srcTex, bool srcPremul,
+                     double sdrWhiteNits, GlTarget &dest)
 {
+    if (!gl || !srcTex || !dest.isValid())
+        return false;
+    QOpenGLShaderProgram *program = rt.builtinProgram(
+        QStringLiteral("__sdr_to_hdr__"), kQuadVertexShader, sdrToHdrFragShaderSource());
+    if (!program)
+        return false;
+
+    dest.fbo->bind();
+    gl->glViewport(0, 0, dest.width, dest.height);
+    gl->glDisable(GL_BLEND);
+    gl->glClearColor(0.f, 0.f, 0.f, 0.f);
+    gl->glClear(GL_COLOR_BUFFER_BIT);
+    program->bind();
+    program->setUniformValue("u_currentTexture", 0);
+    program->setUniformValue("u_srcPremul", srcPremul ? 1.f : 0.f);
+    program->setUniformValue("u_sdrWhiteNits", float(sdrWhiteNits));
+    program->setUniformValue("u_sdrTransfer", 1.f); // sRGB graphics/UI/images
+    gl->glActiveTexture(GL_TEXTURE0);
+    gl->glBindTexture(GL_TEXTURE_2D, srcTex);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    gl->glBindVertexArray(rt.vao);
+    gl->glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    gl->glBindVertexArray(0);
+    program->release();
+    dest.fbo->release();
+    dest.premultiplied = true;
+    return true;
+}
+
+} // namespace
+
+GlTarget promoteSdrTargetToHdr(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &&sdrTarget,
+                               double sdrWhiteNits)
+{
+    if (!gl || !sdrTarget.isValid() || !rt.supportsFloatTargets()) {
+        rt.releaseTarget(std::move(sdrTarget));
+        return {};
+    }
+    GlTarget hdr = rt.acquireTarget(sdrTarget.width, sdrTarget.height, false, /*floatColor=*/true);
+    if (!hdr.isValid()
+        || !runSdrToHdrPass(rt, gl, sdrTarget.texture(), sdrTarget.premultiplied, sdrWhiteNits, hdr)) {
+        rt.releaseTarget(std::move(hdr));
+        rt.releaseTarget(std::move(sdrTarget));
+        return {};
+    }
+    rt.releaseTarget(std::move(sdrTarget));
+    return hdr;
+}
+
+bool toneMapHdrTargetToSdr(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GlTarget &hdrTarget,
+                           GlTarget &sdrDest, double sdrWhiteNits)
+{
+    if (!gl || !hdrTarget.isValid() || !sdrDest.isValid())
+        return false;
+    QOpenGLShaderProgram *program = rt.builtinProgram(
+        QStringLiteral("__hdr_preview_tonemap__"), kQuadVertexShader, hdrPreviewToneMapFragShaderSource());
+    if (!program)
+        return false;
+
+    sdrDest.fbo->bind();
+    gl->glViewport(0, 0, sdrDest.width, sdrDest.height);
+    gl->glDisable(GL_BLEND);
+    gl->glClearColor(0.f, 0.f, 0.f, 0.f);
+    gl->glClear(GL_COLOR_BUFFER_BIT);
+    program->bind();
+    program->setUniformValue("u_currentTexture", 0);
+    program->setUniformValue("u_sdrWhiteNits", float(sdrWhiteNits));
+    gl->glActiveTexture(GL_TEXTURE0);
+    gl->glBindTexture(GL_TEXTURE_2D, hdrTarget.texture());
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    gl->glBindVertexArray(rt.vao);
+    gl->glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    gl->glBindVertexArray(0);
+    program->release();
+    sdrDest.fbo->release();
+    sdrDest.premultiplied = true;
+    return true;
+}
+
+GlTarget promoteImageToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QImage &image,
+                              const QSize &fallbackSize, const TargetColorDomain &domain)
+{
+    if (domain.hdrLinearRec2020 && !rt.supportsFloatTargets())
+        return {};
+
     QImage rgba = image.isNull() ? QImage(fallbackSize, QImage::Format_RGBA8888)
                                  : image.convertToFormat(QImage::Format_RGBA8888);
     if (image.isNull())
         rgba.fill(Qt::transparent);
 
-    GlTarget target = rt.acquireTarget(rgba.width(), rgba.height());
+    GlTarget target = rt.acquireTarget(rgba.width(), rgba.height(), false, domain.hdrLinearRec2020);
     if (!target.isValid())
         return {};
 
     const GLuint uploaded = uploadTexture(gl, rgba);
-    const bool ok = blitTextureToTarget(rt, gl, uploaded, target);
+    const bool ok = domain.hdrLinearRec2020
+        ? runSdrToHdrPass(rt, gl, uploaded, false, domain.sdrWhiteNits, target)
+        : blitTextureToTarget(rt, gl, uploaded, target);
     gl->glDeleteTextures(1, &uploaded);
     if (!ok) {
         rt.releaseTarget(std::move(target));
@@ -4095,13 +4457,15 @@ GlTarget promoteImageToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QI
 }
 
 GlTarget promoteImageToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl, const QImage &image,
-                                    const QSize &fallbackSize)
+                                    const QSize &fallbackSize, const TargetColorDomain &domain)
 {
     if (image.isNull())
-        return promoteImageToTarget(rt, gl, image, fallbackSize);
+        return promoteImageToTarget(rt, gl, image, fallbackSize, domain);
+    if (domain.hdrLinearRec2020 && !rt.supportsFloatTargets())
+        return {};
 
     const QImage rgba = image.convertToFormat(QImage::Format_RGBA8888);
-    GlTarget target = rt.acquireTarget(rgba.width(), rgba.height());
+    GlTarget target = rt.acquireTarget(rgba.width(), rgba.height(), false, domain.hdrLinearRec2020);
     if (!target.isValid())
         return {};
 
@@ -4110,7 +4474,9 @@ GlTarget promoteImageToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl, co
         rt.releaseTarget(std::move(target));
         return {};
     }
-    const bool ok = blitTextureToTarget(rt, gl, uploaded, target);
+    const bool ok = domain.hdrLinearRec2020
+        ? runSdrToHdrPass(rt, gl, uploaded, false, domain.sdrWhiteNits, target)
+        : blitTextureToTarget(rt, gl, uploaded, target);
     // uploaded stays in the LRU cache — do not delete.
     if (!ok) {
         rt.releaseTarget(std::move(target));
@@ -4124,17 +4490,22 @@ GlTarget promoteImageToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl, co
 // matrix to apply and none to choose. That is the reason this path is preview-only: an export has
 // to produce the same pixels as the desktop compositor, and this cannot promise that.
 GlTarget drawMediaCodecImage(GlRuntime &rt, QOpenGLExtraFunctions *gl,
-                             const PreviewVideoFrame &frame, GLuint texture, const QVector4D &crop)
+                             const PreviewVideoFrame &frame, GLuint texture, const QVector4D &crop,
+                             const TargetColorDomain &domain)
 {
+    if (domain.hdrLinearRec2020 && !rt.supportsFloatTargets())
+        return {};
     const int destW = qMax(2, frame.displayWidth() & ~1);
     const int destH = qMax(2, frame.displayHeight() & ~1);
-    GlTarget target = rt.acquireTarget(destW, destH);
+    GlTarget target = rt.acquireTarget(destW, destH, false, domain.hdrLinearRec2020);
     if (!target.isValid())
         return {};
 
-    QOpenGLShaderProgram *program =
-        rt.builtinProgram(QStringLiteral("__mediacodec__"), kQuadVertexShader,
-                          kMediaCodecFragShader, nullptr, kMediaCodecFragExtensions);
+    QOpenGLShaderProgram *program = domain.hdrLinearRec2020
+        ? rt.builtinProgram(QStringLiteral("__mediacodec_hdr__"), kQuadVertexShader,
+                            mediaCodecHdrFragShaderSource(), nullptr, kMediaCodecFragExtensions)
+        : rt.builtinProgram(QStringLiteral("__mediacodec__"), kQuadVertexShader,
+                            kMediaCodecFragShader, nullptr, kMediaCodecFragExtensions);
     if (!program) {
         rt.releaseTarget(std::move(target));
         return {};
@@ -4149,6 +4520,12 @@ GlTarget drawMediaCodecImage(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     program->setUniformValue("u_image", 0);
     program->setUniformValue("u_texMap", texMapForRotation(frame.rotation));
     program->setUniformValue("u_crop", crop);
+    if (domain.hdrLinearRec2020) {
+        program->setUniformValue("u_sdrWhiteNits", float(domain.sdrWhiteNits));
+        program->setUniformValue(
+            "u_sdrTransfer",
+            frame.colorSignal.transfer == drift::ColorTransfer::Srgb ? 1.0f : 0.0f);
+    }
     gl->glActiveTexture(GL_TEXTURE0);
     gl->glBindTexture(GL_TEXTURE_EXTERNAL_OES, texture);
     gl->glBindVertexArray(rt.vao);
@@ -4157,73 +4534,6 @@ GlTarget drawMediaCodecImage(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     program->release();
     target.fbo->release();
     return target;
-}
-
-GlTarget promoteVideoFrameToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl,
-                                         const PreviewVideoFrame &frame)
-{
-    auto &lru = rt.m_videoSourceLru;
-    if (!rt.cacheVideoSources) {
-        // Playing: every frame is new, so the entries would only hold VRAM.
-        for (GlRuntime::CachedVideoSource &entry : lru)
-            rt.releaseTarget(std::move(entry.target));
-        lru.clear();
-        return promoteVideoFrameToTarget(rt, gl, frame);
-    }
-    if (!gl || !frame.isValid())
-        return {};
-
-    const AVFrame *av = frame.frame.get();
-    for (auto it = lru.begin(); it != lru.end();) {
-        if (it->frame.expired()) {
-            rt.releaseTarget(std::move(it->target));
-            it = lru.erase(it);
-            continue;
-        }
-        if (it->raw == av && it->rotation == frame.rotation && it->colorspace == frame.colorspace
-            && it->colorRange == frame.colorRange && it->bitDepth == frame.bitDepth()
-            && it->colorKind == int(frame.colorKind) && it->chromaLocation == frame.chromaLocation
-            && it->effectivePixFmt == int(frame.resolvedPixelFormat())) {
-            lru.splice(lru.begin(), lru, it);
-            GlTarget out = rt.acquireTarget(it->target.width, it->target.height, false,
-                                            it->target.floatColor);
-            if (!out.isValid())
-                return {};
-            if (!blitTextureToTarget(rt, gl, it->target.texture(), out)) {
-                rt.releaseTarget(std::move(out));
-                return {};
-            }
-            return out;
-        }
-        ++it;
-    }
-
-    GlTarget promoted = promoteVideoFrameToTarget(rt, gl, frame);
-    if (!promoted.isValid())
-        return promoted;
-    // The caller owns and mutates what it is handed, so the cache keeps a copy.
-    GlTarget copy = rt.acquireTarget(promoted.width, promoted.height, false, promoted.floatColor);
-    if (!copy.isValid() || !blitTextureToTarget(rt, gl, promoted.texture(), copy)) {
-        rt.releaseTarget(std::move(copy));
-        return promoted;
-    }
-    while (lru.size() >= GlRuntime::kMaxCachedVideoSources) {
-        rt.releaseTarget(std::move(lru.back().target));
-        lru.pop_back();
-    }
-    GlRuntime::CachedVideoSource entry;
-    entry.frame = frame.frame;
-    entry.raw = av;
-    entry.rotation = frame.rotation;
-    entry.colorspace = frame.colorspace;
-    entry.colorRange = frame.colorRange;
-    entry.bitDepth = frame.bitDepth();
-    entry.colorKind = int(frame.colorKind);
-    entry.chromaLocation = frame.chromaLocation;
-    entry.effectivePixFmt = int(frame.resolvedPixelFormat());
-    entry.target = std::move(copy);
-    lru.push_front(std::move(entry));
-    return promoted;
 }
 
 namespace {
@@ -4270,8 +4580,92 @@ void recordVideoTelemetry(const GlRuntime::VideoPreviewTelemetry &t)
 
 } // namespace
 
+GlTarget promoteVideoFrameToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *gl,
+                                         const PreviewVideoFrame &frame,
+                                         const TargetColorDomain &domain)
+{
+    auto &lru = rt.m_videoSourceLru;
+    if (!rt.cacheVideoSources) {
+        // Playing: every frame is new, so the entries would only hold VRAM.
+        for (GlRuntime::CachedVideoSource &entry : lru)
+            rt.releaseTarget(std::move(entry.target));
+        lru.clear();
+        return promoteVideoFrameToTarget(rt, gl, frame, domain);
+    }
+    if (!gl || !frame.isValid())
+        return {};
+
+    const qint64 sdrWhiteMilli = qRound64(domain.sdrWhiteNits * 1000.0);
+    const AVFrame *av = frame.frame.get();
+    for (auto it = lru.begin(); it != lru.end();) {
+        if (it->frame.expired()) {
+            rt.releaseTarget(std::move(it->target));
+            it = lru.erase(it);
+            continue;
+        }
+        if (it->raw == av && it->rotation == frame.rotation && it->colorspace == frame.colorspace
+            && it->colorRange == frame.colorRange && it->bitDepth == frame.bitDepth()
+            && it->colorKind == int(frame.colorKind) && it->chromaLocation == frame.chromaLocation
+            && it->effectivePixFmt == int(frame.resolvedPixelFormat())
+            && it->hdrLinearRec2020 == domain.hdrLinearRec2020
+            && (!domain.hdrLinearRec2020 || (it->sdrWhiteNitsMilli == sdrWhiteMilli && it->floatColor))) {
+            lru.splice(lru.begin(), lru, it);
+            GlTarget out = rt.acquireTarget(it->target.width, it->target.height, false,
+                                            it->target.floatColor);
+            if (!out.isValid())
+                return {};
+            if (!blitTextureToTarget(rt, gl, it->target.texture(), out)) {
+                rt.releaseTarget(std::move(out));
+                return {};
+            }
+            out.premultiplied = it->target.premultiplied;
+            recordPreviewUploadPath(it->uploadPath);
+            noteZeroCopyDecline(it->telemetry.fallbackReason);
+            GlRuntime::VideoPreviewTelemetry hitTel = it->telemetry;
+            hitTel.importLatencyMs = 0.0;
+            recordVideoTelemetry(hitTel);
+            return out;
+        }
+        ++it;
+    }
+
+    GlTarget promoted = promoteVideoFrameToTarget(rt, gl, frame, domain);
+    if (!promoted.isValid())
+        return promoted;
+    // The caller owns and mutates what it is handed, so the cache keeps a copy.
+    GlTarget copy = rt.acquireTarget(promoted.width, promoted.height, false, promoted.floatColor);
+    if (!copy.isValid() || !blitTextureToTarget(rt, gl, promoted.texture(), copy)) {
+        rt.releaseTarget(std::move(copy));
+        return promoted;
+    }
+    copy.premultiplied = promoted.premultiplied;
+    while (lru.size() >= GlRuntime::kMaxCachedVideoSources) {
+        rt.releaseTarget(std::move(lru.back().target));
+        lru.pop_back();
+    }
+    GlRuntime::CachedVideoSource entry;
+    entry.frame = frame.frame;
+    entry.raw = av;
+    entry.rotation = frame.rotation;
+    entry.colorspace = frame.colorspace;
+    entry.colorRange = frame.colorRange;
+    entry.bitDepth = frame.bitDepth();
+    entry.colorKind = int(frame.colorKind);
+    entry.chromaLocation = frame.chromaLocation;
+    entry.effectivePixFmt = int(frame.resolvedPixelFormat());
+    entry.hdrLinearRec2020 = domain.hdrLinearRec2020;
+    entry.sdrWhiteNitsMilli = sdrWhiteMilli;
+    entry.floatColor = promoted.floatColor;
+    entry.telemetry = GlRuntime::lastVideoPreviewTelemetry();
+    entry.uploadPath = GlRuntime::lastPreviewUploadPath();
+    entry.target = std::move(copy);
+    lru.push_front(std::move(entry));
+    return promoted;
+}
+
 GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
-                                   const PreviewVideoFrame &frame)
+                                   const PreviewVideoFrame &frame,
+                                   const TargetColorDomain &domain)
 {
     if (!gl || !frame.isValid())
         return {};
@@ -4283,9 +4677,13 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     const AVPixelFormat effFmt = frame.resolvedPixelFormat();
     const char *effFmtName = av_get_pix_fmt_name(effFmt);
     const QString pixFmtLabel = effFmtName ? QString::fromUtf8(effFmtName) : QStringLiteral("unknown");
+    const QString workingSpaceLabel = domain.hdrLinearRec2020
+        ? QStringLiteral("hdr-linear-rec2020-nits")
+        : QStringLiteral("sdr-rec709");
 
     const auto finishTelemetry = [&](GlRuntime::PreviewUploadPath path, int srcDepth, int uploadDepth,
-                                     const QString &toneMapMode, const QString &fallbackReason) {
+                                     const QString &toneMapMode, const QString &fallbackReason,
+                                     bool floatTarget) {
         GlRuntime::VideoPreviewTelemetry t;
         t.sourceBitDepth = srcDepth;
         t.uploadBitDepth = uploadDepth;
@@ -4294,11 +4692,40 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         t.uploadPath = uploadPathIdString(path);
         t.toneMapMode = toneMapMode;
         t.fallbackReason = fallbackReason;
+        t.workingColorSpace = workingSpaceLabel;
         t.importLatencyMs = double(importTimer.nsecsElapsed()) / 1e6;
         t.isHardwareDecode = frame.fromHardwareDecode || frame.isHardware();
         t.hasColorConflicts = !frame.colorConflicts.isEmpty();
+        t.floatTarget = floatTarget;
         recordVideoTelemetry(t);
     };
+
+    if (domain.hdrLinearRec2020) {
+        if (!rt.supportsFloatTargets()) {
+            finishTelemetry(GlRuntime::PreviewUploadPath::None, frame.bitDepth(), 0,
+                            QStringLiteral("none"),
+                            QStringLiteral("RGBA16F float render targets unavailable for HDR compositing"),
+                            false);
+            return {};
+        }
+        if (frame.colorKind == drift::ColorSignalKind::Unsupported) {
+            finishTelemetry(GlRuntime::PreviewUploadPath::None, frame.bitDepth(), 0,
+                            QStringLiteral("none"),
+                            QStringLiteral("unsupported color signal in HDR compositor"),
+                            false);
+            return {};
+        }
+        if (frame.colorKind == drift::ColorSignalKind::Hdr10 && !frame.isHdr10()) {
+            finishTelemetry(GlRuntime::PreviewUploadPath::None, frame.bitDepth(), 0,
+                            QStringLiteral("none"),
+                            QStringLiteral("HDR10 frame truncated below 10-bit PQ contract"),
+                            false);
+            return {};
+        }
+    }
+
+    const float sdrTransferFlag =
+        (frame.colorSignal.transfer == drift::ColorTransfer::Srgb) ? 1.0f : 0.0f;
 
     // Alpha preview frames stay packed RGBA (ClipReader::softwareFrameToRgba). Uploading as
     // NV12 would drop the plane, and the YUV convert shader hard-codes a = 1.
@@ -4312,15 +4739,19 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         if (!rt.uploadPlanePbo(gl, rt.m_videoRgba, srcW, srcH, GL_RGBA, GL_RGBA, av->data[0],
                                av->linesize[0], srcW * 4))
             return {};
+        noteZeroCopyDecline(QString());
         recordPreviewUploadPath(GlRuntime::PreviewUploadPath::CpuRoundTrip);
 
         const int destW = qMax(1, frame.displayWidth());
         const int destH = qMax(1, frame.displayHeight());
-        GlTarget target = rt.acquireTarget(destW, destH);
+        GlTarget target = rt.acquireTarget(destW, destH, false, domain.hdrLinearRec2020);
         if (!target.isValid())
             return {};
-        QOpenGLShaderProgram *program = rt.builtinProgram(QStringLiteral("__rgba_rotate__"),
-                                                          kQuadVertexShader, kRgbaRotateFragShader);
+        QOpenGLShaderProgram *program = domain.hdrLinearRec2020
+            ? rt.builtinProgram(QStringLiteral("__rgba_rotate_hdr__"), kQuadVertexShader,
+                                rgbaRotateHdrFragShaderSource())
+            : rt.builtinProgram(QStringLiteral("__rgba_rotate__"), kQuadVertexShader,
+                                kRgbaRotateFragShader);
         if (!program) {
             rt.releaseTarget(std::move(target));
             return {};
@@ -4333,6 +4764,10 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         program->bind();
         program->setUniformValue("u_image", 0);
         program->setUniformValue("u_texMap", texMapForRotation(frame.rotation));
+        if (domain.hdrLinearRec2020) {
+            program->setUniformValue("u_sdrWhiteNits", float(domain.sdrWhiteNits));
+            program->setUniformValue("u_sdrTransfer", sdrTransferFlag);
+        }
         gl->glActiveTexture(GL_TEXTURE0);
         gl->glBindTexture(GL_TEXTURE_2D, rt.m_videoRgba);
         gl->glBindVertexArray(rt.vao);
@@ -4340,7 +4775,10 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         gl->glBindVertexArray(0);
         program->release();
         target.fbo->release();
-        finishTelemetry(GlRuntime::PreviewUploadPath::CpuRoundTrip, 8, 8, QStringLiteral("none"), {});
+        if (domain.hdrLinearRec2020)
+            target.premultiplied = true;
+        finishTelemetry(GlRuntime::PreviewUploadPath::CpuRoundTrip, 8, 8, QStringLiteral("none"), {},
+                        target.floatColor);
         return target;
     }
 
@@ -4375,6 +4813,9 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
                 const char *hwName = av_get_pix_fmt_name(static_cast<AVPixelFormat>(av->format));
                 fallbackReason = QStringLiteral("no zero-copy 10-bit interop for %1 surface")
                                      .arg(QString::fromUtf8(hwName ? hwName : "hardware"));
+                noteZeroCopyDecline(fallbackReason);
+            } else {
+                noteZeroCopyDecline(QString());
             }
 
             AVFrame *sw10 = rt.ensureSoftware10Bit(av);
@@ -4406,13 +4847,13 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
 
         const int destW = qMax(1, frame.displayWidth());
         const int destH = qMax(1, frame.displayHeight());
-        const bool wantFloat = rt.supportsFloatTargets();
+        const bool wantFloat = domain.hdrLinearRec2020 ? true : rt.supportsFloatTargets();
         GlTarget target = rt.acquireTarget(destW, destH, false, wantFloat);
         if (!target.isValid())
             return {};
 
         QOpenGLShaderProgram *program =
-            rt.builtinProgram(QStringLiteral("__yuv10__"), kQuadVertexShader, kYuv10FragShader);
+            rt.builtinProgram(QStringLiteral("__yuv10__"), kQuadVertexShader, yuv10FragShaderSource());
         if (!program) {
             rt.releaseTarget(std::move(target));
             return {};
@@ -4479,7 +4920,11 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         program->setUniformValue("u_texMap", texMapForRotation(frame.rotation));
         program->setUniformValue("u_sampleScale", sampleScale);
         program->setUniformValue("u_isHdr10Pq", isHdr10 ? 1.0f : 0.0f);
-        program->setUniformValue("u_sdrWhiteNits", float(drift::hdr::kDefaultSdrWhiteNits));
+        program->setUniformValue("u_outputLinearNits", domain.hdrLinearRec2020 ? 1.0f : 0.0f);
+        program->setUniformValue("u_sdrWhiteNits",
+                                 float(domain.hdrLinearRec2020 ? domain.sdrWhiteNits
+                                                               : drift::hdr::kDefaultSdrWhiteNits));
+        program->setUniformValue("u_sdrTransfer", sdrTransferFlag);
         gl->glActiveTexture(GL_TEXTURE0);
         gl->glBindTexture(GL_TEXTURE_2D, texY);
         gl->glActiveTexture(GL_TEXTURE1);
@@ -4490,9 +4935,11 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         program->release();
         target.fbo->release();
 
-        const QString toneMode = isHdr10 ? QStringLiteral("hdr10-preview-sdr")
-                                         : QStringLiteral("none");
-        finishTelemetry(uploadPath, uploadDepth, uploadDepth, toneMode, fallbackReason);
+        const QString toneMode = (!domain.hdrLinearRec2020 && isHdr10)
+            ? QStringLiteral("hdr10-preview-sdr")
+            : QStringLiteral("none");
+        finishTelemetry(uploadPath, uploadDepth, uploadDepth, toneMode, fallbackReason,
+                        target.floatColor);
         return target;
     }
 
@@ -4519,6 +4966,7 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         texY = rt.m_videoY;
         texUV = rt.m_videoUV;
         uploadPath = GlRuntime::PreviewUploadPath::CudaInterop;
+        noteZeroCopyDecline(QString());
         recordPreviewUploadPath(uploadPath);
     } else if (av->format == AV_PIX_FMT_VAAPI) {
         // Tell ClipReader whether this worked: a VAAPI frame that falls through to the transfer
@@ -4530,12 +4978,14 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
             texY = rt.m_importY;
             texUV = rt.m_importUV;
             uploadPath = GlRuntime::PreviewUploadPath::VaapiDmaBuf;
+            noteZeroCopyDecline(QString());
             recordPreviewUploadPath(uploadPath);
         }
     } else if (rt.importD3d11Nv12(gl, av, &texY, &texUV)) {
         uploaded = true;
         d3d11Locked = true;
         uploadPath = GlRuntime::PreviewUploadPath::D3d11Interop;
+        noteZeroCopyDecline(QString());
         recordPreviewUploadPath(uploadPath);
     }
     // D3D11 cannot render the next frame into the interop textures while GL holds them, and GL may
@@ -4550,15 +5000,18 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     GLuint mcTexture = 0;
     QVector4D mcCrop;
     if (!uploaded && rt.importMediaCodecImage(gl, av, &mcTexture, &mcCrop)) {
+        noteZeroCopyDecline(QString());
         recordPreviewUploadPath(GlRuntime::PreviewUploadPath::MediaCodecImage);
-        GlTarget mcTarget = drawMediaCodecImage(rt, gl, frame, mcTexture, mcCrop);
+        GlTarget mcTarget = drawMediaCodecImage(rt, gl, frame, mcTexture, mcCrop, domain);
         if (mcTarget.isValid()) {
             finishTelemetry(GlRuntime::PreviewUploadPath::MediaCodecImage, 8, 8,
-                            QStringLiteral("none"), {});
+                            QStringLiteral("none"), {}, mcTarget.floatColor);
         }
         return mcTarget;
     }
     if (!uploaded) {
+        if (!frame.fromHardwareDecode && !frame.isHardware())
+            noteZeroCopyDecline(QString());
         AVFrame *nv12 = rt.ensureSoftwareNv12(av);
         if (!nv12 || nv12->format != AV_PIX_FMT_NV12)
             return {};
@@ -4583,12 +5036,13 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
 
     const int destW = qMax(2, frame.displayWidth() & ~1);
     const int destH = qMax(2, frame.displayHeight() & ~1);
-    GlTarget target = rt.acquireTarget(destW, destH);
+    GlTarget target = rt.acquireTarget(destW, destH, false, domain.hdrLinearRec2020);
     if (!target.isValid())
         return {};
 
-    QOpenGLShaderProgram *program =
-        rt.builtinProgram(QStringLiteral("__nv12__"), kQuadVertexShader, kNv12FragShader);
+    QOpenGLShaderProgram *program = domain.hdrLinearRec2020
+        ? rt.builtinProgram(QStringLiteral("__nv12_hdr__"), kQuadVertexShader, nv12HdrFragShaderSource())
+        : rt.builtinProgram(QStringLiteral("__nv12__"), kQuadVertexShader, kNv12FragShader);
     if (!program) {
         rt.releaseTarget(std::move(target));
         return {};
@@ -4610,6 +5064,10 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     program->setUniformValue("u_yuvOffset", offset);
     program->setUniformValue("u_yuvScale", scale);
     program->setUniformValue("u_texMap", texMapForRotation(frame.rotation));
+    if (domain.hdrLinearRec2020) {
+        program->setUniformValue("u_sdrWhiteNits", float(domain.sdrWhiteNits));
+        program->setUniformValue("u_sdrTransfer", sdrTransferFlag);
+    }
     gl->glActiveTexture(GL_TEXTURE0);
     gl->glBindTexture(GL_TEXTURE_2D, texY);
     gl->glActiveTexture(GL_TEXTURE1);
@@ -4623,7 +5081,8 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
                     (uploadPath == GlRuntime::PreviewUploadPath::CpuRoundTrip
                      && (frame.fromHardwareDecode || frame.isHardware()))
                         ? GlRuntime::lastZeroCopyDeclineReason()
-                        : QString());
+                        : QString(),
+                    target.floatColor);
     return target;
 }
 

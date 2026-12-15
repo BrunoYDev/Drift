@@ -39,6 +39,9 @@ struct ModelDrawRequest;
 namespace drift {
 struct ProceduralRequest;
 }
+namespace drift::hdr {
+struct LinearRec2020Frame;
+}
 
 // One frame of a media mask's pixels. A video decodes through the preview path like any clip, so
 // it uploads as YUV (or imports on the GPU) instead of being converted to RGBA on the CPU first,
@@ -223,6 +226,7 @@ struct GpuItem
     GpuLayer from; // when isTransition
     GpuLayer to;
     QString transitionKey;
+    QString transitionKindId;
     const drift::GpuEffectDefinition *transitionGpu = nullptr;
     QMap<QString, QVariant> transitionParams;
     double progress = 0.0;
@@ -234,7 +238,18 @@ struct GpuItem
 // GpuCompositor renders it.
 struct GpuScene
 {
+    enum class ColorSpace : quint8
+    {
+        SdrRec709,
+        HdrLinearRec2020Nits,
+    };
+
     QSize canvasSize;
+    // Working color space for composition: SdrRec709 (RGBA8) or HdrLinearRec2020Nits (RGBA16F nits).
+    ColorSpace colorSpace = ColorSpace::SdrRec709;
+    double sdrWhiteNits = 203.0;
+    // Non-empty when scene construction detected an unsupported feature in HDR mode.
+    QString unsupportedReason;
     // Which preview stream's presentation ring a texture render draws into.
     int previewStream = 0;
     QColor backgroundColor = Qt::black;
@@ -283,10 +298,18 @@ struct GpuFrameTexture
 namespace GpuCompositor {
 
 // Composite and read back to a QImage. Used by export, thumbnails and tools.
+// For HDR scenes, compositing runs in linear Rec.2020 float and tone maps post-composition.
 QImage render(const GpuScene &scene);
+
+// Typed float readback / E4 handoff: composes an HDR scene in linear Rec.2020 absolute nits
+// (GL_RGBA16F) and reads back unclamped float RGBA (straight alpha) with zero tone mapping.
+bool renderLinearRec2020(const GpuScene &scene, drift::hdr::LinearRec2020Frame &out,
+                         QString *errorOut = nullptr);
 
 // Composite and leave the result on the GPU. Used by the preview, which hands
 // the texture straight to the scene graph — no readback, no re-upload.
+// For HDR scenes, compositing runs in linear Rec.2020 float and tone maps post-composition
+// into the SDR presentation ring.
 GpuFrameTexture renderToTexture(const GpuScene &scene);
 
 // Export path: compose, convert to BT.709 limited NV12, pack into an async
@@ -305,6 +328,8 @@ bool finishExportNv12ToCuda(int slot, AVFrame *dst);
 QSizeF drawnSize(const GpuLayer &layer, const QSize &canvas);
 
 bool isAvailable();
+bool supportsHdrFloatCompositing();
+QString lastHdrError();
 
 // Largest canvas edge the GL driver accepts; 0 when OpenGL is unavailable.
 int maxCanvasDimension();
@@ -335,11 +360,28 @@ struct VideoPreviewTelemetry
     QString uploadPath;
     QString toneMapMode;
     QString fallbackReason;
+    QString workingColorSpace;
     double importLatencyMs = 0.0;
     bool isHardwareDecode = false;
     bool hasColorConflicts = false;
+    bool floatTarget = false;
 };
 VideoPreviewTelemetry videoPreviewTelemetry();
+
+struct MemoryTelemetry
+{
+    size_t pooledTargetCount = 0;
+    size_t pooledTargetBytes = 0;
+    size_t imageUploadCount = 0;
+    size_t imageUploadBytes = 0;
+    size_t videoSourceCacheCount = 0;
+    size_t videoSourceCacheBytes = 0;
+    size_t uploadSlotCount = 0;
+    size_t uploadSlotBytes = 0;
+    size_t presentRingBytes = 0;
+    size_t totalTrackedGpuBytes = 0;
+};
+MemoryTelemetry memoryTelemetry();
 
 // How many preview composites may be in flight at once. The presentation ring holds one
 // target per in-flight frame plus the one the scene graph is still sampling, so this is the
