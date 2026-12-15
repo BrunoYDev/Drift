@@ -8,11 +8,13 @@
 #include "core/project/Transition.h"
 #include "engine/packages/assets/FontCatalog.h"
 #include "engine/compositor/FrameCompositor.h"
+#include "engine/decode/readers/ClipReaderPool.h"
 
 #include <QElapsedTimer>
 #include <QFile>
 #include <QGuiApplication>
 #include <QJsonDocument>
+#include <QScopeGuard>
 #include <QTextStream>
 
 #include <algorithm>
@@ -113,6 +115,8 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    // Close decoder workers before Qt and the CUDA driver begin process teardown.
+    const auto releaseReaders = qScopeGuard([] { ClipReaderPool::instance().releaseAll(); });
     FrameCompositor compositor;
     compositor.setProject(&project);
 
