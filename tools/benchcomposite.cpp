@@ -2,6 +2,7 @@
 // clips and times FrameCompositor::compositeAt across a playback-like sweep.
 //
 //   benchcomposite <a.mp4> <b.mp4> [previewScale]
+//   DRIFT_BENCH_SINGLE=1 selects a 4K/60 single-clip timeline; scale 0.5 previews at 1080p.
 #include "core/project/clip/Clip.h"
 #include "core/project/Project.h"
 #include "core/project/Track.h"
@@ -61,47 +62,55 @@ int main(int argc, char *argv[])
     const QString pathB = args.at(2);
     const double previewScale = args.size() > 3 ? args.at(3).toDouble() : 1.0;
 
+    const bool single = qEnvironmentVariableIsSet("DRIFT_BENCH_SINGLE");
     drift::Project project;
-    project.setResolution(1920, 1080);
-    project.setFps(30);
+    project.setResolution(single ? 3840 : 1920, single ? 2160 : 1080);
+    project.setFps(single ? 60 : 30);
     project.tracks().clear();
 
-    // Top track: two clips with a crossfade between them. The first carries a
-    // scale animation (the case that thrashes the decoder's size-keyed cache)
-    // plus a three-effect chain (the case that stacks GPU round trips).
-    drift::Track top;
-    top.type = drift::TrackType::Video;
+    if (single) {
+        drift::Track video;
+        video.type = drift::TrackType::Video;
+        video.clips << makeVideoClip(QStringLiteral("clipA"), pathA, 0, 10'000'000);
+        project.tracks() << video;
+    } else {
+        // Top track: two clips with a crossfade between them. The first carries a
+        // scale animation (the case that thrashes the decoder's size-keyed cache)
+        // plus a three-effect chain (the case that stacks GPU round trips).
+        drift::Track top;
+        top.type = drift::TrackType::Video;
 
-    drift::Clip a = makeVideoClip(QStringLiteral("clipA"), pathA, 0, 5'000'000);
-    a.scaleX.setKeyframe(0, 1.0);
-    a.scaleX.setKeyframe(5'000'000, 1.25);
-    a.scaleY.setKeyframe(0, 1.0);
-    a.scaleY.setKeyframe(5'000'000, 1.25);
-    a.effects.append(makeEffect(QStringLiteral("adjust.contrast")));
-    a.effects.append(makeEffect(QStringLiteral("stylize.vignette")));
-    a.effects.append(makeEffect(QStringLiteral("rgb_split")));
+        drift::Clip a = makeVideoClip(QStringLiteral("clipA"), pathA, 0, 5'000'000);
+        a.scaleX.setKeyframe(0, 1.0);
+        a.scaleX.setKeyframe(5'000'000, 1.25);
+        a.scaleY.setKeyframe(0, 1.0);
+        a.scaleY.setKeyframe(5'000'000, 1.25);
+        a.effects.append(makeEffect(QStringLiteral("adjust.contrast")));
+        a.effects.append(makeEffect(QStringLiteral("stylize.vignette")));
+        a.effects.append(makeEffect(QStringLiteral("rgb_split")));
 
-    drift::Clip b = makeVideoClip(QStringLiteral("clipB"), pathB, 4'500'000, 5'500'000);
-    b.effects.append(makeEffect(QStringLiteral("adjust.saturation")));
+        drift::Clip b = makeVideoClip(QStringLiteral("clipB"), pathB, 4'500'000, 5'500'000);
+        b.effects.append(makeEffect(QStringLiteral("adjust.saturation")));
 
-    top.clips << a << b;
+        top.clips << a << b;
 
-    drift::Transition t;
-    t.id = QStringLiteral("t0");
-    t.fromClipId = a.id;
-    t.toClipId = b.id;
-    t.kindId = QStringLiteral("crossfade");
-    t.durationUs = 1'000'000;
-    top.transitions << t;
+        drift::Transition t;
+        t.id = QStringLiteral("t0");
+        t.fromClipId = a.id;
+        t.toClipId = b.id;
+        t.kindId = QStringLiteral("crossfade");
+        t.durationUs = 1'000'000;
+        top.transitions << t;
 
-    // Bottom track: a full-canvas layer under everything, so every frame
-    // composites at least two decoded sources.
-    drift::Track bottom;
-    bottom.type = drift::TrackType::Video;
-    drift::Clip base = makeVideoClip(QStringLiteral("clipBase"), pathB, 0, 10'000'000);
-    bottom.clips << base;
+        // Bottom track: a full-canvas layer under everything, so every frame
+        // composites at least two decoded sources.
+        drift::Track bottom;
+        bottom.type = drift::TrackType::Video;
+        drift::Clip base = makeVideoClip(QStringLiteral("clipBase"), pathB, 0, 10'000'000);
+        bottom.clips << base;
 
-    project.tracks() << top << bottom;
+        project.tracks() << top << bottom;
+    }
 
     // DRIFT_BENCH_SAVE=<path> writes the stress timeline out as a project file,
     // so the same scene can be opened in the app.
@@ -124,7 +133,7 @@ int main(int argc, char *argv[])
     options.previewScale = previewScale;
 
     const int fps = project.fps();
-    const int frames = 150; // 5 s of a playback-like forward sweep
+    const int frames = single ? 600 : 150; // 10 s single clip, 5 s stress sweep
     const drift::TimeUs step = 1'000'000 / fps;
 
     // Warm up decoders, GL context and shader compilation.
@@ -222,6 +231,8 @@ int main(int argc, char *argv[])
 
     out << Qt::fixed;
     out.setRealNumberPrecision(2);
+    if (single)
+        out << "scenario=single canvas=3840x2160 timeline_fps=60\n";
     out << "scale=" << previewScale << "  frames=" << frames << "\n";
     out << "  mean   " << mean << " ms  (" << (1000.0 / mean) << " fps)\n";
     out << "  median " << median << " ms\n";
