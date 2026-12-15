@@ -9970,13 +9970,22 @@ void McpTest::authoredEffectLifecycle()
                                                         {QStringLiteral("id"), QStringLiteral("user.test_tint")},
                                                         {QStringLiteral("path"), out}});
     QVERIFY2(exported.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(exported).toJson()));
+    // The sandbox deliberately exports outside requests to its own data directory.
+    const QString exportedPath = exported.value(QStringLiteral("path")).toString();
+    QVERIFY(QFileInfo::exists(exportedPath));
+    if (exported.value(QStringLiteral("fellBack")).toBool()) {
+        QVERIFY(exportedPath != out);
+        QVERIFY(!exported.value(QStringLiteral("reason")).toString().isEmpty());
+    } else {
+        QCOMPARE(exportedPath, out);
+    }
     QString error;
-    const auto info = drift::addon::readManifest(exported.value(QStringLiteral("path")).toString(), &error,
+    const auto info = drift::addon::readManifest(exportedPath, &error,
                                                  drift::addon::Container::User);
     QVERIFY2(info.has_value(), qPrintable(error));
     QCOMPARE(info->provides.first().kind, QStringLiteral("effects"));
     const QString reinstall = tmp.filePath(QStringLiteral("reinstall"));
-    QVERIFY2(drift::addon::install(exported.value(QStringLiteral("path")).toString(), reinstall, {}, nullptr, &error,
+    QVERIFY2(drift::addon::install(exportedPath, reinstall, {}, nullptr, &error,
                                    drift::addon::Container::User),
              qPrintable(error));
     QVERIFY(QFile::exists(reinstall + QStringLiteral("/effects/test_tint/main.frag")));
@@ -9999,13 +10008,13 @@ void McpTest::authoredEffectLifecycle()
     QCOMPARE(call("import_effect", {{QStringLiteral("path"), junk}}).value(QStringLiteral("error")).toString(),
              QStringLiteral("bad_package"));
 
-    const QJsonObject imported = call("import_effect", {{QStringLiteral("path"), out}});
+    const QJsonObject imported = call("import_effect", {{QStringLiteral("path"), exportedPath}});
     QVERIFY2(imported.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(imported).toJson()));
     QCOMPARE(imported.value(QStringLiteral("ids")).toArray().at(0).toString(), QStringLiteral("user.test_tint"));
     QCOMPARE(imported.value(QStringLiteral("kind")).toString(), QStringLiteral("effect"));
     QVERIFY(effectDefForId(QStringLiteral("user.test_tint")));
-    QCOMPARE(call("import_effect", {{QStringLiteral("path"), out}}).value(QStringLiteral("error")).toString(), QStringLiteral("exists"));
-    QVERIFY(call("import_effect", {{QStringLiteral("path"), out}, {QStringLiteral("overwrite"), true}}).value(QStringLiteral("ok")).toBool());
+    QCOMPARE(call("import_effect", {{QStringLiteral("path"), exportedPath}}).value(QStringLiteral("error")).toString(), QStringLiteral("exists"));
+    QVERIFY(call("import_effect", {{QStringLiteral("path"), exportedPath}, {QStringLiteral("overwrite"), true}}).value(QStringLiteral("ok")).toBool());
 
     // The imported effect applies to a clip, and the use count follows it.
     const QString holder = addTextClip(dispatcher);
