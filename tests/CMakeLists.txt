@@ -19,6 +19,11 @@ target_link_libraries(tst_core PRIVATE Qt6::Test driftcore)
 target_compile_definitions(tst_core PRIVATE DRIFT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 add_test(NAME Core COMMAND tst_core)
 
+qt_add_executable(tst_hdrcolormath tst_hdrcolormath.cpp)
+target_include_directories(tst_hdrcolormath PRIVATE ../src)
+target_link_libraries(tst_hdrcolormath PRIVATE Qt6::Test)
+add_test(NAME HdrColorMath COMMAND tst_hdrcolormath)
+
 qt_add_executable(tst_keyframeview
     tst_keyframeview.cpp
     ../src/app/editor/sessions/KeyframeCurves.cpp
