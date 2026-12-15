@@ -675,6 +675,8 @@ QJsonObject assetToJson(const MediaAsset &asset)
     };
     if (asset.hasAudioKnown)
         object.insert(QStringLiteral("hasAudio"), asset.hasAudio);
+    if (!asset.colorSignal.isEmpty())
+        object.insert(QStringLiteral("colorSignal"), drift::colorSignalToJson(asset.colorSignal));
     if (asset.frameRateKnown)
         object.insert(QStringLiteral("variableFrameRate"), asset.variableFrameRate);
     if (asset.editFriendly)
@@ -736,6 +738,11 @@ MediaAsset assetFromJsonV2(const QJsonObject &object)
     asset.sampleRate = object.value(QStringLiteral("sampleRate")).toInt();
     asset.channels = object.value(QStringLiteral("channels")).toInt();
     asset.codecName = object.value(QStringLiteral("codecName")).toString();
+    if (object.contains(QStringLiteral("colorSignal"))
+        && object.value(QStringLiteral("colorSignal")).isObject()) {
+        asset.colorSignal =
+            drift::colorSignalFromJson(object.value(QStringLiteral("colorSignal")).toObject());
+    }
     asset.thumbnailPath = object.value(QStringLiteral("thumbnailPath")).toString();
     asset.filmstripPath = object.value(QStringLiteral("filmstripPath")).toString();
     asset.folderId = object.value(QStringLiteral("folderId")).toString();
@@ -811,6 +818,23 @@ void Project::resetToDefaultTimeline()
 void Project::ensureTrackIds()
 {
     drift::ensureTrackIds(m_tracks);
+}
+
+bool Project::setColorSettings(const ProjectColorSettings &settings)
+{
+    if (!settings.isValid())
+        return false;
+    m_colorSettings = settings;
+    return true;
+}
+
+void Project::setColorMode(ProjectColorMode mode)
+{
+    if (mode != ProjectColorMode::SdrRec709 && mode != ProjectColorMode::Hdr10Pq)
+        return;
+    m_colorSettings.mode = mode;
+    if (mode == ProjectColorMode::SdrRec709)
+        m_colorSettings.sdrWhiteNits = kProjectDefaultSdrWhiteNits;
 }
 
 QString projectPathKey(const QString &id)
@@ -1542,13 +1566,31 @@ Project Project::fromJson(const QJsonObject &object, QString *errorOut)
     // ProjectBundle gates on — a newer document inside a 1.x container passes that check. Without
     // this, whatever the newer version added is dropped on read and can then be saved back over
     // the original, which looks like a successful open.
-    if (version > kCurrentVersion) {
+    const auto newerFormat = [&] {
         return fail(QCoreApplication::translate(
             "Project",
             "This project was saved by a newer version of Drift "
             "(project format %1; this build reads up to %2).")
                         .arg(version)
-                        .arg(kCurrentVersion));
+                        .arg(version > kHdrMinVersion ? kHdrMinVersion : kCurrentVersion));
+    };
+    // The fork reserves one exact version and an explicit marker. Never interpret
+    // an unknown upstream version as a fork project or a future fork as this one.
+    if (version > kCurrentVersion && version != kHdrMinVersion)
+        return newerFormat();
+    if (version == kHdrMinVersion
+        && object.value(QStringLiteral("colorMode")).toString() != QStringLiteral("hdr10_pq"))
+        return newerFormat();
+
+    QString colorError;
+    const std::optional<ProjectColorSettings> colorSettings =
+        parseProjectColorSettings(object, &colorError);
+    if (!colorSettings)
+        return fail(colorError);
+    if (colorSettings->isHdr() && version != kHdrMinVersion) {
+        return fail(QCoreApplication::translate("Project",
+                        "HDR project color settings require project format version %1 (got %2).")
+                        .arg(kHdrMinVersion).arg(version));
     }
 
     // Every version writes a tracks array — an empty timeline included, as `[]`. Without this any
@@ -1557,6 +1599,7 @@ Project Project::fromJson(const QJsonObject &object, QString *errorOut)
         return fail(QCoreApplication::translate("Project", "This file isn’t a Drift project."));
 
     Project project;
+    project.setColorSettings(*colorSettings);
 
     project.setName(object.value(QStringLiteral("projectName")).toString(QStringLiteral("Untitled Project")));
     project.setFps(object.value(QStringLiteral("fps")).toInt(30));
@@ -1911,8 +1954,9 @@ QJsonObject Project::toJson(bool includeTranscripts) const
         bookmarksArray.append(bookmarkObject);
     }
 
+    const int version = m_colorSettings.isHdr() ? kHdrMinVersion : kCurrentVersion;
     QJsonObject root{
-        {QStringLiteral("version"), kCurrentVersion},
+        {QStringLiteral("version"), version},
         {QStringLiteral("projectName"), m_name},
         {QStringLiteral("id"), m_id},
         {QStringLiteral("author"), m_author},
@@ -1929,6 +1973,7 @@ QJsonObject Project::toJson(bool includeTranscripts) const
         {QStringLiteral("bookmarks"), bookmarksArray},
         {QStringLiteral("background"), backgroundToJson(m_background)},
     };
+    writeProjectColorSettings(root, m_colorSettings);
     if (!sequencesArray.isEmpty())
         root.insert(QStringLiteral("sequences"), sequencesArray);
     if (!m_teleprompterScript.isEmpty())

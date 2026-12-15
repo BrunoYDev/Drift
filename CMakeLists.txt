@@ -551,6 +551,10 @@ qt_policy(SET QTP0004 NEW)
 
 # --- core: domain model, no GUI ---------------------------------------------
 add_library(driftcore STATIC
+    src/core/color/ColorSignalMetadata.h
+    src/core/color/ColorSignalMetadata.cpp
+    src/core/color/ProjectColorConfig.h
+    src/core/color/ProjectColorConfig.cpp
     src/core/effects/Effect.h
     src/core/effects/Effect.cpp
     src/core/effects/EffectPreset.h
@@ -962,6 +966,9 @@ add_library(driftengine STATIC
     src/engine/gpu/effects/LookupTextures.cpp
     src/engine/color/CubeLut.h
     src/engine/color/CubeLut.cpp
+    src/engine/color/FFmpegColorMetadata.h
+    src/engine/color/FFmpegColorMetadata.cpp
+    src/engine/color/HdrColorMath.h
     src/engine/color/ScopeAnalysis.h
     src/engine/color/ScopeAnalysis.cpp
     src/engine/compositor/FrameCompositor.h

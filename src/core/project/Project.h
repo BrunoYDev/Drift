@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/color/ProjectColorConfig.h"
 #include "core/project/BinFolder.h"
 #include "core/project/media/MediaAsset.h"
 #include "core/project/Transcript.h"
@@ -139,6 +140,9 @@ class Project
 {
 public:
     static constexpr int kCurrentVersion = 32;
+    // HDR10 opt-in projects serialize in a reserved fork format, kHdrMinVersion so older builds reject them
+    // instead of silently loading and dropping HDR intent.
+    static constexpr int kHdrMinVersion = 10000; // reserved fork namespace, not upstream progression
 
     Project() { resetToDefaultTimeline(); }
 
@@ -173,6 +177,13 @@ public:
     int sampleRate() const { return m_sampleRate; }
     void setResolution(int width, int height) { m_width = width; m_height = height; }
     void setSampleRate(int rate) { m_sampleRate = rate; }
+
+    // Internal E1 project color working/output mode (default SDR Rec.709).
+    const ProjectColorSettings &colorSettings() const { return m_colorSettings; }
+    bool setColorSettings(const ProjectColorSettings &settings);
+    ProjectColorMode colorMode() const { return m_colorSettings.mode; }
+    void setColorMode(ProjectColorMode mode);
+    bool isHdr() const { return m_colorSettings.isHdr(); }
 
     // The tracks of the timeline open for editing: the main timeline, or the composite sequence
     // named by activeSequenceId(). Every edit path works on these, so opening a composite swaps
@@ -315,6 +326,7 @@ private:
     int m_width = 1920;
     int m_height = 1080;
     int m_sampleRate = 48000;
+    ProjectColorSettings m_colorSettings;
     TrackList m_tracks;
     // Main timeline's tracks while a composite is active; stale otherwise (m_tracks holds them).
     TrackList m_rootTracks;

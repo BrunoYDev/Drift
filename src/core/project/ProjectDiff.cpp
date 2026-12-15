@@ -93,10 +93,12 @@ bool assetEdited(const MediaAsset &before, const MediaAsset &after)
                         || before.sourceSize > 0;
     if (!probed) {
         for (const char *key : {"kind", "durationUs", "duration", "width", "height", "fps", "rotationDegrees",
-                                "sampleRate", "channels", "codecName", "hasAudio", "sourceSize", "sourceModifiedMs"})
+                                "sampleRate", "channels", "codecName", "colorSignal", "hasAudio",
+                                "sourceSize", "sourceModifiedMs"})
             drop(key);
     } else {
-        for (const char *key : {"sampleRate", "channels", "hasAudio", "sourceSize", "sourceModifiedMs"}) {
+        for (const char *key : {"sampleRate", "channels", "hasAudio", "colorSignal",
+                                "sourceSize", "sourceModifiedMs"}) {
             const QJsonValue was = a.value(QLatin1String(key));
             if (was.isUndefined() || (was.isDouble() && was.toDouble() == 0.0))
                 drop(key);
@@ -326,6 +328,8 @@ ProjectDiff diffProjects(const Project &from, const Project &to)
         diff.settings.append(QStringLiteral("resolution"));
     if (from.sampleRate() != to.sampleRate())
         diff.settings.append(QStringLiteral("sample_rate"));
+    if (from.colorSettings() != to.colorSettings())
+        diff.settings.append(QStringLiteral("color_mode"));
     const Background &bgA = from.background();
     const Background &bgB = to.background();
     if (bgA.kind != bgB.kind || bgA.color != bgB.color || !qFuzzyCompare(bgA.blurStrength, bgB.blurStrength))

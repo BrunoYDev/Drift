@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/base/Time.h"
+#include "core/color/ColorSignalMetadata.h"
 #include "core/project/media/SourceLab.h"
 
 #include <QDateTime>
@@ -105,6 +106,9 @@ struct MediaAsset
     int sampleRate = 0;
     int channels = 0;
     QString codecName;
+    // Probed stream color signal tags and optional HDR static metadata.
+    // Empty/Unknown on legacy or unprobed assets; never infers HDR from depth alone.
+    ColorSignalMetadata colorSignal;
 
     // Explicit audio presence from probe. When false, fall back to channels/sampleRate
     // or a one-shot background probe — never sync MediaProbe from UI getters.

@@ -1,6 +1,7 @@
 #include "engine/decode/probe/MediaProbe.h"
 
 #include "core/project/media/ImageSequence.h"
+#include "engine/color/FFmpegColorMetadata.h"
 
 #include <algorithm>
 #include <cmath>
@@ -113,6 +114,7 @@ StreamInfo describeStream(const AVFormatContext *fmt, const AVStream *stream)
         if (const AVPixFmtDescriptor *pixDesc =
                 av_pix_fmt_desc_get(static_cast<AVPixelFormat>(par->format)))
             info.bitDepth = pixDesc->comp[0].depth;
+        info.colorSignal = drift::colorSignalFromStream(stream);
         break;
     case AVMEDIA_TYPE_AUDIO:
         info.type = StreamInfo::Type::Audio;

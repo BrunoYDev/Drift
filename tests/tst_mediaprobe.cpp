@@ -20,6 +20,7 @@ private slots:
     void multiTrackAudioProbing();
     void probesImageSequence();
     void identifiesEditFriendlyCodecs();
+    void probesColorSignalMetadata();
 };
 
 void TestMediaProbe::missingFileFails()
@@ -176,6 +177,125 @@ void TestMediaProbe::identifiesEditFriendlyCodecs()
     QVERIFY(!MediaProbe::isEditFriendlyCodec(QStringLiteral("vp9")));
     QVERIFY(!MediaProbe::isEditFriendlyCodec(QStringLiteral("av1")));
     QVERIFY(!MediaProbe::isEditFriendlyCodec(QStringLiteral("")));
+}
+
+void TestMediaProbe::probesColorSignalMetadata()
+{
+    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    if (ffmpeg.isEmpty())
+        QSKIP("ffmpeg not available to generate color-tagged test clips");
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    const auto runFfmpeg = [&ffmpeg](const QStringList &args) {
+        QProcess proc;
+        proc.start(ffmpeg, args);
+        return proc.waitForFinished(30000) && proc.exitCode() == 0;
+    };
+
+    const auto firstVideo = [](const MediaInfo &info) -> const StreamInfo * {
+        for (const StreamInfo &s : info.streams) {
+            if (s.type == StreamInfo::Type::Video && !s.attachedPicture)
+                return &s;
+        }
+        return nullptr;
+    };
+
+    // 1. Explicit HDR10 (PQ + BT.2020 + BT.2020 NCL + Limited + 10-bit), no static metadata.
+    const QString hdr10Path = dir.filePath(QStringLiteral("hdr10.mkv"));
+    QVERIFY(runFfmpeg({
+        QStringLiteral("-y"),
+        QStringLiteral("-f"), QStringLiteral("lavfi"),
+        QStringLiteral("-i"), QStringLiteral("color=c=gray:s=64x64:r=25:d=0.2"),
+        QStringLiteral("-vf"), QStringLiteral("format=yuv420p10le,setparams=range=limited:color_primaries=bt2020:color_trc=smpte2084:colorspace=bt2020nc"),
+        QStringLiteral("-c:v"), QStringLiteral("ffv1"),
+        QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p10le"),
+        QStringLiteral("-color_primaries"), QStringLiteral("bt2020"),
+        QStringLiteral("-color_trc"), QStringLiteral("smpte2084"),
+        QStringLiteral("-colorspace"), QStringLiteral("bt2020nc"),
+        QStringLiteral("-color_range"), QStringLiteral("tv"),
+        hdr10Path,
+    }));
+    const MediaInfo hdrInfo = MediaProbe::probe(hdr10Path);
+    QVERIFY(hdrInfo.ok);
+    const StreamInfo *hdrStream = firstVideo(hdrInfo);
+    QVERIFY(hdrStream != nullptr);
+    QCOMPARE(hdrStream->bitDepth, 10);
+    QCOMPARE(hdrStream->colorSignal.primaries, drift::ColorPrimaries::Bt2020);
+    QCOMPARE(hdrStream->colorSignal.transfer, drift::ColorTransfer::Pq);
+    QCOMPARE(hdrStream->colorSignal.matrix, drift::ColorMatrix::Bt2020Ncl);
+    QCOMPARE(hdrStream->colorSignal.range, drift::ColorRange::Limited);
+    QCOMPARE(hdrStream->colorSignal.bitDepth, 10);
+    QVERIFY(!hdrStream->colorSignal.masteringDisplay.has_value());
+    QVERIFY(!hdrStream->colorSignal.contentLightLevel.has_value());
+    QCOMPARE(drift::classifyColorSignal(hdrStream->colorSignal), drift::ColorSignalKind::Hdr10);
+
+    // 2. Untagged 10-bit stream: depth alone must NOT invent HDR.
+    const QString untagged10Path = dir.filePath(QStringLiteral("untagged10.mkv"));
+    QVERIFY(runFfmpeg({
+        QStringLiteral("-y"),
+        QStringLiteral("-f"), QStringLiteral("lavfi"),
+        QStringLiteral("-i"), QStringLiteral("color=c=gray:s=64x64:r=25:d=0.2"),
+        QStringLiteral("-c:v"), QStringLiteral("ffv1"),
+        QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p10le"),
+        untagged10Path,
+    }));
+    const MediaInfo untaggedInfo = MediaProbe::probe(untagged10Path);
+    QVERIFY(untaggedInfo.ok);
+    const StreamInfo *untaggedStream = firstVideo(untaggedInfo);
+    QVERIFY(untaggedStream != nullptr);
+    QCOMPARE(untaggedStream->colorSignal.bitDepth, 10);
+    QCOMPARE(untaggedStream->colorSignal.primaries, drift::ColorPrimaries::Unknown);
+    QCOMPARE(untaggedStream->colorSignal.transfer, drift::ColorTransfer::Unknown);
+    QCOMPARE(untaggedStream->colorSignal.matrix, drift::ColorMatrix::Unknown);
+    QCOMPARE(drift::classifyColorSignal(untaggedStream->colorSignal),
+             drift::ColorSignalKind::Unspecified);
+    QVERIFY(!drift::isSupportedHdr10(untaggedStream->colorSignal));
+
+    // 3. Explicit HLG stream: marked Unsupported in E1's HDR10-only contract.
+    const QString hlgPath = dir.filePath(QStringLiteral("hlg.mkv"));
+    QVERIFY(runFfmpeg({
+        QStringLiteral("-y"),
+        QStringLiteral("-f"), QStringLiteral("lavfi"),
+        QStringLiteral("-i"), QStringLiteral("color=c=gray:s=64x64:r=25:d=0.2"),
+        QStringLiteral("-vf"), QStringLiteral("format=yuv420p10le,setparams=range=limited:color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc"),
+        QStringLiteral("-c:v"), QStringLiteral("ffv1"),
+        QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p10le"),
+        QStringLiteral("-color_primaries"), QStringLiteral("bt2020"),
+        QStringLiteral("-color_trc"), QStringLiteral("arib-std-b67"),
+        QStringLiteral("-colorspace"), QStringLiteral("bt2020nc"),
+        QStringLiteral("-color_range"), QStringLiteral("tv"),
+        hlgPath,
+    }));
+    const MediaInfo hlgInfo = MediaProbe::probe(hlgPath);
+    QVERIFY(hlgInfo.ok);
+    const StreamInfo *hlgStream = firstVideo(hlgInfo);
+    QVERIFY(hlgStream != nullptr);
+    QCOMPARE(hlgStream->colorSignal.transfer, drift::ColorTransfer::Unsupported);
+    QCOMPARE(drift::classifyColorSignal(hlgStream->colorSignal), drift::ColorSignalKind::Unsupported);
+
+    // 4. Explicit SDR BT.709 stream.
+    const QString sdrPath = dir.filePath(QStringLiteral("sdr709.mkv"));
+    QVERIFY(runFfmpeg({
+        QStringLiteral("-y"),
+        QStringLiteral("-f"), QStringLiteral("lavfi"),
+        QStringLiteral("-i"), QStringLiteral("color=c=gray:s=64x64:r=25:d=0.2"),
+        QStringLiteral("-vf"), QStringLiteral("format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709"),
+        QStringLiteral("-c:v"), QStringLiteral("ffv1"),
+        QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"),
+        QStringLiteral("-color_primaries"), QStringLiteral("bt709"),
+        QStringLiteral("-color_trc"), QStringLiteral("bt709"),
+        QStringLiteral("-colorspace"), QStringLiteral("bt709"),
+        QStringLiteral("-color_range"), QStringLiteral("tv"),
+        sdrPath,
+    }));
+    const MediaInfo sdrInfo = MediaProbe::probe(sdrPath);
+    QVERIFY(sdrInfo.ok);
+    const StreamInfo *sdrStream = firstVideo(sdrInfo);
+    QVERIFY(sdrStream != nullptr);
+    QCOMPARE(sdrStream->colorSignal.bitDepth, 8);
+    QCOMPARE(drift::classifyColorSignal(sdrStream->colorSignal), drift::ColorSignalKind::Sdr);
 }
 
 QTEST_MAIN(TestMediaProbe)

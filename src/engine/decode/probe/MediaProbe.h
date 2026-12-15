@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/color/ColorSignalMetadata.h"
+
 #include <QList>
 #include <QString>
 #include <cstdint>
@@ -27,6 +29,8 @@ struct StreamInfo {
     bool hasAlpha = false;
     // Bits per luma sample (8, 10, 12...), 0 when the pixel format is not known at probe time.
     int bitDepth = 0;
+    // Probed color signal tags and optional HDR static metadata (never invented when absent).
+    drift::ColorSignalMetadata colorSignal;
 
     // Stream index in AVFormatContext
     int streamIndex = 0;

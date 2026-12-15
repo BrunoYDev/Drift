@@ -24,6 +24,13 @@ target_include_directories(tst_hdrcolormath PRIVATE ../src)
 target_link_libraries(tst_hdrcolormath PRIVATE Qt6::Test)
 add_test(NAME HdrColorMath COMMAND tst_hdrcolormath)
 
+qt_add_executable(tst_hdrmetadata
+    tst_hdrmetadata.cpp
+    ../src/app/bin/AssetLibrary.cpp)
+target_include_directories(tst_hdrmetadata PRIVATE ../src)
+target_link_libraries(tst_hdrmetadata PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Concurrent driftengine driftcore)
+add_test(NAME HdrMetadata COMMAND tst_hdrmetadata)
+
 qt_add_executable(tst_keyframeview
     tst_keyframeview.cpp
     ../src/app/editor/sessions/KeyframeCurves.cpp

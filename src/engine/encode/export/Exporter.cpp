@@ -1,3 +1,4 @@
+#include <QCoreApplication>
 #include "engine/encode/export/Exporter.h"
 #include "core/base/CacheRoot.h"
 #include "engine/EngineTuning.h"
@@ -2105,6 +2106,12 @@ ExportSettings Exporter::settingsFromMap(const QVariantMap &map)
 bool Exporter::run(const drift::Project &project, const ExportSettings &settings, const QString &outputPath,
                    QString *errorOut, const ProgressFn &onProgress)
 {
+    if (project.colorMode() != drift::ProjectColorMode::SdrRec709 || !project.colorSettings().isValid()) {
+        if (errorOut)
+            *errorOut = QCoreApplication::translate("Exporter", "HDR10 project export is not supported yet");
+        return false;
+    }
+
 #ifdef Q_OS_ANDROID
     if (const QUrl target(outputPath); AndroidUri::isContentUri(target))
         return runToDocument(project, settings, target, errorOut, onProgress);

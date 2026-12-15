@@ -15,8 +15,14 @@ private slots:
     void pqTenBitRoundTrip();
     void rejectsInvalidPq();
     void limitedRange();
+    void limitedRangeQuantizePoliciesAndRamps();
+    void limitedRangeChromaAndRgbPrimeRoundTrip();
+    void rejectsInvalidLimited10();
     void nonConstantLuminance();
     void linearPrimaries();
+    void sdrTransferDistinctionAnd203Nits();
+    void rejectsInvalidSdrAndWhiteMapping();
+    void pqNitsLimited10EndToEndAndExcursions();
 };
 
 void TestHdrColorMath::pqReferencePoints()
@@ -102,6 +108,242 @@ void TestHdrColorMath::linearPrimaries()
     QVERIFY(std::abs(white.b - 203) < 1e-6);
     const auto bright = linear709To2020({1000, 1000, 1000});
     QVERIFY(bright.r > 203 && bright.g > 203 && bright.b > 203);
+
+    // Round-trip 709 -> 2020 -> 709 preserves values without clamping.
+    const Rgb probes[] = {{0, 0, 0}, {203, 100, 50}, {1000, 203, 4000}, {-10, 500, 12000}};
+    for (const Rgb &p : probes) {
+        const Rgb back = linear2020To709(linear709To2020(p));
+        QVERIFY(std::abs(back.r - p.r) < 1e-6);
+        QVERIFY(std::abs(back.g - p.g) < 1e-6);
+        QVERIFY(std::abs(back.b - p.b) < 1e-6);
+    }
+
+    // Wide-gamut Rec.2020 saturated green produces negative excursions in linear Rec.709.
+    const Rgb rec2020GreenIn709 = linear2020To709({0.0, 1.0, 0.0});
+    QVERIFY(std::abs(rec2020GreenIn709.r - (-0.587641139)) < 1e-7);
+    QVERIFY(std::abs(rec2020GreenIn709.g - 1.132899897) < 1e-7);
+    QVERIFY(std::abs(rec2020GreenIn709.b - (-0.100578898)) < 1e-7);
+}
+
+void TestHdrColorMath::limitedRangeQuantizePoliciesAndRamps()
+{
+    // Exact nominal luma ramp (64..940) round-trips under RejectOutsideNominal.
+    for (int y = 64; y <= 940; ++y) {
+        const Ycbcr norm = decodeLimited10(y, 512, 512);
+        const auto q = encodeLimited10(norm, LimitedQuantizePolicy::RejectOutsideNominal);
+        QVERIFY(q.has_value());
+        QCOMPARE(*q, (Ycbcr10{y, 512, 512}));
+    }
+
+    // Exact nominal chroma ramps (64..960) round-trip under RejectOutsideNominal.
+    for (int c = 64; c <= 960; ++c) {
+        const Ycbcr norm = decodeLimited10(502, c, 1024 - c);
+        const auto q = encodeLimited10(norm, LimitedQuantizePolicy::RejectOutsideNominal);
+        QVERIFY(q.has_value());
+        QCOMPARE(*q, (Ycbcr10{502, c, 1024 - c}));
+    }
+
+    // Footroom (e.g. Y=16) and headroom (e.g. Y=980, C=1000): rejected by nominal policy,
+    // preserved by RejectOutsideCodeRange.
+    const Ycbcr footroom = decodeLimited10(16, 20, 1000);
+    QVERIFY(!encodeLimited10(footroom, LimitedQuantizePolicy::RejectOutsideNominal).has_value());
+    const auto footCode = encodeLimited10(footroom, LimitedQuantizePolicy::RejectOutsideCodeRange);
+    QVERIFY(footCode.has_value());
+    QCOMPARE(*footCode, (Ycbcr10{16, 20, 1000}));
+
+    // Full 10-bit code ramp (0..1023) round-trips under RejectOutsideCodeRange.
+    for (int code = 0; code <= 1023; ++code) {
+        const auto decoded = tryDecodeLimited10(code, code, 1023 - code);
+        QVERIFY(decoded.has_value());
+        const auto reencoded = encodeLimited10(*decoded, LimitedQuantizePolicy::RejectOutsideCodeRange);
+        QVERIFY(reencoded.has_value());
+        QCOMPARE(*reencoded, (Ycbcr10{code, code, 1023 - code}));
+    }
+
+    // Explicit clipping policies only clip finite inputs when explicitly requested.
+    const Ycbcr outOfNominal{-0.1, 0.75, -0.75};
+    QVERIFY(!encodeLimited10(outOfNominal).has_value());
+    QCOMPARE(*encodeLimited10(outOfNominal, LimitedQuantizePolicy::ClipToNominal),
+             (Ycbcr10{64, 960, 64}));
+    QCOMPARE(*encodeLimited10({-1.0, 2.0, -2.0}, LimitedQuantizePolicy::ClipToCodeRange),
+             (Ycbcr10{0, 1023, 0}));
+}
+
+void TestHdrColorMath::limitedRangeChromaAndRgbPrimeRoundTrip()
+{
+    // Primaries, secondaries, and neutral grays through R'G'B' <-> Y'CbCr <-> Limited10.
+    const Rgb swatches[] = {
+        {0.0, 0.0, 0.0}, {1.0, 1.0, 1.0}, {0.5, 0.5, 0.5},
+        {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0},
+        {1.0, 1.0, 0.0}, {0.0, 1.0, 1.0}, {1.0, 0.0, 1.0},
+    };
+    for (const Rgb &src : swatches) {
+        const auto code = encodeLimited10(rgbPrimeToYcbcr(src));
+        QVERIFY(code.has_value());
+        const auto back = limited10ToRgbPrime(code->y, code->cb, code->cr);
+        QVERIFY(back.has_value());
+        // 10-bit limited quantization step is ~1/876 (< 2e-3).
+        QVERIFY(std::abs(back->r - src.r) < 2e-3);
+        QVERIFY(std::abs(back->g - src.g) < 2e-3);
+        QVERIFY(std::abs(back->b - src.b) < 2e-3);
+    }
+
+    // Out-of-gamut Y'CbCr (e.g. max Cb + max Cr at low Y) preserves matrix excursions.
+    const auto excursion = limited10ToRgbPrime(64, 960, 960);
+    QVERIFY(excursion.has_value());
+    QVERIFY(excursion->r > 0.7);
+    QVERIFY(excursion->g < 0.0);
+    QVERIFY(excursion->b > 0.9);
+}
+
+void TestHdrColorMath::rejectsInvalidLimited10()
+{
+    const auto nan = std::numeric_limits<double>::quiet_NaN();
+    const auto inf = std::numeric_limits<double>::infinity();
+
+    // Non-finite inputs must be rejected under ALL policies, including clipping policies.
+    for (const auto policy : {LimitedQuantizePolicy::RejectOutsideNominal,
+                              LimitedQuantizePolicy::RejectOutsideCodeRange,
+                              LimitedQuantizePolicy::ClipToNominal,
+                              LimitedQuantizePolicy::ClipToCodeRange}) {
+        QVERIFY(!encodeLimited10({nan, 0.0, 0.0}, policy).has_value());
+        QVERIFY(!encodeLimited10({0.5, inf, 0.0}, policy).has_value());
+        QVERIFY(!encodeLimited10({0.5, 0.0, -inf}, policy).has_value());
+    }
+
+    // Out-of-nominal values are rejected by default (never silently clamped).
+    QVERIFY(!encodeLimited10({-0.001, 0.0, 0.0}).has_value());
+    QVERIFY(!encodeLimited10({1.001, 0.0, 0.0}).has_value());
+    QVERIFY(!encodeLimited10({0.5, -0.501, 0.0}).has_value());
+    QVERIFY(!encodeLimited10({0.5, 0.0, 0.501}).has_value());
+
+    // Values outside [0, 1023] code range are rejected by RejectOutsideCodeRange.
+    QVERIFY(!encodeLimited10({-65.0 / 876.0, 0.0, 0.0}, LimitedQuantizePolicy::RejectOutsideCodeRange).has_value());
+    QVERIFY(!encodeLimited10({960.0 / 876.0, 0.0, 0.0}, LimitedQuantizePolicy::RejectOutsideCodeRange).has_value());
+    QVERIFY(!encodeLimited10({0.5, -513.0 / 896.0, 0.0}, LimitedQuantizePolicy::RejectOutsideCodeRange).has_value());
+    QVERIFY(!encodeLimited10({0.5, 0.0, 512.0 / 896.0}, LimitedQuantizePolicy::RejectOutsideCodeRange).has_value());
+    QVERIFY(!encodeLimited10({1e20, 0.0, 0.0}, LimitedQuantizePolicy::RejectOutsideCodeRange).has_value());
+
+    QVERIFY(!tryDecodeLimited10(-1, 512, 512).has_value());
+    QVERIFY(!tryDecodeLimited10(1024, 512, 512).has_value());
+    QVERIFY(!tryDecodeLimited10(64, -1, 512).has_value());
+    QVERIFY(!tryDecodeLimited10(64, 512, 1024).has_value());
+}
+
+void TestHdrColorMath::sdrTransferDistinctionAnd203Nits()
+{
+    // Independent IEC 61966-2-1 (sRGB) vs ITU-R BT.1886 (gamma 2.4) reference points.
+    struct Ref {
+        double v;
+        double srgbLin;
+        double bt1886Lin;
+    };
+    const Ref refs[] = {
+        {0.0, 0.0, 0.0},
+        {0.04045, 0.0031308050, 0.0004535284},
+        {0.25, 0.0508760882, 0.0358968236},
+        {0.5, 0.2140411405, 0.1894645708},
+        {0.75, 0.5225215540, 0.5013569413},
+        {1.0, 1.0, 1.0},
+    };
+    for (const Ref &r : refs) {
+        const auto s = srgbToLinear(r.v);
+        const auto b = bt1886ToLinear(r.v);
+        QVERIFY(s.has_value() && b.has_value());
+        QVERIFY(std::abs(*s - r.srgbLin) < 1e-8);
+        QVERIFY(std::abs(*b - r.bt1886Lin) < 1e-8);
+
+        const auto backS = linearToSrgb(*s);
+        const auto backB = linearToBt1886(*b);
+        QVERIFY(backS.has_value() && backB.has_value());
+        // IEC's rounded junction constants (0.04045 and 0.0031308)
+        // introduce a tiny discontinuity. Test the actual specified inverse
+        // at the junction, not an artificial exact inverse of the EOTF.
+        if (r.v == 0.04045)
+            QVERIFY(std::abs(*backS - 0.040449970408122) < 1e-12);
+        else
+            QVERIFY(std::abs(*backS - r.v) < 1e-8);
+        QVERIFY(std::abs(*backB - r.v) < 1e-8);
+    }
+
+    // Distinctness at mid-gray V=0.5 when mapped to 203-nit HDR10 (single EOTF, no double EOTF).
+    const auto btGrayNits = sdr709ToLinear2020Nits({0.5, 0.5, 0.5}, SdrTransfer::Bt1886);
+    const auto srgbGrayNits = sdr709ToLinear2020Nits({0.5, 0.5, 0.5}, SdrTransfer::Srgb);
+    QVERIFY(btGrayNits.has_value() && srgbGrayNits.has_value());
+    QVERIFY(std::abs(btGrayNits->g - 38.46130788) < 1e-5);
+    QVERIFY(std::abs(srgbGrayNits->g - 43.45035152) < 1e-5);
+
+    const auto btCode = pqNitsToLimited10(*btGrayNits);
+    const auto srgbCode = pqNitsToLimited10(*srgbGrayNits);
+    QVERIFY(btCode.has_value() && srgbCode.has_value());
+    // BT.1886 50% -> 38.46 nits -> PQ Y=428; sRGB 50% -> 43.45 nits -> PQ Y=438.
+    QCOMPARE(*btCode, (Ycbcr10{428, 512, 512}));
+    QCOMPARE(*srgbCode, (Ycbcr10{438, 512, 512}));
+
+    // Diffuse white (1,1,1) maps to 203 nits -> ITU-R BT.2408 PQ code Y=573.
+    const auto whiteNits = sdr709ToLinear2020Nits({1.0, 1.0, 1.0}, SdrTransfer::Bt1886);
+    QVERIFY(whiteNits.has_value());
+    QVERIFY(std::abs(whiteNits->r - 203.0) < 1e-6);
+    QVERIFY(std::abs(whiteNits->g - 203.0) < 1e-6);
+    QVERIFY(std::abs(whiteNits->b - 203.0) < 1e-6);
+    const auto whiteCode = pqNitsToLimited10(*whiteNits);
+    QVERIFY(whiteCode.has_value());
+    QCOMPARE(*whiteCode, (Ycbcr10{573, 512, 512}));
+
+    // Linear white scale round-trip.
+    QCOMPARE(*sdrLinearToNits(1.0), 203.0);
+    QCOMPARE(*nitsToSdrLinear(203.0), 1.0);
+    QVERIFY(std::abs(*nitsToSdrLinear(101.5) - 0.5) < 1e-12);
+}
+
+void TestHdrColorMath::rejectsInvalidSdrAndWhiteMapping()
+{
+    QVERIFY(!sdrSignalToLinear(0.5, static_cast<SdrTransfer>(99)));
+    QVERIFY(!linearToSdrSignal(0.5, static_cast<SdrTransfer>(99)));
+    QCOMPARE(*pqToNits(1e-8), 0.0);
+    const auto nan = std::numeric_limits<double>::quiet_NaN();
+    const auto inf = std::numeric_limits<double>::infinity();
+
+    for (const double bad : {-0.001, 1.001, nan, inf, -inf}) {
+        QVERIFY(!bt1886ToLinear(bad).has_value());
+        QVERIFY(!linearToBt1886(bad).has_value());
+        QVERIFY(!srgbToLinear(bad).has_value());
+        QVERIFY(!linearToSrgb(bad).has_value());
+        QVERIFY(!sdrLinearToNits(bad).has_value());
+    }
+    QVERIFY(!sdrLinearToNits(0.5, 0.0).has_value());
+    QVERIFY(!sdrLinearToNits(0.5, -203.0).has_value());
+    QVERIFY(!sdrLinearToNits(0.5, 10001.0).has_value());
+    QVERIFY(!sdrLinearToNits(0.5, nan).has_value());
+
+    QVERIFY(!nitsToSdrLinear(-0.1).has_value());
+    QVERIFY(!nitsToSdrLinear(203.1).has_value());
+    QVERIFY(!nitsToSdrLinear(nan).has_value());
+    QVERIFY(!nitsToSdrLinear(100.0, 0.0).has_value());
+
+    QVERIFY(!sdr709ToLinear2020Nits({0.5, 1.1, 0.5}, SdrTransfer::Bt1886).has_value());
+    QVERIFY(!sdr709ToLinear2020Nits({0.5, nan, 0.5}, SdrTransfer::Srgb).has_value());
+}
+
+void TestHdrColorMath::pqNitsLimited10EndToEndAndExcursions()
+{
+    // Black (0 nits), 203-nit white, 1000-nit white, 10000-nit peak.
+    QCOMPARE(*pqNitsToLimited10({0.0, 0.0, 0.0}), (Ycbcr10{64, 512, 512}));
+    QCOMPARE(*pqNitsToLimited10({203.0, 203.0, 203.0}), (Ycbcr10{573, 512, 512}));
+    QCOMPARE(*pqNitsToLimited10({1000.0, 1000.0, 1000.0}), (Ycbcr10{723, 512, 512}));
+    QCOMPARE(*pqNitsToLimited10({10000.0, 10000.0, 10000.0}), (Ycbcr10{940, 512, 512}));
+
+    // Out-of-domain nits rejected rather than silently clamped.
+    const auto nan = std::numeric_limits<double>::quiet_NaN();
+    QVERIFY(!pqNitsToLimited10({-1.0, 0.0, 0.0}).has_value());
+    QVERIFY(!pqNitsToLimited10({0.0, 10001.0, 0.0}).has_value());
+    QVERIFY(!pqNitsToLimited10({0.0, 0.0, nan}).has_value());
+
+    // Excursion-producing YCbCr -> negative R'G'B' is rejected by rgbPrimeToPqNits rather than clamped.
+    const auto excursionPrime = limited10ToRgbPrime(64, 960, 960);
+    QVERIFY(excursionPrime.has_value());
+    QVERIFY(excursionPrime->g < 0.0);
+    QVERIFY(!rgbPrimeToPqNits(*excursionPrime).has_value());
 }
 
 QTEST_APPLESS_MAIN(TestHdrColorMath)

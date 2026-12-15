@@ -390,6 +390,7 @@ drift::MediaAsset buildProbedAsset(const QString &absolutePath, const QString &n
             asset.fps = stream.fps;
             asset.rotationDegrees = stream.rotationDegrees;
             asset.codecName = stream.codecName;
+            asset.colorSignal = stream.colorSignal;
             if (MediaProbe::isEditFriendlyCodec(stream.codecName)) {
                 asset.editFriendly = true;
             }
@@ -1398,6 +1399,7 @@ void AssetLibrary::applyImportResult(const QString &assetId, const drift::MediaA
     asset->sampleRate = filled.sampleRate;
     asset->channels = filled.channels;
     asset->codecName = filled.codecName;
+    asset->colorSignal = filled.colorSignal;
     asset->hasAudio = filled.hasAudio;
     asset->hasAudioKnown = filled.hasAudioKnown;
     asset->thumbnailPath = filled.thumbnailPath;
@@ -2131,6 +2133,7 @@ void AssetLibrary::ensureAudioPresence(const QString &assetId)
         bool hasAudio = false;
         int sampleRate = 0;
         int channels = 0;
+        drift::ColorSignalMetadata colorSignal;
         if (info.ok) {
             for (const StreamInfo &stream : info.streams) {
                 if (stream.type == StreamInfo::Type::Audio) {
@@ -2140,10 +2143,22 @@ void AssetLibrary::ensureAudioPresence(const QString &assetId)
                     break;
                 }
             }
+            for (const StreamInfo &stream : info.streams) {
+                if (stream.type == StreamInfo::Type::Video && !stream.attachedPicture) {
+                    colorSignal = stream.colorSignal;
+                    break;
+                }
+            }
         }
         QMetaObject::invokeMethod(
             this,
-            [this, assetId, path, hasAudio, sampleRate, channels]() {
+            [this, assetId, path, hasAudio, sampleRate, channels, colorSignal]() {
+                if (m_project && !colorSignal.isEmpty()) {
+                    if (drift::MediaAsset *target = m_project->asset(assetId);
+                        target && target->path == path && target->colorSignal.isEmpty()) {
+                        target->colorSignal = colorSignal;
+                    }
+                }
                 applyAudioPresence(assetId, path, hasAudio, sampleRate, channels);
             },
             Qt::QueuedConnection);
@@ -2432,6 +2447,8 @@ QJsonArray AssetLibrary::toJsonArray() const
         };
         if (asset->hasAudioKnown)
             object.insert(QStringLiteral("hasAudio"), asset->hasAudio);
+        if (!asset->colorSignal.isEmpty())
+            object.insert(QStringLiteral("colorSignal"), drift::colorSignalToJson(asset->colorSignal));
         if (asset->sourceFrame != QRectF(0, 0, 1, 1))
             object.insert(QStringLiteral("sourceFrame"), drift::sourceFrameToJson(asset->sourceFrame));
         assets.append(object);
@@ -2478,6 +2495,11 @@ void AssetLibrary::loadFromJsonArray(const QJsonArray &assets)
         asset.sampleRate = object.value(QStringLiteral("sampleRate")).toInt();
         asset.channels = object.value(QStringLiteral("channels")).toInt();
         asset.codecName = object.value(QStringLiteral("codecName")).toString();
+        if (object.contains(QStringLiteral("colorSignal"))
+            && object.value(QStringLiteral("colorSignal")).isObject()) {
+            asset.colorSignal =
+                drift::colorSignalFromJson(object.value(QStringLiteral("colorSignal")).toObject());
+        }
         asset.thumbnailPath = object.value(QStringLiteral("thumbnailPath")).toString();
         asset.filmstripPath = object.value(QStringLiteral("filmstripPath")).toString();
         if (object.contains(QStringLiteral("hasAudio"))) {
