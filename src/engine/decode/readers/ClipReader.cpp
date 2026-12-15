@@ -1,6 +1,8 @@
 #include "engine/decode/readers/ClipReader.h"
 #include "engine/EngineTuning.h"
 
+#include "engine/color/FFmpegColorMetadata.h"
+#include "engine/color/HdrFrameConverter.h"
 #include "engine/gpu/GlRuntime.h"
 #include "engine/compositor/GpuCompositor.h"
 #include "engine/decode/hw/HwAccel.h"
@@ -134,6 +136,33 @@ AVPixelFormat hwGetFormat(AVCodecContext *ctx, const AVPixelFormat *pixFmts)
         if (*p == prefer) {
             if (request->maxSurfaces > 0)
                 fitHwSurfacePool(ctx, *p, request);
+
+                const AVPixelFormat streamSwFmt =
+                    ctx->sw_pix_fmt != AV_PIX_FMT_NONE ? ctx->sw_pix_fmt : ctx->pix_fmt;
+                const int effectiveExpectedDepth =
+                    qMax(request ? request->expectedBitDepth : 0, pixelFormatBitDepth(streamSwFmt));
+                if (request && effectiveExpectedDepth >= 10 && ctx->hw_device_ctx) {
+                    AVBufferRef *probeFrames = nullptr;
+                    const AVBufferRef *framesRef = ctx->hw_frames_ctx;
+                    if (!framesRef
+                        && avcodec_get_hw_frames_parameters(ctx, ctx->hw_device_ctx, *p, &probeFrames) >= 0) {
+                        framesRef = probeFrames;
+                    }
+                    bool truncated = false;
+                    if (framesRef && framesRef->data && framesRef->size >= sizeof(AVHWFramesContext)) {
+                        const auto *fc = reinterpret_cast<const AVHWFramesContext *>(framesRef->data);
+                        const int swDepth = pixelFormatBitDepth(fc->sw_format);
+                        if (swDepth > 0 && swDepth < 10)
+                            truncated = true;
+                    }
+                    if (probeFrames)
+                        av_buffer_unref(&probeFrames);
+                    if (truncated) {
+                        av_buffer_unref(&ctx->hw_frames_ctx);
+                        request->spareSurfaces = -1;
+                        break;
+                    }
+                }
             return *p;
         }
     }
@@ -229,6 +258,57 @@ AVFrame *softwareFrameToNv12(const AVFrame *frame, SwsContext *&sws, int targetW
     return nv12;
 }
 
+// Software 10-bit+ preview frames: preserve source P010LE / P016LE / YUV420P10LE directly at
+// decode size without NV12 or RGBA8888 truncation; when downscaling or normalizing another
+// high-bit-depth layout, convert via swscale into P010LE/P016LE preserving metadata and side data.
+AVFrame *softwareFrameToPreview10Bit(const AVFrame *frame, SwsContext *&sws, int targetWidth, int targetHeight)
+{
+    if (!frame || frame->width <= 0 || frame->height <= 0)
+        return nullptr;
+    if (isHardwarePixelFormat(static_cast<AVPixelFormat>(frame->format)))
+        return nullptr;
+
+    if (targetWidth <= 0 || targetHeight <= 0) {
+        targetWidth = frame->width;
+        targetHeight = frame->height;
+    }
+
+    const auto srcFmt = static_cast<AVPixelFormat>(frame->format);
+    if (frame->width == targetWidth && frame->height == targetHeight
+        && (srcFmt == AV_PIX_FMT_P010LE || srcFmt == AV_PIX_FMT_P016LE
+            || srcFmt == AV_PIX_FMT_YUV420P10LE)) {
+        return av_frame_clone(frame);
+    }
+
+    const int tw = qMax(2, targetWidth & ~1);
+    const int th = qMax(2, targetHeight & ~1);
+    const int srcDepth = pixelFormatBitDepth(srcFmt);
+    const AVPixelFormat dstFmt = (srcDepth > 10) ? AV_PIX_FMT_P016LE : AV_PIX_FMT_P010LE;
+
+    if (srcFmt == dstFmt && frame->width == tw && frame->height == th)
+        return av_frame_clone(frame);
+
+    const int flags = swsPreviewFlagsForResize(frame->width, frame->height, tw, th);
+    sws = sws_getCachedContext(sws, frame->width, frame->height, drift::swsSourceFormat(srcFmt),
+                               tw, th, dstFmt, flags, nullptr, nullptr, nullptr);
+    if (!sws)
+        return nullptr;
+    drift::configureSwsRangePreserving(sws, frame);
+
+    AVFrame *out = av_frame_alloc();
+    if (!out)
+        return nullptr;
+    out->format = dstFmt;
+    out->width = tw;
+    out->height = th;
+    if (av_frame_get_buffer(out, 0) < 0 || av_frame_copy_props(out, frame) < 0) {
+        av_frame_free(&out);
+        return nullptr;
+    }
+    sws_scale(sws, frame->data, frame->linesize, 0, frame->height, out->data, out->linesize);
+    return out;
+}
+
 // Software preview frames with an alpha plane: RGBA at the decode size, still an AVFrame.
 // The GL importer honours linesize and applies rotation, same as the NV12 path.
 AVFrame *softwareFrameToRgba(const AVFrame *frame, SwsContext *&sws, int targetWidth, int targetHeight)
@@ -292,6 +372,10 @@ void ClipReader::teardownVideoDecoder()
     if (m_swsNv12) {
         sws_freeContext(m_swsNv12);
         m_swsNv12 = nullptr;
+    }
+    if (m_swsP010) {
+        sws_freeContext(m_swsP010);
+        m_swsP010 = nullptr;
     }
     if (m_swsRgba) {
         sws_freeContext(m_swsRgba);
@@ -413,6 +497,7 @@ std::atomic<quint64> g_hwFallbackCount{0};
 // happened, which is not the half a bug report needs.
 QMutex g_hwFailureMutex;
 QString g_lastHwFailure;
+QString g_lastHwCapabilitySkip;
 // The most recent error FFmpeg logged. A hwaccel usually explains itself only there ("Failed
 // setup for format", a CUDA error name) while the call that fails returns a bare EINVAL or
 // AVERROR_EXTERNAL, and on Windows the log itself goes nowhere anyone would look.
@@ -549,6 +634,12 @@ QString ClipReader::lastHardwareFailure()
 {
     QMutexLocker lock(&g_hwFailureMutex);
     return g_lastHwFailure;
+}
+
+QString ClipReader::lastHardwareCapabilitySkip()
+{
+    QMutexLocker lock(&g_hwFailureMutex);
+    return g_lastHwCapabilitySkip;
 }
 
 void ClipReader::recordHardwareFailure(const QString &what)
@@ -894,6 +985,7 @@ void ClipReader::close()
     m_audioStream = -1;
     m_audioStreamOrdinal = 0;
     m_sourceRotation = 0;
+    m_streamColorSignal = {};
     m_hwAccelDisabled = false;
     m_hwScalerFailed = false;
     m_audioPositioned = false;
@@ -947,6 +1039,7 @@ bool ClipReader::open(const QString &path, int audioStreamOrdinal)
 
     if (m_videoStream >= 0) {
         m_sourceRotation = displayRotationOf(m_fmt->streams[m_videoStream]);
+        m_streamColorSignal = drift::colorSignalFromStream(m_fmt->streams[m_videoStream]);
         const AVRational rate = m_fmt->streams[m_videoStream]->avg_frame_rate;
         if (rate.num > 0 && rate.den > 0) {
             m_sourceFrameDurationUs =
@@ -1149,6 +1242,28 @@ bool ClipReader::openHardwareDecoderWith(drift::hwaccel::Backend backend)
         }
     }
 
+    const int expectedStreamDepth = m_streamColorSignal.bitDepth > 0
+        ? m_streamColorSignal.bitDepth
+        : pixelFormatBitDepth(static_cast<AVPixelFormat>(par->format));
+    const drift::hwaccel::DecoderCapabilityInfo hwCap =
+        drift::hwaccel::queryDecoderCapabilityForDevice(
+            {backend, par->codec_id, expectedStreamDepth,
+             static_cast<AVPixelFormat>(par->format), par->width, par->height},
+            m_hwDeviceCtx);
+    if (drift::hwaccel::shouldSkipHwDecodeForCapability(hwCap)) {
+        const QString msg = QStringLiteral("%1 %2: %3 — using software decoder")
+                                .arg(QString::fromLatin1(drift::hwaccel::name(backend)),
+                                     QString::fromUtf8(codec->name ? codec->name : "?"),
+                                     hwCap.detail);
+        {
+            QMutexLocker lock(&g_hwFailureMutex);
+            g_lastHwCapabilitySkip = msg;
+        }
+        qInfo("ClipReader: skipping hardware decode: %s", qUtf8Printable(msg));
+        av_buffer_unref(&m_hwDeviceCtx);
+        return false;
+    }
+
     m_videoCtx = avcodec_alloc_context3(codec);
     if (!m_videoCtx) {
         av_buffer_unref(&m_hwDeviceCtx);
@@ -1165,6 +1280,10 @@ bool ClipReader::openHardwareDecoderWith(drift::hwaccel::Backend backend)
     m_videoCtx->hw_device_ctx = av_buffer_ref(m_hwDeviceCtx);
     m_hwFormatRequest = {};
     m_hwFormatRequest.pixFmt = pixFmt;
+    m_hwFormatRequest.expectedBitDepth =
+        m_streamColorSignal.bitDepth > 0
+            ? m_streamColorSignal.bitDepth
+            : pixelFormatBitDepth(static_cast<AVPixelFormat>(par->format));
 #if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
     // NVDEC drivers on Windows and Linux can reject pools over 32 decode surfaces.
     // Fit the preview cache's extra frames around the codec's base pool.
@@ -1495,9 +1614,23 @@ bool ClipReader::ensureHwScaler(const AVFrame *hwFrame, int targetWidth, int tar
 
     const QByteArray sizeArgs =
         QByteArray("w=") + QByteArray::number(targetWidth) + ":h=" + QByteArray::number(targetHeight);
-    const QByteArray args[2] = {sizeArgs + ":format=nv12", sizeArgs};
+    AVPixelFormat srcSwFmt = AV_PIX_FMT_NONE;
+    if (hwFrame->hw_frames_ctx && hwFrame->hw_frames_ctx->data) {
+        const auto *fc = reinterpret_cast<const AVHWFramesContext *>(hwFrame->hw_frames_ctx->data);
+        srcSwFmt = fc ? fc->sw_format : AV_PIX_FMT_NONE;
+    }
+    const int srcDepth = pixelFormatBitDepth(srcSwFmt);
+    QList<QByteArray> args;
+    if (srcDepth > 8) {
+        if (srcSwFmt == AV_PIX_FMT_P010LE && m_hwBackend == drift::hwaccel::Backend::Cuda)
+            args.append(sizeArgs + ":format=p010le");
+        args.append(sizeArgs);
+    } else {
+        args.append(sizeArgs + ":format=nv12");
+        args.append(sizeArgs);
+    }
 
-    for (const QByteArray &scaleArgs : args) {
+    for (const QByteArray &scaleArgs : std::as_const(args)) {
         teardownHwScaler();
 
         m_vppGraph = avfilter_graph_alloc();
@@ -1550,9 +1683,15 @@ const AVFrame *ClipReader::scaleHwFrame(const AVFrame *hwFrame, int targetWidth,
         return nullptr;
 
     bool needsFormat = false;
-    if (hwFrame->hw_frames_ctx) {
+    int srcDepth = 0;
+    if (hwFrame->hw_frames_ctx && hwFrame->hw_frames_ctx->data) {
         const auto *fc = reinterpret_cast<const AVHWFramesContext *>(hwFrame->hw_frames_ctx->data);
-        needsFormat = fc && fc->sw_format != AV_PIX_FMT_NV12;
+        if (fc) {
+            srcDepth = pixelFormatBitDepth(fc->sw_format);
+            needsFormat = fc->sw_format != AV_PIX_FMT_NV12
+                          && fc->sw_format != AV_PIX_FMT_P010LE
+                          && fc->sw_format != AV_PIX_FMT_P016LE;
+        }
     }
     if (hwFrame->width == targetWidth && hwFrame->height == targetHeight && !needsFormat)
         return hwFrame;
@@ -1564,8 +1703,17 @@ const AVFrame *ClipReader::scaleHwFrame(const AVFrame *hwFrame, int targetWidth,
     if (av_buffersrc_add_frame_flags(m_vppSrc, const_cast<AVFrame *>(hwFrame),
                                      AV_BUFFERSRC_FLAG_KEEP_REF)
             >= 0
-        && av_buffersink_get_frame(m_vppSink, m_vppScaled) >= 0)
+        && av_buffersink_get_frame(m_vppSink, m_vppScaled) >= 0) {
+        const AVPixelFormat scaledSwFmt = effectiveFramePixelFormat(m_vppScaled);
+        const int scaledDepth = pixelFormatBitDepth(scaledSwFmt);
+        if (srcDepth > 8 && (scaledDepth <= 0 || scaledDepth < srcDepth)) {
+            av_frame_unref(m_vppScaled);
+            m_hwScalerFailed = true;
+            teardownHwScaler();
+            return hwFrame;
+        }
         return m_vppScaled;
+    }
 
     m_hwScalerFailed = true;
     teardownHwScaler();
@@ -1588,6 +1736,7 @@ AVFrame *ClipReader::hwFrameToSoftware(const AVFrame *hwFrame, int targetWidth, 
         av_frame_unref(m_swFrame);
         return nullptr;
     }
+    av_frame_copy_props(m_swFrame, scaled);
     if (scaled == m_vppScaled)
         av_frame_unref(m_vppScaled);
     return m_swFrame;
@@ -1612,13 +1761,26 @@ bool ClipReader::convertFrame(const AVFrame *frame, QImage &out, int targetWidth
     if (!frame)
         return false;
 
-    if (m_hwAccelActive && frame->format == m_hwPixFmt)
-        return transferHwFrameToImage(frame, out, targetWidth, targetHeight);
+    const AVFrame *swSrc = frame;
+    if ((m_hwAccelActive && frame->format == m_hwPixFmt)
+        || isHardwarePixelFormat(static_cast<AVPixelFormat>(frame->format))) {
+        swSrc = hwFrameToSoftware(frame, targetWidth, targetHeight);
+        if (!swSrc)
+            return false;
+    }
 
-    if (isHardwarePixelFormat(static_cast<AVPixelFormat>(frame->format)))
-        return transferHwFrameToImage(frame, out, targetWidth, targetHeight);
+    const drift::ColorResolutionResult resolved =
+        drift::resolveStreamAndFrameColorSignal(m_streamColorSignal, swSrc);
+    if (drift::classifyColorSignal(resolved.resolved) == drift::ColorSignalKind::Hdr10) {
+        const QImage hdrPreview = drift::hdr::convertHdr10FrameToPreviewSdrQImage(
+            swSrc, m_streamColorSignal, targetWidth, targetHeight, effectiveRotation());
+        if (hdrPreview.isNull())
+            return false;
+        out = hdrPreview;
+        return true;
+    }
 
-    const QImage image = frameToRgba(frame, m_sws, targetWidth, targetHeight, effectiveRotation());
+    const QImage image = frameToRgba(swSrc, m_sws, targetWidth, targetHeight, effectiveRotation());
     if (image.isNull())
         return false;
 
@@ -1639,7 +1801,8 @@ bool ClipReader::convertFramePreview(const AVFrame *frame, PreviewVideoFrame &ou
     if (m_mcSurfaceMode && frame->format == AV_PIX_FMT_MEDIACODEC) {
         Q_UNUSED(targetWidth);
         Q_UNUSED(targetHeight);
-        out = makePreviewFrame(frame, effectiveRotation());
+        out = makePreviewFrame(frame, effectiveRotation(), m_streamColorSignal);
+        out.fromHardwareDecode = true;
         return out.isValid();
     }
 #endif
@@ -1658,27 +1821,42 @@ bool ClipReader::convertFramePreview(const AVFrame *frame, PreviewVideoFrame &ou
                 AVFrame *converted = nullptr;
                 if (!m_swFrame)
                     m_swFrame = av_frame_alloc();
-                if (m_swFrame && av_hwframe_transfer_data(m_swFrame, scaled, 0) >= 0)
-                    converted = softwareFrameToNv12(m_swFrame, m_swsNv12, targetWidth, targetHeight);
+                if (m_swFrame && av_hwframe_transfer_data(m_swFrame, scaled, 0) >= 0) {
+                    av_frame_copy_props(m_swFrame, scaled);
+                    const int swDepth = pixelFormatBitDepth(static_cast<AVPixelFormat>(m_swFrame->format));
+                    converted = (swDepth > 8)
+                        ? softwareFrameToPreview10Bit(m_swFrame, m_swsP010, targetWidth, targetHeight)
+                        : softwareFrameToNv12(m_swFrame, m_swsNv12, targetWidth, targetHeight);
+                }
                 if (m_swFrame)
                     av_frame_unref(m_swFrame);
                 if (scaled == m_vppScaled)
                     av_frame_unref(m_vppScaled);
-                out = takePreviewFrame(converted, effectiveRotation());
+                out = takePreviewFrame(converted, effectiveRotation(), m_streamColorSignal);
+                out.fromHardwareDecode = true;
                 return out.isValid();
             }
             drift::hwaccel::syncVaapiFrame(scaled);
         }
-        out = makePreviewFrame(scaled, effectiveRotation());
+        out = makePreviewFrame(scaled, effectiveRotation(), m_streamColorSignal);
+        out.fromHardwareDecode = true;
         if (scaled == m_vppScaled)
             av_frame_unref(m_vppScaled);
         return out.isValid();
     }
 
-    AVFrame *converted = pixelFormatHasAlpha(static_cast<AVPixelFormat>(frame->format))
-        ? softwareFrameToRgba(frame, m_swsRgba, targetWidth, targetHeight)
-        : softwareFrameToNv12(frame, m_swsNv12, targetWidth, targetHeight);
-    out = takePreviewFrame(converted, effectiveRotation());
+    const auto srcFmt = static_cast<AVPixelFormat>(frame->format);
+    const int srcDepth = pixelFormatBitDepth(srcFmt);
+    AVFrame *converted = nullptr;
+    if (pixelFormatHasAlpha(srcFmt))
+        converted = softwareFrameToRgba(frame, m_swsRgba, targetWidth, targetHeight);
+    else if (srcDepth > 8)
+        converted = softwareFrameToPreview10Bit(frame, m_swsP010, targetWidth, targetHeight);
+    else
+        converted = softwareFrameToNv12(frame, m_swsNv12, targetWidth, targetHeight);
+
+    out = takePreviewFrame(converted, effectiveRotation(), m_streamColorSignal);
+    out.fromHardwareDecode = false;
     return out.isValid();
 }
 
@@ -1905,6 +2083,21 @@ bool ClipReader::advanceVideoTo(drift::TimeUs sourceUs, bool *hwFailure,
             const drift::TimeUs ptsUs = videoPtsToUs(decoded);
             m_lastVideoPtsUs = ptsUs;
             g_videoFramesDecoded.fetch_add(1, std::memory_order_relaxed);
+
+            if (m_hwAccelActive && m_streamColorSignal.bitDepth >= 10) {
+                const AVPixelFormat swFmt = effectiveFramePixelFormat(decoded);
+                const int swDepth = pixelFormatBitDepth(swFmt);
+                if (swDepth > 0 && swDepth < 10) {
+                    const char *fmtName = av_get_pix_fmt_name(swFmt);
+                    markHwFailure(
+                        QStringLiteral("hardware decoder truncated %1-bit stream to %2-bit surface (%3)")
+                            .arg(m_streamColorSignal.bitDepth)
+                            .arg(swDepth)
+                            .arg(QString::fromUtf8(fmtName ? fmtName : "unknown")));
+                    av_frame_unref(decoded);
+                    break;
+                }
+            }
 
             if (ptsUs <= sourceUs) {
                 if (!refVideoFrame(m_coverFrame, decoded)) {

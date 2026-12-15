@@ -423,6 +423,22 @@ public:
     // its own frames through the same globals. Importers record; nobody else should.
     static void restorePreviewUploadPath(PreviewUploadPath path, const QString &declineReason);
 
+    struct VideoPreviewTelemetry
+    {
+        int sourceBitDepth = 0;
+        int uploadBitDepth = 0;
+        QString pixelFormat;
+        QString colorSignal;
+        QString uploadPath;
+        QString toneMapMode;
+        QString fallbackReason;
+        double importLatencyMs = 0.0;
+        bool isHardwareDecode = false;
+        bool hasColorConflicts = false;
+    };
+    static VideoPreviewTelemetry lastVideoPreviewTelemetry();
+    static void restoreVideoPreviewTelemetry(const VideoPreviewTelemetry &telemetry);
+
     // Outcome of the last bring-up attempt. Safe from any thread, and never starts
     // one itself — call available() first if you want an attempt made rather than a
     // snapshot of what already happened.
@@ -445,12 +461,25 @@ private:
     void destroyExportNv12Slot(int slot);
     void unregisterExportCudaResources(int slot);
     bool ensureExportNv12Slot(QOpenGLExtraFunctions *gl, int slot, int width, int height);
-    bool ensureVideoUploadTextures(QOpenGLExtraFunctions *gl, int width, int height);
+    enum class VideoUploadPrecision { EightBit, SixteenBitNorm, SixteenBitFloat };
+
+    bool ensureVideoUploadTextures(QOpenGLExtraFunctions *gl, int width, int height,
+                                   VideoUploadPrecision precision = VideoUploadPrecision::EightBit);
     bool ensureVideoRgbaTexture(QOpenGLExtraFunctions *gl, int width, int height);
     bool uploadPlanePbo(QOpenGLExtraFunctions *gl, GLuint texture, int texW, int texH, GLenum internalFormat,
                         GLenum format, const uint8_t *src, int srcPitch, int packedWidth);
+    bool uploadPlanePboTyped(QOpenGLExtraFunctions *gl, GLuint texture, int texW, int texH,
+                             GLenum format, GLenum type, const void *src, int srcPitch,
+                             int packedWidth, int unpackAlignment);
+    bool upload10BitPlanesPbo(QOpenGLExtraFunctions *gl, const AVFrame *src, bool norm16);
     void unregisterCudaResources();
+    bool checkCudaGlVendor(QOpenGLExtraFunctions *gl);
+    bool importCudaSurfacePlanes(QOpenGLExtraFunctions *gl, const AVFrame *frame,
+                                 VideoUploadPrecision precision, size_t yWidthBytes, size_t yHeight,
+                                 size_t uvWidthBytes, size_t uvHeight, bool &failedFlag,
+                                 int &copyFailures);
     bool importCudaNv12(QOpenGLExtraFunctions *gl, const AVFrame *frame);
+    bool importCudaP010(QOpenGLExtraFunctions *gl, const AVFrame *frame);
     // Texture names for importers whose storage comes from the imported surface rather than
     // from glTexImage2D. Kept apart from m_videoY/m_videoUV: a later PBO frame reusing those
     // would glTexSubImage2D straight into the decoder's dma-buf.
@@ -467,6 +496,7 @@ private:
     bool importD3d11Nv12(QOpenGLExtraFunctions *gl, const AVFrame *frame, GLuint *texY, GLuint *texUV);
     void unlockD3d11Import();
     AVFrame *ensureSoftwareNv12(const AVFrame *src);
+    AVFrame *ensureSoftware10Bit(const AVFrame *src);
 
     QMutex m_initMutex;
     QWaitCondition m_surfaceCreated;
@@ -533,6 +563,10 @@ private:
         int rotation = 0;
         int colorspace = 0;
         int colorRange = 0;
+        int bitDepth = 0;
+        int colorKind = 0;
+        int chromaLocation = 0;
+        int effectivePixFmt = 0;
         GlTarget target;
     };
     std::list<CachedVideoSource> m_videoSourceLru;
@@ -548,6 +582,7 @@ private:
     GLuint m_videoUV = 0;
     int m_videoTexW = 0;
     int m_videoTexH = 0;
+    VideoUploadPrecision m_videoTexPrecision = VideoUploadPrecision::EightBit;
 
     // Upload textures per layer instead of one shared pair. With one pair, every layer of a
     // frame wrote into the texture the previous layer's convert draw was still reading, so the
@@ -560,6 +595,7 @@ private:
         GLuint uv = 0;
         int w = 0;
         int h = 0;
+        VideoUploadPrecision precision = VideoUploadPrecision::EightBit;
         void *cudaY = nullptr;
         void *cudaUv = nullptr;
         AVBufferRef *cudaDevice = nullptr;
@@ -598,7 +634,9 @@ private:
     bool m_limitedPreviewGpu = false;
     AVFrame *m_hwImportStaging = nullptr;
     AVFrame *m_importNv12 = nullptr;
+    AVFrame *m_import10Bit = nullptr;
     ::SwsContext *m_importSws = nullptr;
+    ::SwsContext *m_import10Sws = nullptr;
     void *m_cudaYResource = nullptr;
     void *m_cudaUvResource = nullptr;
     // The CUDA device the two resources were registered under. Registrations belong to its
@@ -608,9 +646,11 @@ private:
     int m_cudaTexW = 0;
     int m_cudaTexH = 0;
     bool m_cudaImportFailed = false;
+    bool m_cuda10ImportFailed = false;
     // Consecutive map/copy refusals. Cleared by any frame that lands; interop only latches off
     // once this many in a row say the driver is not going to cooperate.
     int m_cudaCopyFailures = 0;
+    int m_cuda10CopyFailures = 0;
     static constexpr int kCudaCopyFailureLimit = 3;
     // Whether this context's GL_VENDOR is NVIDIA: -1 not yet asked. CUDA interop is never
     // attempted against any other GPU's context.

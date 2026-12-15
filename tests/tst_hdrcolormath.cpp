@@ -23,6 +23,7 @@ private slots:
     void sdrTransferDistinctionAnd203Nits();
     void rejectsInvalidSdrAndWhiteMapping();
     void pqNitsLimited10EndToEndAndExcursions();
+    void previewToneMapIsDeterministicMonotonicAndSafe();
 };
 
 void TestHdrColorMath::pqReferencePoints()
@@ -344,6 +345,56 @@ void TestHdrColorMath::pqNitsLimited10EndToEndAndExcursions()
     QVERIFY(excursionPrime.has_value());
     QVERIFY(excursionPrime->g < 0.0);
     QVERIFY(!rgbPrimeToPqNits(*excursionPrime).has_value());
+}
+
+void TestHdrColorMath::previewToneMapIsDeterministicMonotonicAndSafe()
+{
+    const auto black = hdrPreviewToneMapToSdr({0.0, 0.0, 0.0});
+    QVERIFY(black.has_value());
+    QCOMPARE(black->r, 0.0);
+    QCOMPARE(black->g, 0.0);
+    QCOMPARE(black->b, 0.0);
+
+    // Below knee (x <= 0.5, i.e. <= 101.5 nits): exact linear pass-through before sRGB OETF.
+    const auto halfKnee = hdrPreviewToneMapToSdr({101.5, 101.5, 101.5});
+    QVERIFY(halfKnee.has_value());
+    const auto expectedHalf = linearToSrgb(0.5);
+    QVERIFY(expectedHalf.has_value());
+    QVERIFY(std::abs(halfKnee->g - *expectedHalf) < 1e-12);
+
+    // Diffuse white (203 nits -> 0.75 linear -> sRGB ~0.8808).
+    const auto diffuseWhite = hdrPreviewToneMapToSdr({203.0, 203.0, 203.0});
+    QVERIFY(diffuseWhite.has_value());
+    QVERIFY(std::abs(diffuseWhite->g - *linearToSrgb(0.75)) < 1e-12);
+
+    // Strictly monotonic across darks, diffuse white, and HDR highlights up to 10,000 nits.
+    const double nitsLevels[] = {0.0, 10.0, 50.0, 101.5, 203.0, 500.0, 1000.0, 4000.0, 10000.0};
+    double prev = -1.0;
+    for (double nits : nitsLevels) {
+        const auto mapped = hdrPreviewToneMapToSdr({nits, nits, nits});
+        QVERIFY(mapped.has_value());
+        QVERIFY(mapped->r > prev);
+        QVERIFY(std::abs(mapped->r - mapped->g) < 1e-12);
+        QVERIFY(std::abs(mapped->g - mapped->b) < 1e-12);
+        prev = mapped->r;
+    }
+    QVERIFY(prev <= 1.0 && prev > 0.99);
+
+    // Wide-gamut Rec.2020 saturated green stays finite and bounded in [0, 1] Rec.709 sRGB.
+    const auto wideGreen = hdrPreviewToneMapToSdr({0.0, 203.0, 0.0});
+    QVERIFY(wideGreen.has_value());
+    QVERIFY(wideGreen->r >= 0.0 && wideGreen->r <= 1.0);
+    QVERIFY(wideGreen->g > wideGreen->r && wideGreen->g > wideGreen->b && wideGreen->g <= 1.0);
+    QVERIFY(wideGreen->b >= 0.0 && wideGreen->b <= 1.0);
+
+    // Invalid / out-of-domain inputs return std::nullopt.
+    const auto nan = std::numeric_limits<double>::quiet_NaN();
+    const auto inf = std::numeric_limits<double>::infinity();
+    QVERIFY(!hdrPreviewToneMapToSdr({-1.0, 0.0, 0.0}).has_value());
+    QVERIFY(!hdrPreviewToneMapToSdr({0.0, 10001.0, 0.0}).has_value());
+    QVERIFY(!hdrPreviewToneMapToSdr({0.0, 0.0, nan}).has_value());
+    QVERIFY(!hdrPreviewToneMapToSdr({inf, 0.0, 0.0}).has_value());
+    QVERIFY(!hdrPreviewToneMapToSdr({100.0, 100.0, 100.0}, 0.0).has_value());
 }
 
 QTEST_APPLESS_MAIN(TestHdrColorMath)

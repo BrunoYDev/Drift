@@ -13,10 +13,21 @@
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavcodec/codec.h>
+#include <libavutil/buffer.h>
+#include <libavutil/hwcontext.h>
 #include <libavutil/log.h>
+#include <libavutil/pixdesc.h>
 }
 
-#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS) && !defined(Q_OS_WASM)
+#include <cstddef>
+#include <mutex>
+
+#if defined(Q_OS_WIN)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#elif !defined(Q_OS_MACOS) && !defined(Q_OS_WASM)
 #include <dlfcn.h>
 #endif
 
@@ -486,6 +497,317 @@ void syncVaapiFrame(const AVFrame *frame)
     }();
     if (sync && display)
         sync(display, static_cast<unsigned int>(reinterpret_cast<uintptr_t>(frame->data[3])));
+#endif
+}
+
+bool shouldSkipHwDecodeForCapability(const DecoderCapabilityInfo &info)
+{
+    return info.status == DecoderCapability::Unsupported;
+}
+
+namespace {
+
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
+using CudaContextPtr = void *;
+using CudaResult = int;
+constexpr CudaResult kCudaSuccess = 0;
+
+// NVIDIA Video Codec SDK ABI (cuviddec.h: CUVIDDECODECAPS / cudaVideoCodec / cudaVideoChromaFormat)
+enum CudaVideoCodecAbi : unsigned int {
+    kCuvidCodecMpeg1 = 0,
+    kCuvidCodecMpeg2 = 1,
+    kCuvidCodecMpeg4 = 2,
+    kCuvidCodecVc1 = 3,
+    kCuvidCodecH264 = 4,
+    kCuvidCodecJpeg = 5,
+    kCuvidCodecHevc = 8,
+    kCuvidCodecVp8 = 9,
+    kCuvidCodecVp9 = 10,
+    kCuvidCodecAv1 = 11,
+};
+
+enum CudaChromaFormatAbi : unsigned int {
+    kCuvidChromaMonochrome = 0,
+    kCuvidChroma420 = 1,
+    kCuvidChroma422 = 2,
+    kCuvidChroma444 = 3,
+};
+
+struct CuvidDecodeCapsAbi
+{
+    unsigned int eCodecType = 0;
+    unsigned int eChromaFormat = 1;
+    unsigned int nBitDepthMinus8 = 0;
+    unsigned int reserved1[3]{};
+
+    unsigned char bIsSupported = 0;
+    unsigned char nNumNVDECs = 0;
+    unsigned short nOutputFormatMask = 0;
+    unsigned int nMaxWidth = 0;
+    unsigned int nMaxHeight = 0;
+    unsigned int nMaxMBCount = 0;
+    unsigned short nMinWidth = 0;
+    unsigned short nMinHeight = 0;
+    unsigned char bIsHistogramSupported = 0;
+    unsigned char nCounterBitDepth = 0;
+    unsigned short nMaxHistogramBins = 0;
+    unsigned int reserved3[16]{};
+};
+
+static_assert(offsetof(CuvidDecodeCapsAbi, eCodecType) == 0);
+static_assert(offsetof(CuvidDecodeCapsAbi, eChromaFormat) == 4);
+static_assert(offsetof(CuvidDecodeCapsAbi, nBitDepthMinus8) == 8);
+static_assert(offsetof(CuvidDecodeCapsAbi, bIsSupported) == 24);
+static_assert(offsetof(CuvidDecodeCapsAbi, nNumNVDECs) == 25);
+static_assert(offsetof(CuvidDecodeCapsAbi, nOutputFormatMask) == 26);
+static_assert(offsetof(CuvidDecodeCapsAbi, nMaxWidth) == 28);
+static_assert(offsetof(CuvidDecodeCapsAbi, nMaxHeight) == 32);
+static_assert(offsetof(CuvidDecodeCapsAbi, nMaxMBCount) == 36);
+static_assert(offsetof(CuvidDecodeCapsAbi, nMinWidth) == 40);
+static_assert(offsetof(CuvidDecodeCapsAbi, nMinHeight) == 42);
+
+struct CuvidCapsApi
+{
+    void *cudaLib = nullptr;
+    void *cuvidLib = nullptr;
+    CudaResult (*cuCtxPushCurrent)(CudaContextPtr) = nullptr;
+    CudaResult (*cuCtxPopCurrent)(CudaContextPtr *) = nullptr;
+    CudaResult (*cuvidGetDecoderCaps)(CuvidDecodeCapsAbi *) = nullptr;
+    bool ok = false;
+};
+
+CuvidCapsApi &cuvidCapsApi()
+{
+    static CuvidCapsApi api;
+    static std::once_flag once;
+    std::call_once(once, [] {
+#if defined(Q_OS_WIN)
+        api.cudaLib = static_cast<void *>(LoadLibraryW(L"nvcuda.dll"));
+        api.cuvidLib = static_cast<void *>(LoadLibraryW(L"nvcuvid.dll"));
+        auto sym = [](void *lib, const char *s) -> void * {
+            return lib ? static_cast<void *>(GetProcAddress(static_cast<HMODULE>(lib), s)) : nullptr;
+        };
+#else
+        api.cudaLib = dlopen("libcuda.so.1", RTLD_LAZY | RTLD_LOCAL);
+        api.cuvidLib = dlopen("libnvcuvid.so.1", RTLD_LAZY | RTLD_LOCAL);
+        auto sym = [](void *lib, const char *s) -> void * { return lib ? dlsym(lib, s) : nullptr; };
+#endif
+        if (!api.cudaLib || !api.cuvidLib)
+            return;
+        api.cuCtxPushCurrent = reinterpret_cast<decltype(api.cuCtxPushCurrent)>(
+            sym(api.cudaLib, "cuCtxPushCurrent_v2"));
+        api.cuCtxPopCurrent = reinterpret_cast<decltype(api.cuCtxPopCurrent)>(
+            sym(api.cudaLib, "cuCtxPopCurrent_v2"));
+        api.cuvidGetDecoderCaps = reinterpret_cast<decltype(api.cuvidGetDecoderCaps)>(
+            sym(api.cuvidLib, "cuvidGetDecoderCaps"));
+        api.ok = api.cuCtxPushCurrent && api.cuCtxPopCurrent && api.cuvidGetDecoderCaps;
+    });
+    return api;
+}
+
+bool mapAvCodecToCuvid(AVCodecID codecId, unsigned int &outCodec, const char *&outName)
+{
+    switch (codecId) {
+    case AV_CODEC_ID_MPEG1VIDEO: outCodec = kCuvidCodecMpeg1; outName = "mpeg1"; return true;
+    case AV_CODEC_ID_MPEG2VIDEO: outCodec = kCuvidCodecMpeg2; outName = "mpeg2"; return true;
+    case AV_CODEC_ID_MPEG4:      outCodec = kCuvidCodecMpeg4; outName = "mpeg4"; return true;
+    case AV_CODEC_ID_VC1:        outCodec = kCuvidCodecVc1;   outName = "vc1";   return true;
+    case AV_CODEC_ID_H264:       outCodec = kCuvidCodecH264;  outName = "h264";  return true;
+    case AV_CODEC_ID_MJPEG:      outCodec = kCuvidCodecJpeg;  outName = "mjpeg"; return true;
+    case AV_CODEC_ID_HEVC:       outCodec = kCuvidCodecHevc;  outName = "hevc";  return true;
+    case AV_CODEC_ID_VP8:        outCodec = kCuvidCodecVp8;   outName = "vp8";   return true;
+    case AV_CODEC_ID_VP9:        outCodec = kCuvidCodecVp9;   outName = "vp9";   return true;
+    case AV_CODEC_ID_AV1:        outCodec = kCuvidCodecAv1;   outName = "av1";   return true;
+    default: return false;
+    }
+}
+
+bool mapPixFmtToCuvidChroma(AVPixelFormat pixFmt, unsigned int &outChroma, int &inferredDepth,
+                            const char *&outLabel)
+{
+    const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get(pixFmt);
+    if (!desc || desc->nb_components <= 0) {
+        outChroma = kCuvidChroma420;
+        inferredDepth = 0;
+        outLabel = "4:2:0";
+        return false;
+    }
+    inferredDepth = desc->comp[0].depth;
+    if (desc->nb_components == 1) {
+        outChroma = kCuvidChromaMonochrome;
+        outLabel = "4:0:0";
+        return true;
+    }
+    if (desc->log2_chroma_w == 1 && desc->log2_chroma_h == 1) {
+        outChroma = kCuvidChroma420;
+        outLabel = "4:2:0";
+        return true;
+    }
+    if (desc->log2_chroma_w == 1 && desc->log2_chroma_h == 0) {
+        outChroma = kCuvidChroma422;
+        outLabel = "4:2:2";
+        return true;
+    }
+    if (desc->log2_chroma_w == 0 && desc->log2_chroma_h == 0) {
+        outChroma = kCuvidChroma444;
+        outLabel = "4:4:4";
+        return true;
+    }
+    outChroma = kCuvidChroma420;
+    outLabel = "4:2:0";
+    return false;
+}
+
+DecoderCapabilityInfo queryCudaCapsOnDevice(const DecoderCapabilityQuery &query, AVBufferRef *deviceRef)
+{
+    if (!deviceRef || !deviceRef->data)
+        return {DecoderCapability::Unknown, QStringLiteral("CUDA device context unavailable")};
+    const auto *devCtx = reinterpret_cast<const AVHWDeviceContext *>(deviceRef->data);
+    if (devCtx->type != AV_HWDEVICE_TYPE_CUDA || !devCtx->hwctx)
+        return {DecoderCapability::Unknown, QStringLiteral("Non-CUDA hardware device context")};
+
+    unsigned int cudaCodec = 0;
+    const char *codecLabel = nullptr;
+    if (!mapAvCodecToCuvid(query.codecId, cudaCodec, codecLabel))
+        return {DecoderCapability::Unknown, QStringLiteral("No CUVID codec mapping for stream codec")};
+
+    unsigned int cudaChroma = kCuvidChroma420;
+    int fmtDepth = 0;
+    const char *chromaLabel = "4:2:0";
+    const bool chromaKnown = mapPixFmtToCuvidChroma(query.chromaFormat, cudaChroma, fmtDepth, chromaLabel);
+    const int bitDepth = query.bitDepth > 0 ? query.bitDepth : (fmtDepth > 0 ? fmtDepth : 8);
+    const unsigned int bitDepthMinus8 = static_cast<unsigned int>(qMax(0, bitDepth - 8));
+
+    CuvidCapsApi &api = cuvidCapsApi();
+    if (!api.ok)
+        return {DecoderCapability::Unknown, QStringLiteral("cuvidGetDecoderCaps symbol unavailable")};
+
+    const CudaContextPtr cudaCtx = *reinterpret_cast<CudaContextPtr const *>(devCtx->hwctx);
+    if (!cudaCtx)
+        return {DecoderCapability::Unknown, QStringLiteral("CUDA CUcontext is null")};
+
+    if (api.cuCtxPushCurrent(cudaCtx) != kCudaSuccess)
+        return {DecoderCapability::Unknown, QStringLiteral("cuCtxPushCurrent_v2 failed")};
+
+    CuvidDecodeCapsAbi caps{};
+    caps.eCodecType = cudaCodec;
+    caps.eChromaFormat = cudaChroma;
+    caps.nBitDepthMinus8 = bitDepthMinus8;
+    const CudaResult rc = api.cuvidGetDecoderCaps(&caps);
+
+    // If pixel format/bit depth was unknown at container level and our speculative 4:2:0 check
+    // already queried 8-bit and failed, or if higher depth failed, confirm 8-bit 4:2:0 before
+    // concluding codec-wide absence.
+    CuvidDecodeCapsAbi baselineCaps{};
+    CudaResult baselineRc = rc;
+    if (rc == kCudaSuccess && !chromaKnown && bitDepthMinus8 > 0 && caps.bIsSupported == 0) {
+        baselineCaps.eCodecType = cudaCodec;
+        baselineCaps.eChromaFormat = kCuvidChroma420;
+        baselineCaps.nBitDepthMinus8 = 0;
+        baselineRc = api.cuvidGetDecoderCaps(&baselineCaps);
+    }
+
+    CudaContextPtr popped = nullptr;
+    api.cuCtxPopCurrent(&popped);
+
+    if (rc != kCudaSuccess) {
+        return {DecoderCapability::Unknown,
+                QStringLiteral("cuvidGetDecoderCaps returned CUDA error %1").arg(rc)};
+    }
+
+    if (!chromaKnown) {
+        if (bitDepthMinus8 == 0 && caps.bIsSupported == 0) {
+            return {DecoderCapability::Unsupported,
+                    QStringLiteral("NVDEC hardware decoder does not support %1 on this CUDA device")
+                        .arg(QLatin1String(codecLabel))};
+        }
+        if (bitDepthMinus8 > 0 && caps.bIsSupported == 0 && baselineRc == kCudaSuccess
+            && baselineCaps.bIsSupported == 0) {
+            return {DecoderCapability::Unsupported,
+                    QStringLiteral("NVDEC hardware decoder does not support %1 on this CUDA device")
+                        .arg(QLatin1String(codecLabel))};
+        }
+        return {DecoderCapability::Unknown,
+                QStringLiteral("Chroma/bit-depth unknown prior to decode; deferring NVDEC decision")};
+    }
+
+    if (caps.bIsSupported == 0) {
+        return {DecoderCapability::Unsupported,
+                QStringLiteral("NVDEC hardware decoder does not support %1 (%2-bit %3) on this CUDA device")
+                    .arg(QLatin1String(codecLabel))
+                    .arg(bitDepth)
+                    .arg(QLatin1String(chromaLabel))};
+    }
+
+    if (query.width > 0 && query.height > 0 && caps.nMaxWidth > 0 && caps.nMaxHeight > 0
+        && (query.width > int(caps.nMaxWidth) || query.height > int(caps.nMaxHeight)
+            || (caps.nMinWidth > 0 && query.width < int(caps.nMinWidth))
+            || (caps.nMinHeight > 0 && query.height < int(caps.nMinHeight)))) {
+        return {DecoderCapability::Unsupported,
+                QStringLiteral("NVDEC %1 %2-bit resolution %3x%4 is outside hardware bounds [%5x%6..%7x%8]")
+                    .arg(QLatin1String(codecLabel))
+                    .arg(bitDepth)
+                    .arg(query.width)
+                    .arg(query.height)
+                    .arg(caps.nMinWidth)
+                    .arg(caps.nMinHeight)
+                    .arg(caps.nMaxWidth)
+                    .arg(caps.nMaxHeight),
+                int(caps.nMaxWidth),
+                int(caps.nMaxHeight)};
+    }
+
+    return {DecoderCapability::Supported,
+            QStringLiteral("NVDEC supports %1 (%2-bit %3, max %4x%5, NVDECs=%6)")
+                .arg(QLatin1String(codecLabel))
+                .arg(bitDepth)
+                .arg(QLatin1String(chromaLabel))
+                .arg(caps.nMaxWidth)
+                .arg(caps.nMaxHeight)
+                .arg(caps.nNumNVDECs),
+            int(caps.nMaxWidth),
+            int(caps.nMaxHeight)};
+}
+#endif
+
+} // namespace
+
+DecoderCapabilityInfo queryDecoderCapability(const DecoderCapabilityQuery &query)
+{
+    if (query.backend != Backend::Cuda || disabledByEnv())
+        return {DecoderCapability::Unknown, {}};
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
+    if (!deviceAvailable(AV_HWDEVICE_TYPE_CUDA))
+        return {DecoderCapability::Unknown, QStringLiteral("CUDA hardware device unavailable")};
+
+    const QByteArray dev = deviceString(AV_HWDEVICE_TYPE_CUDA);
+    AVBufferRef *ctx = nullptr;
+    const int previousLog = av_log_get_level();
+    av_log_set_level(AV_LOG_QUIET);
+    const int err = av_hwdevice_ctx_create(&ctx, AV_HWDEVICE_TYPE_CUDA,
+                                           dev.isEmpty() ? nullptr : dev.constData(), nullptr, 0);
+    av_log_set_level(previousLog);
+    if (err < 0 || !ctx)
+        return {DecoderCapability::Unknown, QStringLiteral("Failed to create CUDA device context")};
+
+    const DecoderCapabilityInfo info = queryCudaCapsOnDevice(query, ctx);
+    av_buffer_unref(&ctx);
+    return info;
+#else
+    return {DecoderCapability::Unknown, {}};
+#endif
+}
+
+DecoderCapabilityInfo queryDecoderCapabilityForDevice(const DecoderCapabilityQuery &query,
+                                                      AVBufferRef *hwDeviceCtx)
+{
+    if (query.backend != Backend::Cuda || disabledByEnv())
+        return {DecoderCapability::Unknown, {}};
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
+    return queryCudaCapsOnDevice(query, hwDeviceCtx);
+#else
+    Q_UNUSED(hwDeviceCtx);
+    return {DecoderCapability::Unknown, {}};
 #endif
 }
 

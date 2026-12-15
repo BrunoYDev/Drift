@@ -31,6 +31,14 @@ target_include_directories(tst_hdrmetadata PRIVATE ../src)
 target_link_libraries(tst_hdrmetadata PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Concurrent driftengine driftcore)
 add_test(NAME HdrMetadata COMMAND tst_hdrmetadata)
 
+qt_add_executable(tst_hdrdecode
+    tst_hdrdecode.cpp)
+target_include_directories(tst_hdrdecode PRIVATE ../src)
+target_link_libraries(tst_hdrdecode PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::OpenGL driftengine driftcore)
+drift_copy_effects(tst_hdrdecode)
+drift_copy_transitions(tst_hdrdecode)
+add_test(NAME HdrDecode COMMAND tst_hdrdecode)
+
 qt_add_executable(tst_keyframeview
     tst_keyframeview.cpp
     ../src/app/editor/sessions/KeyframeCurves.cpp

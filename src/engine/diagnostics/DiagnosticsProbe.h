@@ -2,6 +2,7 @@
 
 #include <QString>
 
+#include <memory>
 #include <optional>
 
 #include "engine/decode/hw/HwAccel.h"
@@ -35,6 +36,7 @@ private:
     quint64 m_hwFallbackCount = 0;
     int m_uploadPath = 0;
     QString m_declineReason;
+    std::shared_ptr<void> m_videoTelemetry;
 };
 
 } // namespace drift::diag

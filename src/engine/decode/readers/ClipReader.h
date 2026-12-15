@@ -4,6 +4,7 @@
 #include "engine/decode/hw/MediaCodecImagePool.h"
 #include "engine/decode/readers/PreviewVideoFrame.h"
 #include "core/base/Time.h"
+#include "core/color/ColorSignalMetadata.h"
 
 #include <QImage>
 #include <QList>
@@ -135,6 +136,9 @@ public:
         // Extra surfaces the capped pool actually got, -1 when no cap was applied. get_format
         // runs on the thread that feeds the decoder, which is the thread that reads this.
         int spareSurfaces = -1;
+        // Expected luma bit depth from the stream (e.g. 10 for HDR10). When >= 10, hwGetFormat
+        // refuses an 8-bit NV12 surface pool rather than silently truncating 10-bit samples.
+        int expectedBitDepth = 0;
     };
     static void setHardwareDecodeMode(HardwareDecodeMode mode,
                                       drift::hwaccel::Backend backend = drift::hwaccel::Backend::None);
@@ -157,6 +161,9 @@ public:
     // Why the most recent of those happened: backend, codec, the failing call's error and the
     // last error FFmpeg logged. Empty while nothing has fallen back.
     static QString lastHardwareFailure();
+    // Why hardware decode was skipped proactively due to verified hardware capability
+    // limits (e.g. cuvidGetDecoderCaps reporting AV1 unsupported on the CUDA device).
+    static QString lastHardwareCapabilitySkip();
 
     // For drift::diag::ProbeScope alone: the raw stored backend (-1 for "nothing yet") and the
     // means to put both counters back after a diagnostics sweep has written its own answers
@@ -276,8 +283,10 @@ private:
     struct AVBufferRef *m_hwDeviceCtx = nullptr;
     struct SwsContext *m_sws = nullptr;
     struct SwsContext *m_swsNv12 = nullptr;
+    struct SwsContext *m_swsP010 = nullptr;
     struct SwsContext *m_swsRgba = nullptr;
     struct SwrContext *m_swr = nullptr;
+    drift::ColorSignalMetadata m_streamColorSignal;
     int m_videoStream = -1;
     int m_audioStream = -1;
     int m_audioStreamOrdinal = 0;

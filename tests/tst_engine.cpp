@@ -365,6 +365,8 @@ private slots:
     void pciIdForDrmNodeReadsSysfs();
     void vaapiDeviceStringFollowsTheRenderNode();
     void nvdecAv1StaysOnHardware();
+    void nvdecCapabilityPolicyIsDeterministic();
+    void av1UnsupportedHardwareUsesSoftwareDecodeAndDeliversFrames();
     void cudaInteropSurvivesTwoDecoders();
     void reverseProxyKeepsDisplayRotation();
     void clipReaderAudioSequential();
@@ -8464,6 +8466,21 @@ void EngineTest::nvdecAv1StaysOnHardware()
     if (!drift::hwaccel::findDecoder(AV_CODEC_ID_AV1, AV_HWDEVICE_TYPE_CUDA, nullptr))
         QSKIP("this FFmpeg build has no NVDEC AV1 decoder");
 
+    // Probe real NVDEC AV1 hardware capability via cuvidGetDecoderCaps before asserting HW decode.
+    // Only confirmed Unsupported skips this NVDEC-specific test; Supported or Unknown continues
+    // through strict HW assertion and failure reporting.
+    const drift::hwaccel::DecoderCapabilityInfo av1Cap = drift::hwaccel::queryDecoderCapability({
+        drift::hwaccel::Backend::Cuda,
+        AV_CODEC_ID_AV1,
+        8,
+        AV_PIX_FMT_YUV420P,
+        1280,
+        720,
+    });
+    if (av1Cap.status == drift::hwaccel::DecoderCapability::Unsupported)
+        QSKIP(qPrintable(QStringLiteral("NVDEC AV1 explicitly unsupported by device caps: %1")
+                             .arg(av1Cap.detail)));
+
     const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
     if (ffmpeg.isEmpty())
         QSKIP("ffmpeg not available to generate a test clip");
@@ -8499,6 +8516,138 @@ void EngineTest::nvdecAv1StaysOnHardware()
     QVERIFY(reader.hardwareAccelActive());
     QVERIFY(preview.isHardware());
     QCOMPARE(reader.videoDecoderName(), QStringLiteral("av1"));
+}
+
+void EngineTest::nvdecCapabilityPolicyIsDeterministic()
+{
+    using namespace drift::hwaccel;
+
+    // 1. Deterministic policy table over Supported / Unsupported / Unknown.
+    QVERIFY(!shouldSkipHwDecodeForCapability({DecoderCapability::Supported, QStringLiteral("ok")}));
+    QVERIFY(shouldSkipHwDecodeForCapability({DecoderCapability::Unsupported, QStringLiteral("no hw")}));
+    QVERIFY(!shouldSkipHwDecodeForCapability({DecoderCapability::Unknown, QStringLiteral("unknown")}));
+
+    // 2. Non-CUDA / unmapped codecs never falsely report Unsupported.
+    const DecoderCapabilityInfo nonCuda = queryDecoderCapability({
+        Backend::None,
+        AV_CODEC_ID_AV1,
+        8,
+        AV_PIX_FMT_YUV420P,
+        1280,
+        720,
+    });
+    QCOMPARE(nonCuda.status, DecoderCapability::Unknown);
+
+    const DecoderCapabilityInfo unmappedCodec = queryDecoderCapability({
+        Backend::Cuda,
+        AV_CODEC_ID_NONE,
+        8,
+        AV_PIX_FMT_YUV420P,
+        1280,
+        720,
+    });
+    QCOMPARE(unmappedCodec.status, DecoderCapability::Unknown);
+
+    if (availableDecodeBackends().contains(Backend::Cuda)) {
+        // Every NVDEC-capable NVIDIA GPU supports 8-bit 4:2:0 H.264 1280x720.
+        const DecoderCapabilityInfo h264Cap = queryDecoderCapability({
+            Backend::Cuda,
+            AV_CODEC_ID_H264,
+            8,
+            AV_PIX_FMT_YUV420P,
+            1280,
+            720,
+        });
+        QVERIFY(h264Cap.status == DecoderCapability::Supported
+                || h264Cap.status == DecoderCapability::Unknown);
+    }
+}
+
+void EngineTest::av1UnsupportedHardwareUsesSoftwareDecodeAndDeliversFrames()
+{
+    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    if (ffmpeg.isEmpty())
+        QSKIP("ffmpeg not available to generate AV1 test clip");
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("av1_fallback.mkv"));
+    QProcess enc;
+    enc.start(ffmpeg,
+              {QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("lavfi"),
+               QStringLiteral("-i"), QStringLiteral("testsrc2=s=640x360:r=30:d=1"),
+               QStringLiteral("-c:v"), QStringLiteral("libsvtav1"), QStringLiteral("-preset"),
+               QStringLiteral("10"), QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"), path});
+    QVERIFY(enc.waitForFinished(120000));
+    if (!QFileInfo::exists(path))
+        QSKIP("ffmpeg could not encode AV1 here");
+
+    const auto restore = qScopeGuard([] {
+        ClipReader::setHardwareDecodeMode(ClipReader::HardwareDecodeMode::Auto, {});
+    });
+
+    // Always verify software AV1 decode delivers valid, non-uniform decoded frames.
+    ClipReader::setHardwareDecodeMode(ClipReader::HardwareDecodeMode::Software);
+    {
+        ClipReader swReader;
+        QVERIFY(swReader.open(path));
+        QVERIFY(!swReader.hardwareAccelActive());
+        PreviewVideoFrame preview;
+        QVERIFY(swReader.readPreviewVideoFrame(0, preview, 640, 360));
+        QVERIFY(preview.isValid());
+        QVERIFY(!preview.isHardware());
+
+        QImage img;
+        QVERIFY(swReader.readVideoFrameAt(333'333, img, 640, 360));
+        QCOMPARE(img.size(), QSize(640, 360));
+        QVERIFY(img.pixel(80, 80) != img.pixel(500, 260));
+    }
+
+    // When active CUDA device reports AV1 Unsupported (e.g. Turing NVDEC), pinned CUDA Hardware
+    // mode and Auto mode must proactively skip NVDEC without decode failure and deliver SW frames.
+    if (drift::hwaccel::availableDecodeBackends().contains(drift::hwaccel::Backend::Cuda)) {
+        const drift::hwaccel::DecoderCapabilityInfo av1Cap = drift::hwaccel::queryDecoderCapability({
+            drift::hwaccel::Backend::Cuda,
+            AV_CODEC_ID_AV1,
+            8,
+            AV_PIX_FMT_YUV420P,
+            640,
+            360,
+        });
+        if (av1Cap.status == drift::hwaccel::DecoderCapability::Unsupported) {
+            ClipReader::setHardwareDecodeMode(ClipReader::HardwareDecodeMode::Hardware,
+                                              drift::hwaccel::Backend::Cuda);
+            const quint64 fallbacksBefore = ClipReader::hardwareFallbackCount();
+            ClipReader reader;
+            QVERIFY(reader.open(path));
+            PreviewVideoFrame preview;
+            for (int i = 0; i < 10; ++i) {
+                QVERIFY(reader.readPreviewVideoFrame(drift::TimeUs(i) * 33'333, preview, 640, 360));
+                QVERIFY(preview.isValid());
+                QVERIFY(!preview.isHardware());
+            }
+            QVERIFY(!reader.hardwareAccelActive());
+            QCOMPARE(ClipReader::hardwareFallbackCount(), fallbacksBefore);
+            QVERIFY(!ClipReader::lastHardwareCapabilitySkip().isEmpty());
+            QVERIFY(reader.videoDecoderName() == QStringLiteral("libdav1d")
+                    || reader.videoDecoderName() == QStringLiteral("av1"));
+
+            QImage img;
+            QVERIFY(reader.readVideoFrameAt(200'000, img, 640, 360));
+            QCOMPARE(img.size(), QSize(640, 360));
+            QVERIFY(img.pixel(80, 80) != img.pixel(500, 260));
+
+            // Auto mode must likewise skip unsupported NVDEC AV1 cleanly and decode frames.
+            ClipReader::setHardwareDecodeMode(ClipReader::HardwareDecodeMode::Auto, {});
+            ClipReader autoReader;
+            QVERIFY(autoReader.open(path));
+            PreviewVideoFrame autoPreview;
+            QVERIFY(autoReader.readPreviewVideoFrame(0, autoPreview, 640, 360));
+            QVERIFY(autoPreview.isValid());
+            QVERIFY(!autoPreview.isHardware());
+            QVERIFY(!autoReader.hardwareAccelActive());
+        }
+    }
 }
 
 // The Windows counterpart of the CUDA test: a D3D11VA frame reaches the compositor through

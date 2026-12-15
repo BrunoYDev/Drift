@@ -228,7 +228,21 @@ ColorSignalMetadata colorSignalFromFrame(const AVFrame *frame)
 ColorResolutionResult resolveStreamAndFrameColorSignal(const ColorSignalMetadata &streamSignal,
                                                        const AVFrame *frame)
 {
-    return resolveColorSignal(streamSignal, colorSignalFromFrame(frame));
+    ColorSignalMetadata frameSignal = colorSignalFromFrame(frame);
+    if (frame && streamSignal.bitDepth == 10) {
+        auto pixFmt = static_cast<AVPixelFormat>(frame->format);
+        const auto *desc = av_pix_fmt_desc_get(pixFmt);
+        if (desc && (desc->flags & AV_PIX_FMT_FLAG_HWACCEL) && frame->hw_frames_ctx
+            && frame->hw_frames_ctx->data
+            && frame->hw_frames_ctx->size >= sizeof(AVHWFramesContext)) {
+            pixFmt = reinterpret_cast<const AVHWFramesContext *>(frame->hw_frames_ctx->data)->sw_format;
+        }
+        // P016 is a 16-bit MSB-aligned container that preserves 10-bit samples losslessly
+        // when a decoder (such as NVDEC) chooses P016 for a 10-bit stream.
+        if (pixFmt == AV_PIX_FMT_P016LE)
+            frameSignal.bitDepth = 10;
+    }
+    return resolveColorSignal(streamSignal, frameSignal);
 }
 
 } // namespace drift

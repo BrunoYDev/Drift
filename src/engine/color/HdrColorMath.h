@@ -302,4 +302,66 @@ inline std::optional<Rgb> limited10ToRgbPrime(int y, int cb, int cr)
     return ycbcrToRgbPrime(*ycbcr);
 }
 
+// Temporary deterministic SDR preview tone mapping (E2 preview-only, never used on export or
+// source working frames). Converts linear Rec.2020 absolute luminance in cd/m^2 (nits) to
+// sRGB-encoded Rec.709 [0, 1] via:
+//   1. Max-RGB hue-preserving tone curve anchored to sdrWhiteNits (linear below k = 0.5,
+//      smooth C1 soft-knee compression above k: k + (1 - k) * (x - k) / ((1 - k) + (x - k))).
+//   2. Linear Rec.2020 -> linear Rec.709 (ITU-R BT.2087-0).
+//   3. Luminance-preserving gamut compression for negative Rec.709 excursions, then [0, 1] clamp.
+//   4. IEC 61966-2-1 sRGB OETF.
+inline std::optional<Rgb> hdrPreviewToneMapToSdr(
+    Rgb linear2020Nits, double sdrWhiteNits = kDefaultSdrWhiteNits)
+{
+    if (!std::isfinite(linear2020Nits.r) || !std::isfinite(linear2020Nits.g)
+        || !std::isfinite(linear2020Nits.b) || !std::isfinite(sdrWhiteNits)
+        || sdrWhiteNits <= 0.0 || sdrWhiteNits > kPqPeakNits) {
+        return std::nullopt;
+    }
+    if (linear2020Nits.r < 0.0 || linear2020Nits.g < 0.0 || linear2020Nits.b < 0.0
+        || linear2020Nits.r > kPqPeakNits || linear2020Nits.g > kPqPeakNits
+        || linear2020Nits.b > kPqPeakNits) {
+        return std::nullopt;
+    }
+
+    const double peak = std::max({linear2020Nits.r, linear2020Nits.g, linear2020Nits.b});
+    if (peak <= 0.0)
+        return Rgb{0.0, 0.0, 0.0};
+
+    constexpr double kKnee = 0.5;
+    const double x = peak / sdrWhiteNits;
+    const double xToned = (x <= kKnee)
+        ? x
+        : (kKnee + (1.0 - kKnee) * (x - kKnee) / ((1.0 - kKnee) + (x - kKnee)));
+    const double scale = xToned / peak;
+
+    const Rgb toned2020{
+        linear2020Nits.r * scale,
+        linear2020Nits.g * scale,
+        linear2020Nits.b * scale,
+    };
+
+    Rgb rgb709 = linear2020To709(toned2020);
+    const double lum = std::clamp(0.2126 * rgb709.r + 0.7152 * rgb709.g + 0.0722 * rgb709.b,
+                                  0.0, 1.0);
+    const double minComp = std::min({rgb709.r, rgb709.g, rgb709.b});
+    if (minComp < 0.0) {
+        const double t = lum / std::max(lum - minComp, 1e-12);
+        rgb709.r = lum + (rgb709.r - lum) * t;
+        rgb709.g = lum + (rgb709.g - lum) * t;
+        rgb709.b = lum + (rgb709.b - lum) * t;
+    }
+
+    rgb709.r = std::clamp(rgb709.r, 0.0, 1.0);
+    rgb709.g = std::clamp(rgb709.g, 0.0, 1.0);
+    rgb709.b = std::clamp(rgb709.b, 0.0, 1.0);
+
+    const auto sr = linearToSrgb(rgb709.r);
+    const auto sg = linearToSrgb(rgb709.g);
+    const auto sb = linearToSrgb(rgb709.b);
+    if (!sr || !sg || !sb)
+        return std::nullopt;
+    return Rgb{*sr, *sg, *sb};
+}
+
 } // namespace drift::hdr

@@ -125,4 +125,37 @@ const AVCodec *findDecoder(AVCodecID codecId, AVHWDeviceType type, AVPixelFormat
 // the context is destroyed — so a sync after a seek tore the decoder down is a use-after-free.
 void syncVaapiFrame(const AVFrame *frame);
 
+enum class DecoderCapability { Supported, Unsupported, Unknown };
+
+struct DecoderCapabilityQuery
+{
+    Backend backend = Backend::None;
+    AVCodecID codecId = AV_CODEC_ID_NONE;
+    int bitDepth = 8;
+    AVPixelFormat chromaFormat = AV_PIX_FMT_NONE;
+    int width = 0;
+    int height = 0;
+};
+
+struct DecoderCapabilityInfo
+{
+    DecoderCapability status = DecoderCapability::Unknown;
+    QString detail;
+    int maxWidth = 0;
+    int maxHeight = 0;
+};
+
+// Pure deterministic policy: skip opening a hardware decoder before FFmpeg setup only when
+// hardware capabilities are explicitly confirmed Unsupported for the stream. Unknown keeps
+// legacy cross-platform behaviour and attempts hardware decode as usual.
+bool shouldSkipHwDecodeForCapability(const DecoderCapabilityInfo &info);
+
+// Queries real hardware decoder capability for `query` using the active backend device
+// (e.g. cuvidGetDecoderCaps against an active CUDA context on NVDEC) without hardcoding GPU
+// names or inferring support from decode errors. When `hwDeviceCtx` is non-null, queries that
+// exact device context; otherwise queries the default device context for the backend.
+DecoderCapabilityInfo queryDecoderCapability(const DecoderCapabilityQuery &query);
+DecoderCapabilityInfo queryDecoderCapabilityForDevice(const DecoderCapabilityQuery &query,
+                                                      AVBufferRef *hwDeviceCtx);
+
 } // namespace drift::hwaccel

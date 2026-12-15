@@ -5,6 +5,8 @@
 #include "engine/color/CubeLut.h"
 
 #include "engine/decode/readers/ClipReader.h"
+#include "engine/color/HdrColorMath.h"
+#include "engine/color/HdrFrameConverter.h"
 #include "engine/face/tracking/Face111.h"
 #include "engine/ml/vision/depth/DepthSidecar.h"
 #include "engine/procedural/ProceduralDiagnostics.h"
@@ -106,6 +108,12 @@ extern "C" {
 #ifndef GL_RG8
 #define GL_RG8 0x822B
 #endif
+constexpr GLenum kGlR16 = 0x822A;
+constexpr GLenum kGlRg16 = 0x822C;
+constexpr GLenum kGlR16F = 0x822D;
+constexpr GLenum kGlRg16F = 0x822F;
+constexpr GLenum kGlUnsignedShort = 0x1403;
+constexpr GLenum kGlHalfFloat = 0x140B;
 #ifndef GL_SYNC_GPU_COMMANDS_COMPLETE
 #define GL_SYNC_GPU_COMMANDS_COMPLETE 0x9117
 #endif
@@ -554,6 +562,87 @@ void main() {
 }
 )";
 
+// 10-bit / 16-bit YUV (P010, P016, packed YUV420P10) → RGBA16F/RGBA8 with explicit chroma siting,
+// exact sample normalization, ST 2084 PQ EOTF -> linear Rec.2020 nits, and deterministic
+// preview-only SDR tone mapping when u_isHdr10Pq > 0.5. Non-HDR10 10-bit sources skip PQ and
+// tone mapping so 10-bit SDR/untagged frames retain full 10-bit precision without HDR mislabeling.
+constexpr const char *kYuv10FragShader = R"(#version 330 core
+in vec2 v_texCoord;
+out vec4 fragColor;
+uniform sampler2D u_y;
+uniform sampler2D u_uv;
+uniform vec2 u_chromaScale;
+uniform vec2 u_chromaOffset;
+uniform mat3 u_yuvToRgb;
+uniform vec3 u_yuvOffset;
+uniform vec3 u_yuvScale;
+uniform mat3 u_texMap;
+uniform float u_sampleScale;
+uniform float u_isHdr10Pq;
+uniform float u_sdrWhiteNits;
+
+vec3 pqToNitsVec(vec3 signal)
+{
+    vec3 s = clamp(signal, 0.0, 1.0);
+    const float m1Inv = 16384.0 / 2610.0;
+    const float m2Inv = 32.0 / 2523.0;
+    const float c1 = 3424.0 / 4096.0;
+    const float c2 = 2413.0 / 128.0;
+    const float c3 = 2392.0 / 128.0;
+    vec3 p = mix(vec3(0.0), pow(max(s, vec3(1e-7)), vec3(m2Inv)), greaterThan(s, vec3(0.0)));
+    vec3 num = max(p - vec3(c1), vec3(0.0));
+    vec3 den = max(vec3(c2) - vec3(c3) * p, vec3(1e-7));
+    vec3 ratio = num / den;
+    vec3 lin = mix(vec3(0.0), pow(max(ratio, vec3(1e-7)), vec3(m1Inv)), greaterThan(ratio, vec3(0.0)));
+    return 10000.0 * lin;
+}
+
+vec3 linearToSrgbVec(vec3 linear)
+{
+    vec3 c = clamp(linear, 0.0, 1.0);
+    vec3 lo = 12.92 * c;
+    vec3 hi = 1.055 * pow(max(c, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055;
+    return mix(lo, hi, greaterThan(c, vec3(0.0031308)));
+}
+
+vec3 hdrPreviewToneMapToSdrVec(vec3 nits2020)
+{
+    float peak = max(nits2020.r, max(nits2020.g, nits2020.b));
+    if (peak <= 0.0)
+        return vec3(0.0);
+    float x = peak / max(u_sdrWhiteNits, 1.0);
+    const float knee = 0.5;
+    float xToned = (x <= knee) ? x : (knee + (1.0 - knee) * (x - knee) / ((1.0 - knee) + (x - knee)));
+    vec3 toned2020 = nits2020 * (xToned / peak);
+    vec3 rgb709 = vec3(
+        1.6604910 * toned2020.r - 0.58764114 * toned2020.g - 0.07284986 * toned2020.b,
+       -0.12455047 * toned2020.r + 1.1328999 * toned2020.g - 0.00834942 * toned2020.b,
+       -0.01815076 * toned2020.r - 0.10057890 * toned2020.g + 1.1187297 * toned2020.b);
+    float lum = clamp(dot(rgb709, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+    float mn = min(rgb709.r, min(rgb709.g, rgb709.b));
+    if (mn < 0.0) {
+        float t = lum / max(lum - mn, 1e-6);
+        rgb709 = mix(vec3(lum), rgb709, t);
+    }
+    return linearToSrgbVec(clamp(rgb709, 0.0, 1.0));
+}
+
+void main() {
+    vec2 src = (u_texMap * vec3(v_texCoord, 1.0)).xy;
+    float y = texture(u_y, src).r * u_sampleScale;
+    vec2 chromaUv = src * u_chromaScale + u_chromaOffset;
+    vec2 chroma = texture(u_uv, chromaUv).rg * u_sampleScale;
+    vec3 yuv = (vec3(y, chroma) - u_yuvOffset) * u_yuvScale;
+    vec3 rgb = u_yuvToRgb * yuv;
+    if (u_isHdr10Pq > 0.5) {
+        vec3 nits2020 = pqToNitsVec(rgb);
+        fragColor = vec4(hdrPreviewToneMapToSdrVec(nits2020), 1.0);
+    } else {
+        fragColor = vec4(clamp(rgb, 0.0, 1.0), 1.0);
+    }
+}
+)";
+
 // Packed RGBA (straight alpha) with the same UV affine the NV12 convert shader uses for
 // display-matrix rotation. Alpha sources skip NV12 so this is how they reach the canvas.
 constexpr const char *kRgbaRotateFragShader = R"(#version 330 core
@@ -646,8 +735,8 @@ QMatrix3x3 yuvToRgbMatrix(int colorspace)
     case AVCOL_SPC_BT2020_NCL:
     case AVCOL_SPC_BT2020_CL:
         m[2] = 1.4746f;
-        m[4] = -0.1646f;
-        m[5] = -0.5714f;
+        m[4] = -0.16455313f;
+        m[5] = -0.57135313f;
         m[7] = 1.8814f;
         break;
     default:
@@ -816,6 +905,22 @@ bool cudaSwFormatIsNv12(const AVFrame *frame)
     return fc && fc->sw_format == AV_PIX_FMT_NV12;
 }
 
+bool cudaSwFormatIsP010OrP016(const AVFrame *frame)
+{
+    if (!frame || !frame->hw_frames_ctx)
+        return false;
+    const auto *fc = reinterpret_cast<const AVHWFramesContext *>(frame->hw_frames_ctx->data);
+    return fc && (fc->sw_format == AV_PIX_FMT_P010LE || fc->sw_format == AV_PIX_FMT_P016LE);
+}
+
+bool supportsNorm16Textures()
+{
+    const QOpenGLContext *context = QOpenGLContext::currentContext();
+    return context
+           && (!context->isOpenGLES()
+               || context->hasExtension(QByteArrayLiteral("GL_EXT_texture_norm16")));
+}
+
 CUresult queueCudaPlaneCopy(CudaGlApi &api, CUstream stream, CUarray dst, CUdeviceptr src,
                             size_t srcPitch, size_t widthBytes, size_t height)
 {
@@ -854,9 +959,10 @@ CUresult queueCudaPlaneReadback(CudaGlApi &api, CUstream stream, CUdeviceptr dst
 // that both have landed.
 // On failure `why` names the CUDA call that refused and its error code: "failed" alone told a
 // Windows bug report nothing about which of the five steps to look at.
-bool copyCudaNv12ToTextures(CudaGlApi &api, CUstream stream, CUgraphicsResource yRes,
-                            CUgraphicsResource uvRes, const AVFrame *frame, int width, int height,
-                            QString *why)
+bool copyCudaPlanesToTextures(CudaGlApi &api, CUstream stream, CUgraphicsResource yRes,
+                              CUgraphicsResource uvRes, const AVFrame *frame,
+                              size_t yWidthBytes, size_t yHeight,
+                              size_t uvWidthBytes, size_t uvHeight, QString *why)
 {
     const auto fail = [why](const char *call, CUresult rc) {
         *why = QStringLiteral("%1 returned CUDA error %2").arg(QLatin1String(call)).arg(rc);
@@ -878,14 +984,11 @@ bool copyCudaNv12ToTextures(CudaGlApi &api, CUstream stream, CUgraphicsResource 
         ok = fail("cuGraphicsSubResourceGetMappedArray", rc);
 
     if (ok) {
-        // The interleaved UV plane is full-width in bytes over half the rows: width/2 texels
-        // of two bytes each.
         rc = queueCudaPlaneCopy(api, stream, yArray, frame->data[0],
-                                size_t(qMax(0, frame->linesize[0])), size_t(width), size_t(height));
+                                size_t(qMax(0, frame->linesize[0])), yWidthBytes, yHeight);
         if (rc == kCuSuccess)
             rc = queueCudaPlaneCopy(api, stream, uvArray, frame->data[1],
-                                    size_t(qMax(0, frame->linesize[1])), size_t(width),
-                                    size_t(height / 2));
+                                    size_t(qMax(0, frame->linesize[1])), uvWidthBytes, uvHeight);
         if (rc != kCuSuccess)
             ok = fail("cuMemcpy2DAsync", rc);
     }
@@ -903,8 +1006,8 @@ bool copyCudaNv12ToTextures(CudaGlApi &api, CUstream stream, CUgraphicsResource 
     }
     if (!ok) {
         *why += QStringLiteral(" (%1x%2, pitch %3/%4, stream %5)")
-                    .arg(width)
-                    .arg(height)
+                    .arg(frame->width)
+                    .arg(frame->height)
                     .arg(frame->linesize[0])
                     .arg(frame->linesize[1])
                     .arg(stream ? QStringLiteral("set") : QStringLiteral("null"));
@@ -916,6 +1019,7 @@ bool copyCudaNv12ToTextures(CudaGlApi &api, CUstream stream, CUgraphicsResource 
 QMutex g_previewImportMutex;
 GlRuntime::PreviewUploadPath g_previewUploadPath = GlRuntime::PreviewUploadPath::None;
 QString g_zeroCopyDeclineReason;
+GlRuntime::VideoPreviewTelemetry g_videoPreviewTelemetry;
 
 // Its own mutex, not m_initMutex: initGlObjects() records the outcome while the
 // caller of ensureReady() still holds m_initMutex, and the debug report reads the
@@ -2330,13 +2434,17 @@ void GlRuntime::destroyVideoUploadState()
     }
     m_videoTexW = 0;
     m_videoTexH = 0;
+    m_videoTexPrecision = VideoUploadPrecision::EightBit;
     m_videoRgbaW = 0;
     m_videoRgbaH = 0;
     m_videoPboIndex = 0;
     av_frame_free(&m_hwImportStaging);
     av_frame_free(&m_importNv12);
+    av_frame_free(&m_import10Bit);
     sws_freeContext(m_importSws);
     m_importSws = nullptr;
+    sws_freeContext(m_import10Sws);
+    m_import10Sws = nullptr;
 }
 
 void GlRuntime::stashCurrentUploadSlot()
@@ -2358,6 +2466,7 @@ void GlRuntime::selectUploadSlot(int index)
     if (index < 0) {
         m_videoY = m_videoUV = 0;
         m_videoTexW = m_videoTexH = 0;
+        m_videoTexPrecision = VideoUploadPrecision::EightBit;
         m_cudaYResource = m_cudaUvResource = nullptr;
         m_cudaResourceDevice = nullptr;
         m_cudaTexW = m_cudaTexH = 0;
@@ -2369,6 +2478,7 @@ void GlRuntime::selectUploadSlot(int index)
     m_videoUV = slot.uv;
     m_videoTexW = slot.w;
     m_videoTexH = slot.h;
+    m_videoTexPrecision = slot.precision;
     m_cudaYResource = slot.cudaY;
     m_cudaUvResource = slot.cudaUv;
     m_cudaResourceDevice = slot.cudaDevice;
@@ -2399,18 +2509,21 @@ void GlRuntime::releaseUploadSlots(QOpenGLExtraFunctions *gl)
         releaseUploadSlot(gl, int(m_uploadSlots.size()) - 1);
 }
 
-bool GlRuntime::ensureVideoUploadTextures(QOpenGLExtraFunctions *gl, int width, int height)
+bool GlRuntime::ensureVideoUploadTextures(QOpenGLExtraFunctions *gl, int width, int height,
+                                          VideoUploadPrecision precision)
 {
-    if (!gl || width < 2 || height < 2 || (width % 2) || (height % 2))
+    if (!gl || width < 2 || height < 2)
+        return false;
+    if (precision == VideoUploadPrecision::EightBit && ((width % 2) || (height % 2)))
         return false;
 
-    // The least recently used slot of this size, or a new one while there are fewer than
-    // kUploadSlotsPerSize of them.
+    // The least recently used slot of this size and precision, or a new one while there are fewer
+    // than kUploadSlotsPerSize of them.
     int sameSize = 0;
     int oldest = -1;
     for (int i = 0; i < int(m_uploadSlots.size()); ++i) {
         const VideoUploadSlot &slot = m_uploadSlots[i];
-        if (slot.w != width || slot.h != height)
+        if (slot.w != width || slot.h != height || slot.precision != precision)
             continue;
         ++sameSize;
         if (oldest < 0 || slot.lastUse < m_uploadSlots[oldest].lastUse)
@@ -2434,13 +2547,36 @@ bool GlRuntime::ensureVideoUploadTextures(QOpenGLExtraFunctions *gl, int width, 
     m_uploadSlots.push_back(VideoUploadSlot{});
     m_currentUploadSlot = int(m_uploadSlots.size()) - 1;
 
+    // Drain any prior GL error before checking whether the driver accepts 16-bit texture storage.
+    while (gl->glGetError() != GL_NO_ERROR) {
+    }
+
+    GLenum yInternal = GL_R8;
+    GLenum yType = GL_UNSIGNED_BYTE;
+    GLenum uvInternal = GL_RG8;
+    GLenum uvType = GL_UNSIGNED_BYTE;
+    if (precision == VideoUploadPrecision::SixteenBitNorm) {
+        yInternal = kGlR16;
+        yType = kGlUnsignedShort;
+        uvInternal = kGlRg16;
+        uvType = kGlUnsignedShort;
+    } else if (precision == VideoUploadPrecision::SixteenBitFloat) {
+        yInternal = kGlR16F;
+        yType = kGlHalfFloat;
+        uvInternal = kGlRg16F;
+        uvType = kGlHalfFloat;
+    }
+
+    const int uvW = (width + 1) / 2;
+    const int uvH = (height + 1) / 2;
+
     gl->glGenTextures(1, &m_videoY);
     gl->glBindTexture(GL_TEXTURE_2D, m_videoY);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, width, height, 0, GL_RED, GL_UNSIGNED_BYTE, nullptr);
+    gl->glTexImage2D(GL_TEXTURE_2D, 0, yInternal, width, height, 0, GL_RED, yType, nullptr);
 
     gl->glGenTextures(1, &m_videoUV);
     gl->glBindTexture(GL_TEXTURE_2D, m_videoUV);
@@ -2448,18 +2584,32 @@ bool GlRuntime::ensureVideoUploadTextures(QOpenGLExtraFunctions *gl, int width, 
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RG8, width / 2, height / 2, 0, GL_RG, GL_UNSIGNED_BYTE,
-                     nullptr);
+    gl->glTexImage2D(GL_TEXTURE_2D, 0, uvInternal, uvW, uvH, 0, GL_RG, uvType, nullptr);
+
+    const bool texOk = (gl->glGetError() == GL_NO_ERROR) && m_videoY != 0 && m_videoUV != 0;
+    if (!texOk) {
+        if (m_videoY)
+            gl->glDeleteTextures(1, &m_videoY);
+        if (m_videoUV)
+            gl->glDeleteTextures(1, &m_videoUV);
+        m_videoY = 0;
+        m_videoUV = 0;
+        m_uploadSlots.pop_back();
+        m_currentUploadSlot = -1;
+        return false;
+    }
 
     m_videoTexW = width;
     m_videoTexH = height;
+    m_videoTexPrecision = precision;
     VideoUploadSlot &slot = m_uploadSlots[m_currentUploadSlot];
     slot.y = m_videoY;
     slot.uv = m_videoUV;
     slot.w = width;
     slot.h = height;
+    slot.precision = precision;
     slot.lastUse = ++m_uploadUseCounter;
-    return m_videoY != 0 && m_videoUV != 0;
+    return true;
 }
 
 bool GlRuntime::ensureVideoRgbaTexture(QOpenGLExtraFunctions *gl, int width, int height)
@@ -2487,11 +2637,10 @@ bool GlRuntime::ensureVideoRgbaTexture(QOpenGLExtraFunctions *gl, int width, int
     return m_videoRgba != 0;
 }
 
-bool GlRuntime::uploadPlanePbo(QOpenGLExtraFunctions *gl, GLuint texture, int texW, int texH,
-                               GLenum internalFormat, GLenum format, const uint8_t *src, int srcPitch,
-                               int packedWidth)
+bool GlRuntime::uploadPlanePboTyped(QOpenGLExtraFunctions *gl, GLuint texture, int texW, int texH,
+                                    GLenum format, GLenum type, const void *src, int srcPitch,
+                                    int packedWidth, int unpackAlignment)
 {
-    Q_UNUSED(internalFormat);
     if (!gl || !texture || !src || texW <= 0 || texH <= 0 || packedWidth <= 0 || srcPitch <= 0)
         return false;
     const qsizetype packed = qsizetype(packedWidth) * texH;
@@ -2510,21 +2659,166 @@ bool GlRuntime::uploadPlanePbo(QOpenGLExtraFunctions *gl, GLuint texture, int te
         gl->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         return false;
     }
+    const auto *srcBytes = static_cast<const uint8_t *>(src);
     if (srcPitch == packedWidth) {
-        memcpy(dst, src, size_t(packed));
+        memcpy(dst, srcBytes, size_t(packed));
     } else {
         auto *out = static_cast<uint8_t *>(dst);
         const int rowBytes = qMin(packedWidth, srcPitch);
         for (int y = 0; y < texH; ++y)
-            memcpy(out + size_t(y) * packedWidth, src + size_t(y) * srcPitch, size_t(rowBytes));
+            memcpy(out + size_t(y) * packedWidth, srcBytes + size_t(y) * srcPitch, size_t(rowBytes));
     }
     gl->glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
     gl->glBindTexture(GL_TEXTURE_2D, texture);
-    gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    gl->glPixelStorei(GL_UNPACK_ALIGNMENT, unpackAlignment);
     gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    gl->glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, texW, texH, format, GL_UNSIGNED_BYTE, nullptr);
+    gl->glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, texW, texH, format, type, nullptr);
+    gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     gl->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
     m_videoPboFence[index] = gl->glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    return true;
+}
+
+bool GlRuntime::uploadPlanePbo(QOpenGLExtraFunctions *gl, GLuint texture, int texW, int texH,
+                               GLenum internalFormat, GLenum format, const uint8_t *src, int srcPitch,
+                               int packedWidth)
+{
+    Q_UNUSED(internalFormat);
+    return uploadPlanePboTyped(gl, texture, texW, texH, format, GL_UNSIGNED_BYTE, src, srcPitch,
+                               packedWidth, 1);
+}
+
+bool GlRuntime::upload10BitPlanesPbo(QOpenGLExtraFunctions *gl, const AVFrame *src, bool norm16)
+{
+    if (!gl || !src || !m_videoY || !m_videoUV || src->width < 2 || src->height < 2)
+        return false;
+    const int w = src->width;
+    const int h = src->height;
+    const int uvW = (w + 1) / 2;
+    const int uvH = (h + 1) / 2;
+
+    if (norm16 && (src->format == AV_PIX_FMT_P010LE || src->format == AV_PIX_FMT_P016LE)) {
+        if (!src->data[0] || !src->data[1] || src->linesize[0] < w * 2 || src->linesize[1] < uvW * 4)
+            return false;
+        return uploadPlanePboTyped(gl, m_videoY, w, h, GL_RED, kGlUnsignedShort,
+                                   src->data[0], src->linesize[0], w * 2, 2)
+            && uploadPlanePboTyped(gl, m_videoUV, uvW, uvH, GL_RG, kGlUnsignedShort,
+                                   src->data[1], src->linesize[1], uvW * 4, 2);
+    }
+
+    const auto mapPboForWrite = [&](int texW, int texH, qsizetype packedBytes, int &pboIndexOut) -> void * {
+        if (!m_videoPbo[0])
+            gl->glGenBuffers(kVideoPboCount, m_videoPbo);
+        const int index = m_videoPboIndex;
+        m_videoPboIndex = (m_videoPboIndex + 1) % kVideoPboCount;
+        if (!waitVideoPboFence(gl, index))
+            return nullptr;
+        gl->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_videoPbo[index]);
+        gl->glBufferData(GL_PIXEL_UNPACK_BUFFER, packedBytes, nullptr, GL_STREAM_DRAW);
+        void *dst = gl->glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, packedBytes,
+                                         GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
+        if (!dst) {
+            gl->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+            return nullptr;
+        }
+        pboIndexOut = index;
+        Q_UNUSED(texW);
+        Q_UNUSED(texH);
+        return dst;
+    };
+
+    const auto commitPbo = [&](GLuint texture, int texW, int texH, GLenum format, int index) {
+        gl->glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
+        gl->glBindTexture(GL_TEXTURE_2D, texture);
+        gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+        gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        gl->glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, texW, texH, format,
+                            norm16 ? kGlUnsignedShort : kGlHalfFloat, nullptr);
+        gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        gl->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+        m_videoPboFence[index] = gl->glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    };
+
+    const auto readLe16 = [](const uint8_t *p) -> uint16_t {
+        return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
+    };
+
+    const bool semiPlanar = (src->format == AV_PIX_FMT_P010LE || src->format == AV_PIX_FMT_P016LE);
+    const bool planar10 = (src->format == AV_PIX_FMT_YUV420P10LE);
+    if (!semiPlanar && !planar10)
+        return false;
+    if (!src->data[0] || !src->data[1] || src->linesize[0] < w * 2)
+        return false;
+    if (semiPlanar && src->linesize[1] < uvW * 4)
+        return false;
+    if (planar10 && (!src->data[2] || src->linesize[1] < uvW * 2 || src->linesize[2] < uvW * 2))
+        return false;
+
+    // Upload Y plane.
+    {
+        int pboIdx = -1;
+        void *dst = mapPboForWrite(w, h, qsizetype(w) * h * 2, pboIdx);
+        if (!dst)
+            return false;
+        auto *out16 = static_cast<uint16_t *>(dst);
+        auto *outF16 = static_cast<qfloat16 *>(dst);
+        for (int y = 0; y < h; ++y) {
+            const uint8_t *row = src->data[0] + size_t(y) * size_t(src->linesize[0]);
+            for (int x = 0; x < w; ++x) {
+                const uint16_t raw = readLe16(row + size_t(x) * 2u);
+                const uint16_t msb16 = planar10 ? static_cast<uint16_t>((raw & 0x3FFu) << 6) : raw;
+                const size_t idx = size_t(y) * size_t(w) + size_t(x);
+                if (norm16)
+                    out16[idx] = msb16;
+                else
+                    outF16[idx] = qfloat16(float(msb16) / 65535.0f);
+            }
+        }
+        commitPbo(m_videoY, w, h, GL_RED, pboIdx);
+    }
+
+    // Upload interleaved UV plane.
+    {
+        int pboIdx = -1;
+        void *dst = mapPboForWrite(uvW, uvH, qsizetype(uvW) * uvH * 4, pboIdx);
+        if (!dst)
+            return false;
+        auto *out16 = static_cast<uint16_t *>(dst);
+        auto *outF16 = static_cast<qfloat16 *>(dst);
+        for (int y = 0; y < uvH; ++y) {
+            if (semiPlanar) {
+                const uint8_t *row = src->data[1] + size_t(y) * size_t(src->linesize[1]);
+                for (int x = 0; x < uvW; ++x) {
+                    const uint16_t u16 = readLe16(row + size_t(x) * 4u);
+                    const uint16_t v16 = readLe16(row + size_t(x) * 4u + 2u);
+                    const size_t idx = (size_t(y) * size_t(uvW) + size_t(x)) * 2u;
+                    if (norm16) {
+                        out16[idx] = u16;
+                        out16[idx + 1] = v16;
+                    } else {
+                        outF16[idx] = qfloat16(float(u16) / 65535.0f);
+                        outF16[idx + 1] = qfloat16(float(v16) / 65535.0f);
+                    }
+                }
+            } else {
+                const uint8_t *rowU = src->data[1] + size_t(y) * size_t(src->linesize[1]);
+                const uint8_t *rowV = src->data[2] + size_t(y) * size_t(src->linesize[2]);
+                for (int x = 0; x < uvW; ++x) {
+                    const uint16_t u16 = static_cast<uint16_t>((readLe16(rowU + size_t(x) * 2u) & 0x3FFu) << 6);
+                    const uint16_t v16 = static_cast<uint16_t>((readLe16(rowV + size_t(x) * 2u) & 0x3FFu) << 6);
+                    const size_t idx = (size_t(y) * size_t(uvW) + size_t(x)) * 2u;
+                    if (norm16) {
+                        out16[idx] = u16;
+                        out16[idx + 1] = v16;
+                    } else {
+                        outF16[idx] = qfloat16(float(u16) / 65535.0f);
+                        outF16[idx + 1] = qfloat16(float(v16) / 65535.0f);
+                    }
+                }
+            }
+        }
+        commitPbo(m_videoUV, uvW, uvH, GL_RG, pboIdx);
+    }
     return true;
 }
 
@@ -2586,47 +2880,49 @@ void GlRuntime::unregisterCudaResources()
 #endif
 }
 
-// NVDEC surface -> the same R8 + RG8 pair the convert shader samples, GPU to GPU. Replaces a
-// full av_hwframe_transfer_data download and PBO re-upload of every displayed frame.
-//
-// This was disabled for black flicker on NVIDIA. Two things were wrong: the copy ran on the
-// null stream while map/unmap ran on FFmpeg's non-blocking decoder stream, and it went through
-// the v1 cuMemcpy2D entry point with a v2-layout descriptor. Both are fixed above; the failure
-// flag below stays sticky so any driver that still refuses drops back to the transfer path for
-// the rest of the session rather than flickering.
-bool GlRuntime::importCudaNv12(QOpenGLExtraFunctions *gl, const AVFrame *frame)
+bool GlRuntime::checkCudaGlVendor(QOpenGLExtraFunctions *gl)
+{
+    if (m_cudaGlVendorOk < 0) {
+        const char *vendor = reinterpret_cast<const char *>(gl->glGetString(GL_VENDOR));
+        const char *renderer = reinterpret_cast<const char *>(gl->glGetString(GL_RENDERER));
+        const bool swGl = renderer && drift::gl::isSoftwareRenderer(QString::fromUtf8(renderer));
+        m_cudaGlVendorOk = (!swGl && vendor && strstr(vendor, "NVIDIA")) ? 1 : 0;
+        if (!m_cudaGlVendorOk) {
+            noteZeroCopyDecline(
+                QStringLiteral("OpenGL renders on %1 (%2); CUDA interop needs hardware NVIDIA OpenGL")
+                    .arg(vendor ? QString::fromUtf8(vendor) : QStringLiteral("an unknown GPU"),
+                         renderer ? QString::fromUtf8(renderer) : QStringLiteral("unknown renderer")));
+        }
+    }
+    return m_cudaGlVendorOk == 1;
+}
+
+bool GlRuntime::importCudaSurfacePlanes(QOpenGLExtraFunctions *gl, const AVFrame *frame,
+                                        VideoUploadPrecision precision, size_t yWidthBytes,
+                                        size_t yHeight, size_t uvWidthBytes, size_t uvHeight,
+                                        bool &failedFlag, int &copyFailures)
 {
 #if defined(Q_OS_MACOS)
     Q_UNUSED(gl);
     Q_UNUSED(frame);
+    Q_UNUSED(precision);
+    Q_UNUSED(yWidthBytes);
+    Q_UNUSED(yHeight);
+    Q_UNUSED(uvWidthBytes);
+    Q_UNUSED(uvHeight);
+    Q_UNUSED(failedFlag);
+    Q_UNUSED(copyFailures);
     return false;
 #else
-    if (m_cudaImportFailed || !gl || !frame || frame->format != AV_PIX_FMT_CUDA
-        || !cudaSwFormatIsNv12(frame))
-        return false;
-
-    // CUDA can only register GL textures that live on its own GPU. On a hybrid laptop compositing
-    // on the integrated GPU the registration below cannot succeed, and it would run inside FFmpeg's
-    // CUDA context — the one NVDEC is decoding on — so it is not attempted at all. Decided once:
-    // the GL context does not move between GPUs within a session.
-    if (m_cudaGlVendorOk < 0) {
-        const char *vendor = reinterpret_cast<const char *>(gl->glGetString(GL_VENDOR));
-        m_cudaGlVendorOk = (vendor && strstr(vendor, "NVIDIA")) ? 1 : 0;
-        if (!m_cudaGlVendorOk) {
-            noteZeroCopyDecline(
-                QStringLiteral("OpenGL renders on %1; CUDA interop needs OpenGL on the NVIDIA GPU")
-                    .arg(vendor ? QString::fromUtf8(vendor) : QStringLiteral("an unknown GPU")));
-        }
-    }
-    if (!m_cudaGlVendorOk) {
-        m_cudaImportFailed = true;
+    if (!checkCudaGlVendor(gl)) {
+        failedFlag = true;
         return false;
     }
 
     CudaGlApi &api = cudaGlApi();
     if (!api.ok) {
         noteZeroCopyDecline(QStringLiteral("the CUDA driver's GL interop entry points are unavailable"));
-        m_cudaImportFailed = true;
+        failedFlag = true;
         return false;
     }
     CUcontext ctx = nullptr;
@@ -2636,16 +2932,19 @@ bool GlRuntime::importCudaNv12(QOpenGLExtraFunctions *gl, const AVFrame *frame)
 
     const int w = frame->width;
     const int h = frame->height;
-    if (!ensureVideoUploadTextures(gl, w, h))
+    if (w < 2 || h < 2 || (precision == VideoUploadPrecision::EightBit && ((w % 2) || (h % 2)))) {
+        noteZeroCopyDecline(QStringLiteral("CUDA interop skipped for odd/unsupported frame dimensions"));
         return false;
+    }
+    if (!ensureVideoUploadTextures(gl, w, h, precision)) {
+        noteZeroCopyDecline(QStringLiteral("GL upload texture allocation failed for CUDA interop"));
+        failedFlag = true;
+        return false;
+    }
 
     if (api.cuCtxPushCurrent(ctx) != kCuSuccess)
         return false;
 
-    // ClipReader shares one CUDA device between readers, so this normally never changes. When it
-    // does — an exporter's device, or a device recreated after a failure — the registrations made
-    // under the old context cannot be mapped from this one (CUDA_ERROR_INVALID_HANDLE), which is
-    // exactly what used to switch interop off for the whole session.
     const AVBufferRef *frameDevice =
         reinterpret_cast<const AVHWFramesContext *>(frame->hw_frames_ctx->data)->device_ref;
     const bool deviceChanged =
@@ -2675,36 +2974,90 @@ bool GlRuntime::importCudaNv12(QOpenGLExtraFunctions *gl, const AVFrame *frame)
                 api.cuGraphicsUnregisterResource(uvRes);
             noteZeroCopyDecline(
                 QStringLiteral("cuGraphicsGLRegisterImage failed (CUDA error %1)").arg(rc));
-            m_cudaImportFailed = true;
+            failedFlag = true;
         }
     }
 
     if (m_cudaYResource && m_cudaUvResource) {
         QString why;
-        ok = copyCudaNv12ToTextures(api, stream, static_cast<CUgraphicsResource>(m_cudaYResource),
-                                    static_cast<CUgraphicsResource>(m_cudaUvResource), frame, w, h,
-                                    &why);
+        ok = copyCudaPlanesToTextures(api, stream, static_cast<CUgraphicsResource>(m_cudaYResource),
+                                      static_cast<CUgraphicsResource>(m_cudaUvResource), frame,
+                                      yWidthBytes, yHeight, uvWidthBytes, uvHeight, &why);
         if (ok) {
-            m_cudaCopyFailures = 0;
+            copyFailures = 0;
         } else {
-            // A copy failure is not the same answer as "this driver cannot do interop": a
-            // registration made against another reader's context, or a map that lost a race
-            // with the decoder, refuses one frame and succeeds on the next once the resources
-            // are registered again. Latching the session off after the first of those is what
-            // pushed every later frame onto the CPU path — and, when that failed too, dropped
-            // the layer out of the composite, which is the black frame. Retry a few times.
             noteZeroCopyDecline(
                 QStringLiteral("copying the NVDEC surface into GL textures failed: %1").arg(why));
             qWarning("GlRuntime: CUDA interop copy failed: %s", qUtf8Printable(why));
             unregisterCudaResources();
-            if (++m_cudaCopyFailures >= kCudaCopyFailureLimit)
-                m_cudaImportFailed = true;
+            if (++copyFailures >= kCudaCopyFailureLimit)
+                failedFlag = true;
         }
     }
 
     CUcontext popped = nullptr;
     api.cuCtxPopCurrent(&popped);
     return ok;
+#endif
+}
+
+// NVDEC surface -> the same R8 + RG8 pair the convert shader samples, GPU to GPU. Replaces a
+// full av_hwframe_transfer_data download and PBO re-upload of every displayed frame.
+bool GlRuntime::importCudaNv12(QOpenGLExtraFunctions *gl, const AVFrame *frame)
+{
+#if defined(Q_OS_MACOS)
+    Q_UNUSED(gl);
+    Q_UNUSED(frame);
+    return false;
+#else
+    if (m_cudaImportFailed || !gl || !frame || frame->format != AV_PIX_FMT_CUDA
+        || !cudaSwFormatIsNv12(frame))
+        return false;
+    const int w = frame->width;
+    const int h = frame->height;
+    return importCudaSurfacePlanes(gl, frame, VideoUploadPrecision::EightBit, size_t(w), size_t(h),
+                                   size_t(w), size_t(h / 2), m_cudaImportFailed,
+                                   m_cudaCopyFailures);
+#endif
+}
+
+// NVDEC 10-bit/16-bit surface (P010LE / P016LE) -> GL_R16 + GL_RG16 texture pair, GPU to GPU.
+// Explicitly gated on NVIDIA GL vendor, non-software renderer, norm16 GL textures, and CUDA
+// surface registration; declines cleanly to 10-bit software upload if any capability is missing.
+bool GlRuntime::importCudaP010(QOpenGLExtraFunctions *gl, const AVFrame *frame)
+{
+#if defined(Q_OS_MACOS)
+    Q_UNUSED(gl);
+    Q_UNUSED(frame);
+    return false;
+#else
+    if (m_cuda10ImportFailed || !gl || !frame || frame->format != AV_PIX_FMT_CUDA
+        || !cudaSwFormatIsP010OrP016(frame))
+        return false;
+
+    if (!supportsNorm16Textures()) {
+        noteZeroCopyDecline(
+            QStringLiteral("GL_R16/GL_RG16 norm16 textures unavailable for 10-bit CUDA interop"));
+        m_cuda10ImportFailed = true;
+        return false;
+    }
+
+    const int w = frame->width;
+    const int h = frame->height;
+    if (w < 2 || h < 2 || !frame->data[0] || !frame->data[1])
+        return false;
+    const int uvW = (w + 1) / 2;
+    const int uvH = (h + 1) / 2;
+    const size_t yWidthBytes = size_t(w) * 2u;
+    const size_t uvWidthBytes = size_t(uvW) * 4u;
+    if (frame->linesize[0] < int(yWidthBytes) || frame->linesize[1] < int(uvWidthBytes)) {
+        noteZeroCopyDecline(QStringLiteral("unexpected P010/P016 CUDA surface pitch"));
+        return false;
+    }
+
+    return importCudaSurfacePlanes(gl, frame, VideoUploadPrecision::SixteenBitNorm, yWidthBytes,
+                                   size_t(h), uvWidthBytes, size_t(uvH), m_cuda10ImportFailed,
+                                   m_cuda10CopyFailures);
 #endif
 }
 
@@ -3157,6 +3510,7 @@ AVFrame *GlRuntime::ensureSoftwareNv12(const AVFrame *src)
             av_frame_unref(m_hwImportStaging);
             return nullptr;
         }
+        av_frame_copy_props(m_hwImportStaging, src);
         src = m_hwImportStaging;
         if (src->format == AV_PIX_FMT_NV12)
             return m_hwImportStaging;
@@ -3196,6 +3550,67 @@ AVFrame *GlRuntime::ensureSoftwareNv12(const AVFrame *src)
     m_importNv12->colorspace = src->colorspace;
     m_importNv12->color_range = src->color_range;
     return m_importNv12;
+}
+
+AVFrame *GlRuntime::ensureSoftware10Bit(const AVFrame *src)
+{
+    if (!src)
+        return nullptr;
+
+    if (isHwPixelFormat(static_cast<AVPixelFormat>(src->format))) {
+        if (!m_hwImportStaging)
+            m_hwImportStaging = av_frame_alloc();
+        if (!m_hwImportStaging)
+            return nullptr;
+        av_frame_unref(m_hwImportStaging);
+        if (av_hwframe_transfer_data(m_hwImportStaging, src, 0) < 0) {
+            av_frame_unref(m_hwImportStaging);
+            return nullptr;
+        }
+        av_frame_copy_props(m_hwImportStaging, src);
+        src = m_hwImportStaging;
+    }
+
+    if (src->format == AV_PIX_FMT_P010LE || src->format == AV_PIX_FMT_P016LE
+        || src->format == AV_PIX_FMT_YUV420P10LE) {
+        return const_cast<AVFrame *>(src);
+    }
+
+    const int tw = src->width & ~1;
+    const int th = src->height & ~1;
+    if (tw < 2 || th < 2)
+        return nullptr;
+
+    const auto srcFmt = static_cast<AVPixelFormat>(src->format);
+    const int srcDepth = pixelFormatBitDepth(srcFmt);
+    const AVPixelFormat dstFmt = (srcDepth > 10) ? AV_PIX_FMT_P016LE : AV_PIX_FMT_P010LE;
+
+    m_import10Sws = sws_getCachedContext(m_import10Sws, src->width, src->height,
+                                         swsSourceFormat(srcFmt), tw, th, dstFmt, SWS_BILINEAR,
+                                         nullptr, nullptr, nullptr);
+    if (!m_import10Sws)
+        return nullptr;
+    configureSwsRangePreserving(m_import10Sws, src);
+
+    if (!m_import10Bit)
+        m_import10Bit = av_frame_alloc();
+    if (!m_import10Bit)
+        return nullptr;
+    if (m_import10Bit->format != dstFmt || m_import10Bit->width != tw
+        || m_import10Bit->height != th || !m_import10Bit->data[0]) {
+        av_frame_unref(m_import10Bit);
+        m_import10Bit->format = dstFmt;
+        m_import10Bit->width = tw;
+        m_import10Bit->height = th;
+        if (av_frame_get_buffer(m_import10Bit, 0) < 0) {
+            av_frame_unref(m_import10Bit);
+            return nullptr;
+        }
+    }
+    sws_scale(m_import10Sws, src->data, src->linesize, 0, src->height, m_import10Bit->data,
+              m_import10Bit->linesize);
+    av_frame_copy_props(m_import10Bit, src);
+    return m_import10Bit;
 }
 
 GlTarget &GlRuntime::acquirePresentTarget(int stream, int width, int height)
@@ -3766,9 +4181,12 @@ GlTarget promoteVideoFrameToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *g
             continue;
         }
         if (it->raw == av && it->rotation == frame.rotation && it->colorspace == frame.colorspace
-            && it->colorRange == frame.colorRange) {
+            && it->colorRange == frame.colorRange && it->bitDepth == frame.bitDepth()
+            && it->colorKind == int(frame.colorKind) && it->chromaLocation == frame.chromaLocation
+            && it->effectivePixFmt == int(frame.resolvedPixelFormat())) {
             lru.splice(lru.begin(), lru, it);
-            GlTarget out = rt.acquireTarget(it->target.width, it->target.height);
+            GlTarget out = rt.acquireTarget(it->target.width, it->target.height, false,
+                                            it->target.floatColor);
             if (!out.isValid())
                 return {};
             if (!blitTextureToTarget(rt, gl, it->target.texture(), out)) {
@@ -3784,7 +4202,7 @@ GlTarget promoteVideoFrameToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *g
     if (!promoted.isValid())
         return promoted;
     // The caller owns and mutates what it is handed, so the cache keeps a copy.
-    GlTarget copy = rt.acquireTarget(promoted.width, promoted.height);
+    GlTarget copy = rt.acquireTarget(promoted.width, promoted.height, false, promoted.floatColor);
     if (!copy.isValid() || !blitTextureToTarget(rt, gl, promoted.texture(), copy)) {
         rt.releaseTarget(std::move(copy));
         return promoted;
@@ -3799,10 +4217,58 @@ GlTarget promoteVideoFrameToTargetCached(GlRuntime &rt, QOpenGLExtraFunctions *g
     entry.rotation = frame.rotation;
     entry.colorspace = frame.colorspace;
     entry.colorRange = frame.colorRange;
+    entry.bitDepth = frame.bitDepth();
+    entry.colorKind = int(frame.colorKind);
+    entry.chromaLocation = frame.chromaLocation;
+    entry.effectivePixFmt = int(frame.resolvedPixelFormat());
     entry.target = std::move(copy);
     lru.push_front(std::move(entry));
     return promoted;
 }
+
+namespace {
+
+QString colorSignalKindId(drift::ColorSignalKind kind)
+{
+    switch (kind) {
+    case drift::ColorSignalKind::Hdr10:
+        return QStringLiteral("hdr10");
+    case drift::ColorSignalKind::Sdr:
+        return QStringLiteral("sdr");
+    case drift::ColorSignalKind::Unsupported:
+        return QStringLiteral("unsupported");
+    case drift::ColorSignalKind::Unspecified:
+    default:
+        return QStringLiteral("unspecified");
+    }
+}
+
+QString uploadPathIdString(GlRuntime::PreviewUploadPath path)
+{
+    switch (path) {
+    case GlRuntime::PreviewUploadPath::CudaInterop:
+        return QStringLiteral("cuda-interop");
+    case GlRuntime::PreviewUploadPath::VaapiDmaBuf:
+        return QStringLiteral("vaapi-dmabuf");
+    case GlRuntime::PreviewUploadPath::MediaCodecImage:
+        return QStringLiteral("mediacodec-image");
+    case GlRuntime::PreviewUploadPath::D3d11Interop:
+        return QStringLiteral("d3d11-interop");
+    case GlRuntime::PreviewUploadPath::CpuRoundTrip:
+        return QStringLiteral("cpu-roundtrip");
+    case GlRuntime::PreviewUploadPath::None:
+    default:
+        return QStringLiteral("none");
+    }
+}
+
+void recordVideoTelemetry(const GlRuntime::VideoPreviewTelemetry &t)
+{
+    QMutexLocker lock(&g_previewImportMutex);
+    g_videoPreviewTelemetry = t;
+}
+
+} // namespace
 
 GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
                                    const PreviewVideoFrame &frame)
@@ -3810,7 +4276,29 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     if (!gl || !frame.isValid())
         return {};
 
+    QElapsedTimer importTimer;
+    importTimer.start();
+
     const AVFrame *av = frame.frame.get();
+    const AVPixelFormat effFmt = frame.resolvedPixelFormat();
+    const char *effFmtName = av_get_pix_fmt_name(effFmt);
+    const QString pixFmtLabel = effFmtName ? QString::fromUtf8(effFmtName) : QStringLiteral("unknown");
+
+    const auto finishTelemetry = [&](GlRuntime::PreviewUploadPath path, int srcDepth, int uploadDepth,
+                                     const QString &toneMapMode, const QString &fallbackReason) {
+        GlRuntime::VideoPreviewTelemetry t;
+        t.sourceBitDepth = srcDepth;
+        t.uploadBitDepth = uploadDepth;
+        t.pixelFormat = pixFmtLabel;
+        t.colorSignal = colorSignalKindId(frame.colorKind);
+        t.uploadPath = uploadPathIdString(path);
+        t.toneMapMode = toneMapMode;
+        t.fallbackReason = fallbackReason;
+        t.importLatencyMs = double(importTimer.nsecsElapsed()) / 1e6;
+        t.isHardwareDecode = frame.fromHardwareDecode || frame.isHardware();
+        t.hasColorConflicts = !frame.colorConflicts.isEmpty();
+        recordVideoTelemetry(t);
+    };
 
     // Alpha preview frames stay packed RGBA (ClipReader::softwareFrameToRgba). Uploading as
     // NV12 would drop the plane, and the YUV convert shader hard-codes a = 1.
@@ -3852,6 +4340,159 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         gl->glBindVertexArray(0);
         program->release();
         target.fbo->release();
+        finishTelemetry(GlRuntime::PreviewUploadPath::CpuRoundTrip, 8, 8, QStringLiteral("none"), {});
+        return target;
+    }
+
+    const bool isHdr10 = frame.isHdr10();
+    const int srcDepth = frame.bitDepth();
+    const bool highBitDepth = (srcDepth > 8) || isHdr10;
+
+    if (highBitDepth) {
+        const int codedW = av->width;
+        const int codedH = av->height;
+        if (codedW < 2 || codedH < 2)
+            return {};
+
+        GLuint texY = 0;
+        GLuint texUV = 0;
+        GlRuntime::PreviewUploadPath uploadPath = GlRuntime::PreviewUploadPath::None;
+        QString fallbackReason;
+        AVPixelFormat uploadedFmt = effFmt;
+        int uploadedW = codedW;
+        int uploadedH = codedH;
+
+        if (rt.importCudaP010(gl, av)) {
+            texY = rt.m_videoY;
+            texUV = rt.m_videoUV;
+            uploadPath = GlRuntime::PreviewUploadPath::CudaInterop;
+            noteZeroCopyDecline(QString());
+            recordPreviewUploadPath(uploadPath);
+        } else {
+            if (av->format == AV_PIX_FMT_CUDA) {
+                fallbackReason = GlRuntime::lastZeroCopyDeclineReason();
+            } else if (frame.isHardware() || frame.fromHardwareDecode) {
+                const char *hwName = av_get_pix_fmt_name(static_cast<AVPixelFormat>(av->format));
+                fallbackReason = QStringLiteral("no zero-copy 10-bit interop for %1 surface")
+                                     .arg(QString::fromUtf8(hwName ? hwName : "hardware"));
+            }
+
+            AVFrame *sw10 = rt.ensureSoftware10Bit(av);
+            if (!sw10)
+                return {};
+            uploadedFmt = static_cast<AVPixelFormat>(sw10->format);
+            uploadedW = sw10->width;
+            uploadedH = sw10->height;
+            bool norm16 = supportsNorm16Textures();
+            auto precision = norm16 ? GlRuntime::VideoUploadPrecision::SixteenBitNorm
+                                    : GlRuntime::VideoUploadPrecision::SixteenBitFloat;
+            if (!rt.ensureVideoUploadTextures(gl, sw10->width, sw10->height, precision)) {
+                if (!norm16)
+                    return {};
+                norm16 = false;
+                precision = GlRuntime::VideoUploadPrecision::SixteenBitFloat;
+                if (!rt.ensureVideoUploadTextures(gl, sw10->width, sw10->height, precision))
+                    return {};
+            }
+            if (!rt.upload10BitPlanesPbo(gl, sw10, norm16))
+                return {};
+            if (rt.m_limitedPreviewGpu && !rt.waitLatestVideoUploads(gl, 2))
+                return {};
+            texY = rt.m_videoY;
+            texUV = rt.m_videoUV;
+            uploadPath = GlRuntime::PreviewUploadPath::CpuRoundTrip;
+            recordPreviewUploadPath(uploadPath);
+        }
+
+        const int destW = qMax(1, frame.displayWidth());
+        const int destH = qMax(1, frame.displayHeight());
+        const bool wantFloat = rt.supportsFloatTargets();
+        GlTarget target = rt.acquireTarget(destW, destH, false, wantFloat);
+        if (!target.isValid())
+            return {};
+
+        QOpenGLShaderProgram *program =
+            rt.builtinProgram(QStringLiteral("__yuv10__"), kQuadVertexShader, kYuv10FragShader);
+        if (!program) {
+            rt.releaseTarget(std::move(target));
+            return {};
+        }
+
+        const int uploadDepth = (srcDepth > 0) ? srcDepth : pixelFormatBitDepth(uploadedFmt);
+        const bool true16Container = (uploadedFmt == AV_PIX_FMT_P016LE && uploadDepth == 16);
+        const bool twelveBit = (uploadDepth == 12);
+        const float sampleScale = true16Container
+            ? 1.0f
+            : (twelveBit ? (65535.0f / 65520.0f) : (65535.0f / 65472.0f));
+
+        const bool fullRange = !isHdr10 && (frame.colorRange == AVCOL_RANGE_JPEG);
+        QVector3D yuvOffset;
+        QVector3D yuvScale;
+        if (true16Container) {
+            if (fullRange) {
+                yuvOffset = QVector3D(0.f, 32768.f / 65535.f, 32768.f / 65535.f);
+                yuvScale = QVector3D(1.f, 1.f, 1.f);
+            } else {
+                yuvOffset = QVector3D(4096.f / 65535.f, 32768.f / 65535.f, 32768.f / 65535.f);
+                yuvScale = QVector3D(65535.f / 56064.f, 65535.f / 57344.f, 65535.f / 57344.f);
+            }
+        } else if (twelveBit) {
+            if (fullRange) {
+                yuvOffset = QVector3D(0.f, 2048.f / 4095.f, 2048.f / 4095.f);
+                yuvScale = QVector3D(1.f, 1.f, 1.f);
+            } else {
+                yuvOffset = QVector3D(256.f / 4095.f, 2048.f / 4095.f, 2048.f / 4095.f);
+                yuvScale = QVector3D(4095.f / 3504.f, 4095.f / 3584.f, 4095.f / 3584.f);
+            }
+        } else {
+            if (fullRange) {
+                yuvOffset = QVector3D(0.f, 512.f / 1023.f, 512.f / 1023.f);
+                yuvScale = QVector3D(1.f, 1.f, 1.f);
+            } else {
+                yuvOffset = QVector3D(64.f / 1023.f, 512.f / 1023.f, 512.f / 1023.f);
+                yuvScale = QVector3D(1023.f / 876.f, 1023.f / 896.f, 1023.f / 896.f);
+            }
+        }
+
+        float chromaScaleX = 1.0f;
+        float chromaScaleY = 1.0f;
+        float chromaOffX = 0.0f;
+        float chromaOffY = 0.0f;
+        drift::hdr::chromaSitingUvTransform(frame.chromaLocation, uploadedW, uploadedH,
+                                            &chromaScaleX, &chromaScaleY,
+                                            &chromaOffX, &chromaOffY);
+
+        target.fbo->bind();
+        gl->glViewport(0, 0, destW, destH);
+        gl->glDisable(GL_BLEND);
+        gl->glClearColor(0.f, 0.f, 0.f, 0.f);
+        gl->glClear(GL_COLOR_BUFFER_BIT);
+        program->bind();
+        program->setUniformValue("u_y", 0);
+        program->setUniformValue("u_uv", 1);
+        program->setUniformValue("u_chromaScale", QVector2D(chromaScaleX, chromaScaleY));
+        program->setUniformValue("u_chromaOffset", QVector2D(chromaOffX, chromaOffY));
+        program->setUniformValue("u_yuvToRgb",
+                                 yuvToRgbMatrix(isHdr10 ? AVCOL_SPC_BT2020_NCL : frame.colorspace));
+        program->setUniformValue("u_yuvOffset", yuvOffset);
+        program->setUniformValue("u_yuvScale", yuvScale);
+        program->setUniformValue("u_texMap", texMapForRotation(frame.rotation));
+        program->setUniformValue("u_sampleScale", sampleScale);
+        program->setUniformValue("u_isHdr10Pq", isHdr10 ? 1.0f : 0.0f);
+        program->setUniformValue("u_sdrWhiteNits", float(drift::hdr::kDefaultSdrWhiteNits));
+        gl->glActiveTexture(GL_TEXTURE0);
+        gl->glBindTexture(GL_TEXTURE_2D, texY);
+        gl->glActiveTexture(GL_TEXTURE1);
+        gl->glBindTexture(GL_TEXTURE_2D, texUV);
+        gl->glBindVertexArray(rt.vao);
+        gl->glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        gl->glBindVertexArray(0);
+        program->release();
+        target.fbo->release();
+
+        const QString toneMode = isHdr10 ? QStringLiteral("hdr10-preview-sdr")
+                                         : QStringLiteral("none");
+        finishTelemetry(uploadPath, uploadDepth, uploadDepth, toneMode, fallbackReason);
         return target;
     }
 
@@ -3867,6 +4508,7 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     GLuint texY = 0;
     GLuint texUV = 0;
     bool d3d11Locked = false;
+    GlRuntime::PreviewUploadPath uploadPath = GlRuntime::PreviewUploadPath::None;
     bool uploaded = rt.importCudaNv12(gl, av);
     if (uploaded) {
         // Read the names back only now. importCudaNv12 allocates the pooled pair through
@@ -3876,7 +4518,8 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         // resize, which is the black flicker this path was disabled for.
         texY = rt.m_videoY;
         texUV = rt.m_videoUV;
-        recordPreviewUploadPath(GlRuntime::PreviewUploadPath::CudaInterop);
+        uploadPath = GlRuntime::PreviewUploadPath::CudaInterop;
+        recordPreviewUploadPath(uploadPath);
     } else if (av->format == AV_PIX_FMT_VAAPI) {
         // Tell ClipReader whether this worked: a VAAPI frame that falls through to the transfer
         // below syncs its surface on this thread, which crashes iHD once a seek has destroyed
@@ -3886,12 +4529,14 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
         if (uploaded) {
             texY = rt.m_importY;
             texUV = rt.m_importUV;
-            recordPreviewUploadPath(GlRuntime::PreviewUploadPath::VaapiDmaBuf);
+            uploadPath = GlRuntime::PreviewUploadPath::VaapiDmaBuf;
+            recordPreviewUploadPath(uploadPath);
         }
     } else if (rt.importD3d11Nv12(gl, av, &texY, &texUV)) {
         uploaded = true;
         d3d11Locked = true;
-        recordPreviewUploadPath(GlRuntime::PreviewUploadPath::D3d11Interop);
+        uploadPath = GlRuntime::PreviewUploadPath::D3d11Interop;
+        recordPreviewUploadPath(uploadPath);
     }
     // D3D11 cannot render the next frame into the interop textures while GL holds them, and GL may
     // only sample them while it does — so every return below, drawn or not, unlocks.
@@ -3906,7 +4551,12 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     QVector4D mcCrop;
     if (!uploaded && rt.importMediaCodecImage(gl, av, &mcTexture, &mcCrop)) {
         recordPreviewUploadPath(GlRuntime::PreviewUploadPath::MediaCodecImage);
-        return drawMediaCodecImage(rt, gl, frame, mcTexture, mcCrop);
+        GlTarget mcTarget = drawMediaCodecImage(rt, gl, frame, mcTexture, mcCrop);
+        if (mcTarget.isValid()) {
+            finishTelemetry(GlRuntime::PreviewUploadPath::MediaCodecImage, 8, 8,
+                            QStringLiteral("none"), {});
+        }
+        return mcTarget;
     }
     if (!uploaded) {
         AVFrame *nv12 = rt.ensureSoftwareNv12(av);
@@ -3927,7 +4577,8 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
             return {};
         texY = rt.m_videoY;
         texUV = rt.m_videoUV;
-        recordPreviewUploadPath(GlRuntime::PreviewUploadPath::CpuRoundTrip);
+        uploadPath = GlRuntime::PreviewUploadPath::CpuRoundTrip;
+        recordPreviewUploadPath(uploadPath);
     }
 
     const int destW = qMax(2, frame.displayWidth() & ~1);
@@ -3968,6 +4619,11 @@ GlTarget promoteVideoFrameToTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl,
     gl->glBindVertexArray(0);
     program->release();
     target.fbo->release();
+    finishTelemetry(uploadPath, srcDepth > 0 ? srcDepth : 8, 8, QStringLiteral("none"),
+                    (uploadPath == GlRuntime::PreviewUploadPath::CpuRoundTrip
+                     && (frame.fromHardwareDecode || frame.isHardware()))
+                        ? GlRuntime::lastZeroCopyDeclineReason()
+                        : QString());
     return target;
 }
 
@@ -3988,6 +4644,18 @@ void GlRuntime::restorePreviewUploadPath(PreviewUploadPath path, const QString &
     QMutexLocker lock(&g_previewImportMutex);
     g_previewUploadPath = path;
     g_zeroCopyDeclineReason = declineReason;
+}
+
+GlRuntime::VideoPreviewTelemetry GlRuntime::lastVideoPreviewTelemetry()
+{
+    QMutexLocker lock(&g_previewImportMutex);
+    return g_videoPreviewTelemetry;
+}
+
+void GlRuntime::restoreVideoPreviewTelemetry(const VideoPreviewTelemetry &telemetry)
+{
+    QMutexLocker lock(&g_previewImportMutex);
+    g_videoPreviewTelemetry = telemetry;
 }
 
 int paramSamplerUnit(int inputCount, int index)

@@ -204,6 +204,14 @@ QVariantMap PlaybackDiagnostics::benchmarkClip(const QString &path, const QSize 
         out.insert(QStringLiteral("compositeCostMs"), qMax(0.0, compositeMs - previewMs));
         // The budget this has to fit inside to play without dropping anything.
         out.insert(QStringLiteral("frameBudgetMs"), 1000.0 / fps);
+        const GpuCompositor::VideoPreviewTelemetry tel = GpuCompositor::videoPreviewTelemetry();
+        out.insert(QStringLiteral("sourceBitDepth"), tel.sourceBitDepth);
+        out.insert(QStringLiteral("uploadBitDepth"), tel.uploadBitDepth);
+        out.insert(QStringLiteral("pixelFormat"), tel.pixelFormat);
+        out.insert(QStringLiteral("colorSignal"), tel.colorSignal);
+        out.insert(QStringLiteral("toneMapMode"), tel.toneMapMode);
+        out.insert(QStringLiteral("fallbackReason"), tel.fallbackReason);
+        out.insert(QStringLiteral("importLatencyMs"), tel.importLatencyMs);
     }
     return out;
 }
@@ -379,6 +387,18 @@ QString PlaybackDiagnostics::formatPlainText(const QVariantMap &info)
                                                                      : QStringLiteral("software"));
         out += QStringLiteral("- Preview upload: %1\n")
                    .arg(b.value(QStringLiteral("uploadPath")).toString());
+        if (b.value(QStringLiteral("uploadBitDepth")).toInt() > 0) {
+            out += QStringLiteral("- Video precision: %1-bit source / %2-bit upload (%3, %4, toneMap=%5, import=%6 ms)\n")
+                       .arg(b.value(QStringLiteral("sourceBitDepth")).toInt())
+                       .arg(b.value(QStringLiteral("uploadBitDepth")).toInt())
+                       .arg(b.value(QStringLiteral("pixelFormat")).toString(),
+                            b.value(QStringLiteral("colorSignal")).toString(),
+                            b.value(QStringLiteral("toneMapMode")).toString())
+                       .arg(b.value(QStringLiteral("importLatencyMs")).toDouble(), 0, 'f', 2);
+            const QString fallback = b.value(QStringLiteral("fallbackReason")).toString();
+            if (!fallback.isEmpty())
+                out += QStringLiteral("- Fallback reason: %1\n").arg(fallback);
+        }
         out += QStringLiteral("- Decode: %1\n")
                    .arg(msText(b.value(QStringLiteral("decodePerFrameMs")).toDouble()));
         out += QStringLiteral("- Decode + readback to CPU: %1 (readback costs %2)\n")

@@ -326,6 +326,21 @@ QString previewUploadPathId();
 // here for the same reason as the id above.
 QString zeroCopyDeclineReason();
 
+struct VideoPreviewTelemetry
+{
+    int sourceBitDepth = 0;
+    int uploadBitDepth = 0;
+    QString pixelFormat;
+    QString colorSignal;
+    QString uploadPath;
+    QString toneMapMode;
+    QString fallbackReason;
+    double importLatencyMs = 0.0;
+    bool isHardwareDecode = false;
+    bool hasColorConflicts = false;
+};
+VideoPreviewTelemetry videoPreviewTelemetry();
+
 // How many preview composites may be in flight at once. The presentation ring holds one
 // target per in-flight frame plus the one the scene graph is still sampling, so this is the
 // ring depth less one — going past it would have a worker draw into the target on screen.

@@ -11,6 +11,8 @@ ProbeScope::ProbeScope()
     m_hwFallbackCount = ClipReader::hardwareFallbackCount();
     m_uploadPath = static_cast<int>(drift::gl::GlRuntime::lastPreviewUploadPath());
     m_declineReason = drift::gl::GlRuntime::lastZeroCopyDeclineReason();
+    m_videoTelemetry = std::make_shared<drift::gl::GlRuntime::VideoPreviewTelemetry>(
+        drift::gl::GlRuntime::lastVideoPreviewTelemetry());
 }
 
 ProbeScope::~ProbeScope()
@@ -19,6 +21,10 @@ ProbeScope::~ProbeScope()
     ClipReader::setHardwareFallbackCount(m_hwFallbackCount);
     drift::gl::GlRuntime::restorePreviewUploadPath(
         static_cast<drift::gl::GlRuntime::PreviewUploadPath>(m_uploadPath), m_declineReason);
+    if (m_videoTelemetry) {
+        drift::gl::GlRuntime::restoreVideoPreviewTelemetry(
+            *static_cast<const drift::gl::GlRuntime::VideoPreviewTelemetry *>(m_videoTelemetry.get()));
+    }
 }
 
 } // namespace drift::diag

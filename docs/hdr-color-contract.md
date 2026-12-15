@@ -1,7 +1,7 @@
 # Drift HDR Color Contract (Phase E1)
 
 > [!NOTE]
-> Phase E1 establishes the reference math, typed color signal metadata, FFmpeg stream/frame metadata extraction, project-level HDR10 opt-in persistence, and an explicit export safety guard. The decode, shader, preview, compositor, and encode pipelines remain SDR-only until later phases.
+> Phase E1 establishes the reference math, typed color signal metadata, FFmpeg stream/frame metadata extraction, project-level HDR10 opt-in persistence, and an explicit export safety guard. Phase E2 ([hdr-e2-decode-preview.md](hdr-e2-decode-preview.md)) adds 10-bit decode preservation, live frame/stream metadata resolution, CUDA/GL 10-bit import with 10-bit software fallback, CPU reference conversion, and temporary preview-only SDR tone mapping. The compositor working space (E3), HDR encode (E4), and native HDR output (E7) remain separate.
 
 ## 1. Initial Supported HDR Contract
 

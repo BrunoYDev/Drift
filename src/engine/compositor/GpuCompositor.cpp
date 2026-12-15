@@ -2381,6 +2381,23 @@ QString zeroCopyDeclineReason()
     return GlRuntime::lastZeroCopyDeclineReason();
 }
 
+VideoPreviewTelemetry videoPreviewTelemetry()
+{
+    const GlRuntime::VideoPreviewTelemetry src = GlRuntime::lastVideoPreviewTelemetry();
+    VideoPreviewTelemetry out;
+    out.sourceBitDepth = src.sourceBitDepth;
+    out.uploadBitDepth = src.uploadBitDepth;
+    out.pixelFormat = src.pixelFormat;
+    out.colorSignal = src.colorSignal;
+    out.uploadPath = src.uploadPath;
+    out.toneMapMode = src.toneMapMode;
+    out.fallbackReason = src.fallbackReason;
+    out.importLatencyMs = src.importLatencyMs;
+    out.isHardwareDecode = src.isHardwareDecode;
+    out.hasColorConflicts = src.hasColorConflicts;
+    return out;
+}
+
 namespace {
 
 bool computePreviewGpuIsLimited(const drift::gl::GlStatusInfo &info)
