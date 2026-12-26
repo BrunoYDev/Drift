@@ -22,8 +22,11 @@ Column {
     ThemedLabel {
         width: parent.width
         size: "sm"
-        visible: !section.phone
-        text: qsTr("Saves what you see in the preview. Pick a size — the picture shape stays the same.")
+        visible: !section.phone || dialog.hdrProject
+        wrapMode: Text.WordWrap
+        text: dialog.hdrProject
+              ? qsTr("HDR10 PQ / Rec.2020 • HEVC Main 10. Preview is SDR tone-mapped. Live composition only; mastering metadata is not configured.")
+              : qsTr("Saves what you see in the preview. Pick a size — the picture shape stays the same.")
     }
 
     Column {
@@ -151,8 +154,10 @@ Column {
     ThemedLabel {
         width: parent.width
         size: "sm"
-        visible: !!(dialog.currentVideoCodec && dialog.currentVideoCodec.hardware)
-        text: qsTr("Hardware-accelerated export: %1").arg(dialog.currentVideoCodec.label || "")
+        visible: dialog.hdrProject || !!(dialog.currentVideoCodec && dialog.currentVideoCodec.hardware)
+        text: dialog.hdrProject
+              ? qsTr("HDR encoder: %1").arg(dialog.currentVideoCodec.label || qsTr("Unavailable"))
+              : qsTr("Hardware-accelerated export: %1").arg(dialog.currentVideoCodec.label || "")
     }
 
     Item {

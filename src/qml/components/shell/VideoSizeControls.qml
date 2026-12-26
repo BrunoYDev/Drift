@@ -14,6 +14,8 @@ Column {
     property int canvasH: { void EditorState.tracksRevision; return EditorState.projectFile.projectHeight() }
     property int canvasFps: { void EditorState.tracksRevision; return EditorState.projectFile.projectFps() }
 
+    property bool hdrProject: { void EditorState.tracksRevision; return EditorState.projectFile.projectIsHdr() }
+
     readonly property var canvasPresets: [
         { label: qsTr("Custom"), w: 0, h: 0 },
         { label: "1920×1080 (16:9)", w: 1920, h: 1080 },
@@ -106,6 +108,24 @@ Column {
             unit: "fps"
             value: root.canvasFps
             onEdited: v => EditorState.projectFile.setProjectFps(v)
+        }
+    }
+
+    Column {
+        width: parent.width
+        spacing: Theme.spacingSm
+        ThemedLabel { text: qsTr("Project color") }
+        ThemedComboBox {
+            width: parent.width
+            model: [qsTr("SDR (Rec.709)"), qsTr("HDR10 (PQ / Rec.2020)")]
+            currentIndex: root.hdrProject ? 1 : 0
+            onActivated: EditorState.projectFile.setProjectHdr(currentIndex === 1)
+        }
+        ThemedLabel {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            visible: root.hdrProject
+            text: qsTr("HDR uses a tone-mapped SDR preview. Some effects are not supported; HDR export uses HEVC Main 10.")
         }
     }
 

@@ -37,8 +37,8 @@ Row {
     ThemedToggleButton {
         width: bar.chipWidth > 0 ? bar.chipWidth : implicitWidth
         text: qsTr("GIF")
-        enabled: EditorState.exportGifAvailable()
-        tooltip: enabled ? "" : qsTr("GIF encoder is not available in this build")
+        enabled: !dialog.hdrProject && EditorState.exportGifAvailable()
+        tooltip: enabled ? "" : (dialog.hdrProject ? qsTr("GIF is not an HDR format") : qsTr("GIF encoder is not available in this build"))
         checked: dialog.exportMode === "gif"
         onClicked: {
             if (dialog.exportMode === "gif")

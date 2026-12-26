@@ -297,7 +297,7 @@ private slots:
     void sdrContentAndPremultipliedAlphaInHdr();
     void hdrCutsCropTransformAndDissolve();
     void hdrSdrTextOverlay();
-    void hdrPostCompositionPreviewVsFloatReadbackAndExportBlock();
+    void hdrPostCompositionPreviewVsFloatReadbackAndRejectSdrExport();
     void hdrRejectsUnsupportedPathsExplicitly();
     void sdrLegacyParityAndBoundedMemory();
     void realNvidiaHdrCompositorProof();
@@ -960,7 +960,7 @@ void TestHdrCompositor::hdrSdrTextOverlay()
     }
 }
 
-void TestHdrCompositor::hdrPostCompositionPreviewVsFloatReadbackAndExportBlock()
+void TestHdrCompositor::hdrPostCompositionPreviewVsFloatReadbackAndRejectSdrExport()
 {
     if (!GpuCompositor::isAvailable() || !GpuCompositor::supportsHdrFloatCompositing())
         QSKIP("Float OpenGL compositor unavailable");
@@ -1011,7 +1011,7 @@ void TestHdrCompositor::hdrPostCompositionPreviewVsFloatReadbackAndExportBlock()
     QVERIFY(tex.isValid());
     QCOMPARE(tex.size, QSize(W, H));
 
-    // Export remains explicitly blocked in E3 (E4 scope).
+    // HDR projects must still reject an SDR/unsupported encoder.
     ExportSettings exportSettings = Exporter::defaultSettings();
     QString exportErr;
     QVERIFY(!Exporter::run(proj, exportSettings, dir.filePath(QStringLiteral("blocked.mp4")), &exportErr));

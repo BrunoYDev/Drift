@@ -6,6 +6,7 @@
 #include "engine/audio/AudioMixer.h"
 #include "engine/decode/readers/ClipReaderPool.h"
 #include "engine/compositor/FrameCompositor.h"
+#include "engine/color/HdrExportConverter.h"
 #include "engine/compositor/PreviewStream.h"
 #include "engine/encode/bake/BakeReader.h"
 #include "engine/compositor/GpuCompositor.h"
@@ -743,6 +744,12 @@ bool encodeWriteFrame(AVFormatContext *fmt, AVCodecContext *codec, AVStream *str
             }
             continue;
         }
+        // A CFR HDR video packet occupies one complete codec tick, including the final
+        // delayed packet. Some encoders leave duration unset; the MP4 muxer then loses
+        // the last tick from the declared stream duration.
+        if (codec->codec_type == AVMEDIA_TYPE_VIDEO && codec->color_trc == AVCOL_TRC_SMPTE2084
+            && pkt->duration <= 0)
+            pkt->duration = 1;
         av_packet_rescale_ts(pkt, codec->time_base, stream->time_base);
         pkt->stream_index = stream->index;
         rc = av_interleaved_write_frame(fmt, pkt);
@@ -2106,9 +2113,17 @@ ExportSettings Exporter::settingsFromMap(const QVariantMap &map)
 bool Exporter::run(const drift::Project &project, const ExportSettings &settings, const QString &outputPath,
                    QString *errorOut, const ProgressFn &onProgress)
 {
-    if (project.colorMode() != drift::ProjectColorMode::SdrRec709 || !project.colorSettings().isValid()) {
-        if (errorOut)
-            *errorOut = QCoreApplication::translate("Exporter", "HDR10 project export is not supported yet");
+    const bool hdr = project.isHdr() && !settings.audioOnly;
+    if (!project.colorSettings().isValid()) {
+        if (errorOut) *errorOut = QStringLiteral("Invalid project color settings");
+        return false;
+    }
+    if (hdr && (settings.gifExport || settings.packetSink
+                || (settings.videoCodecId != QLatin1String("h265_nvenc")
+                    && settings.videoCodecId != QLatin1String("h265"))
+                || settings.audioCodecId != QLatin1String("aac"))) {
+        if (errorOut) *errorOut = QCoreApplication::translate("Exporter",
+            "HDR10 export requires HEVC Main 10 (NVIDIA or x265), AAC, and MP4/MOV. No SDR fallback.");
         return false;
     }
 
@@ -2141,7 +2156,9 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
     const ExportSettings::PacketSink *sink = settings.packetSink.get();
     // Bakes must be software x264: the reader relies on fixed closed GOPs, and the "h264" fallback
     // name in the codec table can resolve to a hardware encoder.
-    const AVCodec *vcodec = sink ? avcodec_find_encoder_by_name("libx264") : findEncoder(vdef->encoderNames);
+    const AVCodec *vcodec = hdr
+        ? avcodec_find_encoder_by_name(vdef->hw == HwBackend::Nvenc ? "hevc_nvenc" : "libx265")
+        : (sink ? avcodec_find_encoder_by_name("libx264") : findEncoder(vdef->encoderNames));
     const AVCodec *acodec = sink ? nullptr : findEncoder(adef->encoderNames);
     if (vdef->hw != HwBackend::None && !hwBackendOnThisOs(vdef->hw)) {
         if (errorOut)
@@ -2206,6 +2223,7 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
     bool ok = false;
     bool cancelled = false;
     bool headerWritten = false;
+    bool outputOpened = false;
     QString error;
 
     // Encoded straight into the chosen path: a file handed over by the documents portal cannot be
@@ -2229,6 +2247,12 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         goto cleanup;
     }
 
+    if (hdr && QString::fromUtf8(fmt->oformat->name) != QLatin1String("mp4")
+            && QString::fromUtf8(fmt->oformat->name) != QLatin1String("mov")) {
+        error = QStringLiteral("HDR10 export supports MP4/MOV only");
+        goto cleanup;
+    }
+
     {
         if (!sink) {
             vstream = avformat_new_stream(fmt, nullptr);
@@ -2248,7 +2272,9 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
 
         vctx->width = outW;
         vctx->height = outH;
-        vctx->pix_fmt = pickEncodePixFmt(vcodec, vdef->hw, vdef->pixFmt);
+        vctx->pix_fmt = hdr
+            ? (vdef->hw == HwBackend::Nvenc ? AV_PIX_FMT_P010LE : AV_PIX_FMT_YUV420P10LE)
+            : pickEncodePixFmt(vcodec, vdef->hw, vdef->pixFmt);
         vctx->time_base = frameTb;
         vctx->framerate = frameRate;
         vctx->gop_size = sink && settings.bakeGop > 0
@@ -2270,7 +2296,20 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
             else if (std::strncmp(vdef->id, "h265", 4) == 0)
                 vctx->profile = AV_PROFILE_HEVC_MAIN;
         }
-        applySdrBt709Tags(vctx);
+        if (hdr) {
+            vctx->profile = AV_PROFILE_HEVC_MAIN_10;
+            vctx->color_range = AVCOL_RANGE_MPEG;
+            vctx->colorspace = AVCOL_SPC_BT2020_NCL;
+            vctx->color_primaries = AVCOL_PRI_BT2020;
+            vctx->color_trc = AVCOL_TRC_SMPTE2084;
+            vctx->chroma_sample_location = AVCHROMA_LOC_LEFT;
+            if (av_opt_set(vctx->priv_data, "profile", "main10", 0) < 0) {
+                error = QStringLiteral("Encoder does not accept HEVC Main 10");
+                goto cleanup;
+            }
+        } else {
+            applySdrBt709Tags(vctx);
+        }
         if (sink || (fmt->oformat->flags & AVFMT_GLOBALHEADER))
             vctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
@@ -2362,9 +2401,23 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                 goto cleanup;
             }
 
-            avcodec_parameters_from_context(vstream->codecpar, vctx);
-            avcodec_parameters_from_context(astream->codecpar, actx);
+            if (avcodec_parameters_from_context(vstream->codecpar, vctx) < 0
+                || avcodec_parameters_from_context(astream->codecpar, actx) < 0) {
+                error = QStringLiteral("Could not copy encoder stream parameters");
+                goto cleanup;
+            }
+            if (hdr) {
+                // Explicit MP4 colr plus encoder VUI; no invented mastering metadata.
+                auto *par = vstream->codecpar;
+                par->color_range = AVCOL_RANGE_MPEG;
+                par->color_space = AVCOL_SPC_BT2020_NCL;
+                par->color_primaries = AVCOL_PRI_BT2020;
+                par->color_trc = AVCOL_TRC_SMPTE2084;
+                par->chroma_location = AVCHROMA_LOC_LEFT;
+                par->codec_tag = MKTAG('h','v','c','1');
+            }
             vstream->time_base = vctx->time_base;
+            if (hdr) vstream->avg_frame_rate = frameRate;
             astream->time_base = actx->time_base;
         } else if (sink->onStart) {
             sink->onStart(QByteArray(reinterpret_cast<const char *>(vctx->extradata),
@@ -2382,10 +2435,15 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                 error = QStringLiteral("Could not open the output file: %1").arg(avErrorText(rc));
                 goto cleanup;
             }
+            outputOpened = true;
         }
 
         if (fmt) {
-            if (avformat_write_header(fmt, nullptr) < 0) {
+            AVDictionary *muxOpts = nullptr;
+            if (hdr) av_dict_set(&muxOpts, "movflags", "+write_colr", 0);
+            const int headerRc = avformat_write_header(fmt, &muxOpts);
+            av_dict_free(&muxOpts);
+            if (headerRc < 0) {
                 error = QStringLiteral("Could not write the file header");
                 goto cleanup;
             }
@@ -2394,11 +2452,11 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
 
         const bool forceCpuSws = qEnvironmentVariableIsSet("DRIFT_EXPORT_SWSCALE")
                                  && qgetenv("DRIFT_EXPORT_SWSCALE") != "0";
-        const bool useGpuNv12 = !forceCpuSws && GpuCompositor::isAvailable()
+        const bool useGpuNv12 = !hdr && !forceCpuSws && GpuCompositor::isAvailable()
             && (swPixFmt == AV_PIX_FMT_NV12 || swPixFmt == AV_PIX_FMT_YUV420P) && (outW % 2 == 0)
             && (outH % 2 == 0);
 
-        if (!useGpuNv12) {
+        if (!hdr && !useGpuNv12) {
             // Lanczos when down/upscaling; bicubic is enough for a pure format convert.
             const int swsFlags = (canvasW != outW || canvasH != outH) ? SWS_LANCZOS : SWS_BICUBIC;
             sws = sws_getContext(canvasW, canvasH, AV_PIX_FMT_RGBA, outW, outH, swPixFmt, swsFlags,
@@ -2460,7 +2518,7 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                         pool->release(kBakeOwner * kPreviewStreamCount + s);
             }
         } bakeRelease;
-        if (settings.useBakes && settings.bakes) {
+        if (!hdr && settings.useBakes && settings.bakes) {
             compositor.setBakeSource(settings.bakes, kBakeOwner);
             bakeRelease.pool = settings.bakes;
         }
@@ -2509,8 +2567,9 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         auto sendVideoAndAudio = [&](int64_t pts, AVFrame *ready = nullptr) -> bool {
             AVFrame *encodeFrame = ready;
             if (!encodeFrame) {
-                applySdrBt709Tags(vframe);
+                if (!hdr) applySdrBt709Tags(vframe);
                 vframe->pts = pts;
+                if (hdr) vframe->duration = 1;
                 encodeFrame = vframe;
                 if (hwUpload) {
                     av_frame_unref(hwframe);
@@ -2558,7 +2617,7 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         }
         composeOptions.readAheadUs = static_cast<drift::TimeUs>(
             std::llround(2.0 * 1e6 * frameRate.den / frameRate.num));
-        composeOptions.useBakes = settings.useBakes;
+        composeOptions.useBakes = !hdr && settings.useBakes;
         composeOptions.exporting = true;
 
         std::vector<uint8_t> nv12Y;
@@ -2658,6 +2717,20 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
 
             const drift::TimeUs t = rangeStartUs + static_cast<drift::TimeUs>(
                 std::llround(static_cast<double>(i) * 1e6 * frameRate.den / frameRate.num));
+
+            if (hdr) {
+                drift::hdr::LinearRec2020Frame linear;
+                if (!compositor.compositeLinearRec2020At(t, composeOptions, linear, &error))
+                    goto cleanup;
+                if (av_frame_make_writable(vframe) < 0) {
+                    error = QStringLiteral("HDR video frame not writable");
+                    goto cleanup;
+                }
+                if (!drift::hdr::linearRec2020ToHdr420(linear, vframe, &error)
+                    || !sendVideoAndAudio(i))
+                    goto cleanup;
+                continue;
+            }
 
             if (useGpuNv12) {
                 if (inflightCount == GpuCompositor::kExportNv12Slots) {
@@ -2775,7 +2848,7 @@ cleanup:
     // A failed or cancelled run leaves a partial file at the destination. Best effort: the portal
     // may refuse the unlink, in which case the half-written file stays and the caller reports the
     // failure anyway.
-    if (!ok && QFile::exists(outputPath))
+    if (!ok && outputOpened && QFile::exists(outputPath))
         QFile::remove(outputPath);
 
     if (!ok && errorOut) {

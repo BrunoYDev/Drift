@@ -434,6 +434,22 @@ int ProjectFileController::projectFps() const
     return m_app->m_project.fps();
 }
 
+bool ProjectFileController::projectIsHdr() const
+{
+    return m_app->m_project.isHdr();
+}
+
+void ProjectFileController::setProjectHdr(bool hdr)
+{
+    if (projectIsHdr() == hdr)
+        return;
+    const drift::Project before = m_app->m_project;
+    m_app->m_project.setColorMode(hdr ? drift::ProjectColorMode::Hdr10Pq
+                                  : drift::ProjectColorMode::SdrRec709);
+    m_app->pushProjectEdit(before, tr("Project color mode"));
+    m_app->finishEdit(tr("Project color mode updated"));
+}
+
 void ProjectFileController::setProjectResolution(int width, int height)
 {
     setProjectSetup(width, height, m_app->m_project.fps());

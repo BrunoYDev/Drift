@@ -75,6 +75,8 @@ public:
     Q_INVOKABLE int projectWidth() const;
     Q_INVOKABLE int projectHeight() const;
     Q_INVOKABLE int projectFps() const;
+    Q_INVOKABLE bool projectIsHdr() const;
+    Q_INVOKABLE void setProjectHdr(bool hdr);
     Q_INVOKABLE void setProjectResolution(int width, int height);
     Q_INVOKABLE void setProjectFps(int fps);
     Q_INVOKABLE void setProjectSetup(int width, int height, int fps);

@@ -37,6 +37,7 @@ ThemedDialog {
     property bool advancedOpen: false
     property bool exportWorkAreaOnly: false
     property bool useBakes: true
+    readonly property bool hdrProject: { void EditorState.tracksRevision; return EditorState.projectFile.projectIsHdr() }
     property var staleBakes: []
 
     // Export frame rate. fpsNum 0 means "follow the project fps". Rational so the
@@ -201,6 +202,16 @@ ThemedDialog {
     function openDialog() {
         videoCodecs = EditorState.exportVideoCodecs()
         audioCodecs = EditorState.exportAudioCodecs()
+        useBakes = !hdrProject
+        if (hdrProject) {
+            videoCodecs = videoCodecs.filter(function(c) { return c.id === "h265_nvenc" || c.id === "h265" })
+                .map(function(c) {
+                    var copy = Object.assign({}, c)
+                    copy.label = c.id === "h265_nvenc" ? qsTr("HEVC Main 10 (NVIDIA)") : qsTr("HEVC Main 10 (x265 software)")
+                    return copy
+                })
+            audioCodecs = audioCodecs.filter(function(c) { return c.id === "aac" })
+        }
         scaleOptions = EditorState.exportScaleOptions()
         frameRateOptions = EditorState.exportFrameRateOptions()
 
@@ -218,6 +229,12 @@ ThemedDialog {
         audioCodecId = firstAvailableId(audioCodecs, src.audioCodecId || defaults.audioCodecId || "aac")
         rateControl = src.rateControl || defaults.rateControl || "crf"
         crf = (src.crf !== undefined && src.crf !== null) ? src.crf : (defaults.crf || 18)
+        if (hdrProject) {
+            exportMode = exportMode === "gif" ? "video" : exportMode
+            var hdrChoice = codecById(videoCodecs, src.videoCodecId)
+            videoCodecId = firstAvailableId(videoCodecs, hdrChoice && hdrChoice.available ? hdrChoice.id : "h265_nvenc")
+            audioCodecId = "aac"
+        }
         if (videoCodecId === "h264")
             crf = Math.max(1, crf)
         videoBitrateKbps = src.videoBitrateKbps || defaults.videoBitrateKbps || 12000
@@ -285,7 +302,7 @@ ThemedDialog {
         }
 
         // Codec catalog defaults only on a fresh dialog — otherwise they wipe the remembered CRF.
-        if (!hasRemembered)
+        if (!hasRemembered || (hdrProject && videoCodecId !== src.videoCodecId))
             applyVideoCodecDefaults(codecById(videoCodecs, videoCodecId))
         refreshCodecMeta()
         syncComboIndices()
@@ -358,6 +375,10 @@ ThemedDialog {
     }
 
     onAccepted: {
+        if (hdrProject && !isAudioOnly && (!currentVideoCodec.available || isGifExport)) {
+            Toasts.info(qsTr("Select an available HEVC Main 10 encoder for HDR10."))
+            return
+        }
         if (useBakes && !isAudioOnly && !isGifExport) {
             const wholeRange = !(exportWorkAreaOnly && EditorState.workAreaActive)
             staleBakes = EditorState.bakes.staleBakesIn(
@@ -483,7 +504,7 @@ ThemedDialog {
 
             ThemedCheckBox {
                 width: parent.width
-                visible: root.exportMode === "video" && EditorState.bakes.bakes.length > 0
+                visible: !root.hdrProject && root.exportMode === "video" && EditorState.bakes.bakes.length > 0
                 text: qsTr("Use pre-rendered sections")
                 checked: root.useBakes
                 tooltip: qsTr("Read pre-rendered ranges instead of compositing them again")

@@ -56,6 +56,14 @@ drift_copy_effects(tst_hdrcompositor)
 drift_copy_transitions(tst_hdrcompositor)
 add_test(NAME HdrCompositor COMMAND tst_hdrcompositor)
 
+qt_add_executable(tst_hdrexport tst_hdrexport.cpp)
+target_include_directories(tst_hdrexport PRIVATE ../src)
+target_link_libraries(tst_hdrexport PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::OpenGL driftengine driftcore)
+drift_copy_effects(tst_hdrexport)
+drift_copy_transitions(tst_hdrexport)
+add_test(NAME HdrExport COMMAND tst_hdrexport)
+
+
 qt_add_executable(tst_keyframeview
     tst_keyframeview.cpp
     ../src/app/editor/sessions/KeyframeCurves.cpp
