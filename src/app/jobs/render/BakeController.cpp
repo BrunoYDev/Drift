@@ -384,6 +384,10 @@ BakeController::Request BakeController::requestForUs(qint64 startUs, qint64 endU
 
 QPair<qint64, qint64> BakeController::bakeRange(qint64 startUs, qint64 endUs)
 {
+    if (m_app->m_project.isHdr()) {
+        m_app->setLastMessage(tr("Pre-rendered sections are unavailable in HDR projects. Switch to SDR to bake."), QStringLiteral("warning"));
+        return {};
+    }
     syncProject();
     // The range widens: the start floors to the frame that contains it.
     const Request request = requestForUs(startUs, endUs, true);
@@ -423,6 +427,10 @@ QPair<qint64, qint64> BakeController::rebakeRange(const QString &id)
 
 int BakeController::rebakeAllStale()
 {
+    if (m_app->m_project.isHdr()) {
+        m_app->setLastMessage(tr("Pre-rendered sections are unavailable in HDR projects. Switch to SDR to bake."), QStringLiteral("warning"));
+        return 0;
+    }
     // While a bake runs, older bakes are already trimmed but keep their old fingerprints until
     // onJobDone (which re-checks), so they'd read as stale: queue nothing now.
     if (m_busy)
@@ -480,6 +488,11 @@ void BakeController::startNext()
 {
     if (m_busy || m_detached || m_queue.isEmpty())
         return;
+    if (m_app->m_project.isHdr()) {
+        m_queue.clear();
+        m_app->setLastMessage(tr("Pre-rendered sections are unavailable in HDR projects. Switch to SDR to bake."), QStringLiteral("warning"));
+        return;
+    }
     if (!ensureFile()) {
         m_queue.clear();
         m_app->setLastMessage(tr("Could not open the pre-render cache"), QStringLiteral("error"));

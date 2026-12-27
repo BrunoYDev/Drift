@@ -318,6 +318,7 @@ private slots:
     void sourceLabPureTrimCropCopyKeepsCrop();
     void sourceLabReplaceWithSpeedRebasesEverything();
     void sourceLabStreamCopyPlanReportsSnappedIn();
+    void hdrSourceLabAndBakeFailClosed();
     void mogrtImportIntoExistingProject();
     void newProjectClearsEverything();
     void projectSetupOnPristineProjectStaysClean();
@@ -5201,6 +5202,36 @@ void EditorStateTest::sourceLabReplaceWithSpeedRebasesEverything()
     QCOMPARE(midBack.srcOut, 2'500'000);
     QCOMPARE(midBack.timelineDuration, 1'000'000);
     QCOMPARE(state.project()->tracks().at(0).clips.at(1).srcOut, 500'000);
+}
+
+void EditorStateTest::hdrSourceLabAndBakeFailClosed()
+{
+    QTemporaryFile file;
+    QVERIFY(file.open());
+    AssetLibrary library;
+    AppController state(&library);
+    const QString id = addSourceLabAsset(state, library, file.fileName(), drift::MediaKind::Video);
+    state.projectFile()->setProjectHdr(true);
+    QVERIFY(state.project()->isHdr());
+    SourceLabController *lab = state.sourceLab();
+    QVERIFY(lab->load(id));
+    lab->setRecipeValue(QStringLiteral("trimIn"), 1.0);
+    QVERIFY(!lab->plan(QStringLiteral("replace")).value(QStringLiteral("encode")).toBool());
+    QVERIFY(lab->plan(QStringLiteral("replace")).value(QStringLiteral("error")).toString().isEmpty());
+    QVERIFY(lab->plan(QStringLiteral("export"), {{QStringLiteral("streamCopy"), true}})
+                .value(QStringLiteral("error")).toString().contains(QStringLiteral("HDR")));
+    lab->setRecipeValue(QStringLiteral("speed"), 2.0);
+    QVERIFY(lab->plan(QStringLiteral("replace")).value(QStringLiteral("error")).toString().contains(QStringLiteral("HDR")));
+    QVERIFY(lab->apply(QStringLiteral("replace")).isEmpty());
+    QVERIFY(lab->lastError().contains(QStringLiteral("HDR")));
+    QVERIFY(lab->renderPreviewSegment(2.0, 1.0).isEmpty());
+    QVERIFY(lab->lastError().contains(QStringLiteral("HDR")));
+    QVERIFY(state.bakes()->bakeRange(0, drift::kUsPerSecond).second == 0);
+    QVERIFY(!state.bakes()->busy());
+    QCOMPARE(state.bakes()->rebakeAllStale(), 0);
+    state.projectFile()->setProjectHdr(false);
+    QVERIFY(!state.project()->isHdr());
+    QVERIFY(lab->plan(QStringLiteral("replace")).value(QStringLiteral("error")).toString().isEmpty());
 }
 
 void EditorStateTest::sourceLabStreamCopyPlanReportsSnappedIn()

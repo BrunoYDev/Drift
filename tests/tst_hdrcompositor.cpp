@@ -298,6 +298,7 @@ private slots:
     void hdrCutsCropTransformAndDissolve();
     void hdrSdrTextOverlay();
     void hdrPostCompositionPreviewVsFloatReadbackAndRejectSdrExport();
+    void hdrColorEffectsPreserveHighlightsAndAlpha();
     void hdrRejectsUnsupportedPathsExplicitly();
     void sdrLegacyParityAndBoundedMemory();
     void realNvidiaHdrCompositorProof();
@@ -1023,6 +1024,98 @@ void TestHdrCompositor::hdrPostCompositionPreviewVsFloatReadbackAndRejectSdrExpo
     QVERIFY(!GpuCompositor::lastHdrError().isEmpty());
 }
 
+void TestHdrCompositor::hdrColorEffectsPreserveHighlightsAndAlpha()
+{
+    if (!GpuCompositor::isAvailable() || !GpuCompositor::supportsHdrFloatCompositing())
+        QSKIP("Float OpenGL compositor unavailable");
+    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    if (ffmpeg.isEmpty())
+        QSKIP("ffmpeg unavailable");
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const int W = 128, H = 64;
+    UniqueAvFrame src = makeYuv420P10Frame(W, H);
+    QVERIFY(src);
+    auto white = pqNitsToLimited10({1000.0, 1000.0, 1000.0});
+    auto red = pqNitsToLimited10({1000.0, 0.0, 0.0});
+    QVERIFY(white && red);
+    fillYuv420P10PatchRect(src.get(), 0, 0, 64, H, *white);
+    fillYuv420P10PatchRect(src.get(), 64, 0, W, H, *red);
+    const QString path = dir.filePath(QStringLiteral("hdr_fx.mkv"));
+    QVERIFY(encodeRawYuv420P10Clip(ffmpeg, path, W, H, 25, 4, QStringLiteral("ffv1"),
+                                   packYuv420P10Bytes(src.get()), {QStringLiteral("-threads"), QStringLiteral("2")}));
+    ClipReader::setHardwareDecodeMode(ClipReader::HardwareDecodeMode::Software);
+    const auto restore = qScopeGuard([] {
+        ClipReader::setHardwareDecodeMode(ClipReader::HardwareDecodeMode::Auto, {});
+        ClipReaderPool::instance().releaseAll();
+    });
+    auto fx = [](const char *id, const char *key, double amount) {
+        Effect effect;
+        effect.catalogId = QString::fromLatin1(id);
+        if (*key) effect.parameters.insert(QString::fromLatin1(key), amount);
+        return effect;
+    };
+    auto check = [&](const QList<Effect> &effects, double w, double r, double g, double b) {
+        Project project = makeHdrProject(W, H);
+        Track track;
+        track.type = TrackType::Video;
+        Clip clip = makeVideoClip(QStringLiteral("hdrfx"), path, 0, 160'000);
+        clip.effects = effects;
+        track.clips << clip;
+        project.tracks() << track;
+        FrameCompositor compositor;
+        compositor.setProject(&project);
+        LinearRec2020Frame frame;
+        QString err;
+        QVERIFY2(compositor.compositeLinearRec2020At(0, {}, frame, &err), qPrintable(err));
+        double alpha = 0;
+        const Rgb bright = meanRgbaRegion(frame, 8, 8, 56, 56, &alpha);
+        const Rgb color = meanRgbaRegion(frame, 72, 8, 120, 56);
+        QVERIFY(std::abs(alpha - 1.0) < 0.001);
+        QVERIFY2(std::abs(bright.r - w) < 9.0, qPrintable(QString::number(bright.r)));
+        QVERIFY(std::abs(bright.g - w) < 9.0);
+        QVERIFY(std::abs(bright.b - w) < 9.0);
+        QVERIFY2(std::abs(color.r - r) < 9.0, qPrintable(QString::number(color.r)));
+        QVERIFY(std::abs(color.g - g) < 9.0);
+        QVERIFY(std::abs(color.b - b) < 9.0);
+    };
+    check({fx("adjust.brightness", "brightness", 0.5)}, 1101.5, 1101.5, 101.5, 101.5);
+    check({fx("adjust.contrast", "contrast", 1.5)}, 1449.25, 1449.25, 0, 0);
+    const double gamma = 203.0 * std::sqrt(1000.0 / 203.0);
+    check({fx("adjust.gamma", "gamma", 2)}, gamma, gamma, 0, 0);
+    check({fx("adjust.saturation", "saturation", 0)}, 1000, 262.7, 262.7, 262.7);
+    check({fx("stylize.grayscale", "", 0), fx("adjust.brightness", "brightness", 0.5)},
+          1101.5, 364.2, 364.2, 364.2);
+    Effect disabled = fx("unknown.external", "", 0);
+    disabled.enabled = false;
+    check({disabled, fx("adjust.contrast", "contrast", 1)}, 1000, 1000, 0, 0);
+
+    // Transparent SDR pixels promoted into HDR retain their original alpha.
+    const QString imagePath = dir.filePath(QStringLiteral("half.png"));
+    QImage half(W, H, QImage::Format_RGBA8888);
+    half.fill(QColor(255, 255, 255, 128));
+    QVERIFY(half.save(imagePath));
+    Project transparent = makeHdrProject(W, H);
+    Background bg;
+    bg.kind = BackgroundKind::Transparent;
+    transparent.setBackground(bg);
+    Track track;
+    track.type = TrackType::Video;
+    Clip image = makeImageClip(QStringLiteral("half"), imagePath, 0, 100'000);
+    image.effects << fx("adjust.brightness", "brightness", 0.5);
+    track.clips << image;
+    transparent.tracks() << track;
+    FrameCompositor compositor;
+    compositor.setProject(&transparent);
+    LinearRec2020Frame frame;
+    QString error;
+    QVERIFY2(compositor.compositeLinearRec2020At(0, {}, frame, &error), qPrintable(error));
+    double alpha = 0;
+    const Rgb pixel = meanRgbaRegion(frame, 8, 8, 56, 56, &alpha);
+    QVERIFY(std::abs(alpha - 128.0 / 255.0) < 0.005);
+    QVERIFY(std::abs(pixel.r - 304.5) < 2.0);
+}
+
 void TestHdrCompositor::hdrRejectsUnsupportedPathsExplicitly()
 {
     if (!GpuCompositor::isAvailable() || !GpuCompositor::supportsHdrFloatCompositing())
@@ -1054,7 +1147,7 @@ void TestHdrCompositor::hdrRejectsUnsupportedPathsExplicitly()
         t.type = TrackType::Video;
         Clip c = makeImageClip(QStringLiteral("fx"), imgPath, 0, 100'000);
         Effect fx;
-        fx.catalogId = QStringLiteral("adjust.contrast");
+        fx.catalogId = QStringLiteral("cinematic_grade");
         c.effects << fx;
         t.clips << c;
         p.tracks() << t;

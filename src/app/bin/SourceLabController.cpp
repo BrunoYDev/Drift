@@ -886,6 +886,12 @@ bool SourceLabController::buildPipeline(const QString &mode, const QVariantMap &
         return false;
     }
     const bool video = asset->kind == drift::MediaKind::Video;
+    // Non-destructive trim/crop and annotations bypass this render pipeline.
+    // Its video encoding and stream-copy metadata have not been validated for HDR.
+    if (video && m_app->m_project.isHdr()) {
+        *error = tr("Source Lab video rendering is not supported in HDR projects. Use non-destructive trim/crop or switch the project to SDR.");
+        return false;
+    }
     if (!video && asset->kind != drift::MediaKind::Audio) {
         *error = tr("Only video and audio can be processed");
         return false;

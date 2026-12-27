@@ -15,6 +15,7 @@ PanelFrame {
     property bool held: false
     property string mode: "all"
 
+    readonly property bool hdrProject: { void EditorState.tracksRevision; return EditorState.projectFile.projectIsHdr() }
     readonly property var scopes: EditorState.color.scopes
     readonly property var modes: [
         { id: "all", label: qsTr("All"), shortLabel: qsTr("All") },
@@ -58,7 +59,7 @@ PanelFrame {
         id: header
         width: parent.width
         height: Theme.panelHeaderHeight
-        title: qsTr("Scopes")
+        title: root.hdrProject ? qsTr("Scopes (SDR preview)") : qsTr("Scopes")
     }
 
     Flow {

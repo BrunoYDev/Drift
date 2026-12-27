@@ -606,6 +606,40 @@ void setLastHdrError(const QString &err)
 bool validateHdrSceneRecursive(const GpuScene &scene, bool checkGl, bool floatTargetsAvailable,
                                int maxDim, QString *reasonOut);
 
+// HDR effects use a fixed, engine-owned implementation, never an SDR package
+// shader. All samples and outputs remain straight-alpha, linear Rec.2020 nits.
+enum class HdrColorEffect { Unsupported, Brightness, Contrast, Gamma, Saturation, Grayscale };
+
+HdrColorEffect hdrColorEffect(const QString &id)
+{
+    if (id == QLatin1String("adjust.brightness")) return HdrColorEffect::Brightness;
+    if (id == QLatin1String("adjust.contrast")) return HdrColorEffect::Contrast;
+    if (id == QLatin1String("adjust.gamma")) return HdrColorEffect::Gamma;
+    if (id == QLatin1String("adjust.saturation")) return HdrColorEffect::Saturation;
+    if (id == QLatin1String("stylize.grayscale")) return HdrColorEffect::Grayscale;
+    return HdrColorEffect::Unsupported;
+}
+
+bool hdrColorAmount(const drift::Effect &effect, HdrColorEffect kind, float &amount)
+{
+    QString key;
+    double fallback = 1.0, low = 0.0, high = 3.0;
+    switch (kind) {
+    case HdrColorEffect::Brightness:
+        key = QStringLiteral("brightness"); fallback = 0.0; low = -1.0; high = 1.0; break;
+    case HdrColorEffect::Contrast: key = QStringLiteral("contrast"); break;
+    case HdrColorEffect::Gamma: key = QStringLiteral("gamma"); low = 0.1; high = 4.0; break;
+    case HdrColorEffect::Saturation: key = QStringLiteral("saturation"); break;
+    case HdrColorEffect::Grayscale: amount = 0.f; return true;
+    default: return false;
+    }
+    bool ok = false;
+    const double value = effect.parameters.value(key, fallback).toDouble(&ok);
+    if (!ok || !std::isfinite(value)) return false;
+    amount = float(std::clamp(value, low, high));
+    return true;
+}
+
 bool validateHdrLayer(const GpuLayer &layer, bool checkGl, bool floatTargetsAvailable, int maxDim,
                       QString *reasonOut)
 {
@@ -617,9 +651,17 @@ bool validateHdrLayer(const GpuLayer &layer, bool checkGl, bool floatTargetsAvai
 
     if (!layer.valid)
         return true;
-    if (!layer.effects.isEmpty())
-        return reject(QStringLiteral("Clip/lane effect '%1' is not supported in HDR compositing")
-                          .arg(layer.effects.first().catalogId));
+    for (const drift::Effect &effect : layer.effects) {
+        if (!effect.enabled)
+            continue;
+        const HdrColorEffect kind = hdrColorEffect(effect.catalogId);
+        float amount = 0.f;
+        if (kind == HdrColorEffect::Unsupported)
+            return reject(QStringLiteral("Clip/lane effect '%1' is not supported in HDR compositing; disable it or switch project to SDR")
+                              .arg(effect.catalogId));
+        if (!hdrColorAmount(effect, kind, amount))
+            return reject(QStringLiteral("Invalid HDR effect parameter in '%1'").arg(effect.catalogId));
+    }
     if (!layer.shaderAnims.isEmpty())
         return reject(QStringLiteral("Shader clip animations are not supported in HDR compositing"));
     if (!drift::masksAreInert(layer.masks))
@@ -989,6 +1031,83 @@ drift::gl::NeighbourAtlas buildNeighbourAtlas(GlRuntime &rt, QOpenGLExtraFunctio
     return atlas;
 }
 
+// The five supported color effects are intentionally independent of the
+// package pipeline (which allocates SDR color targets). Reference white is
+// used for brightness/contrast/gamma; saturation uses Rec.2020 luminance.
+constexpr const char *kHdrColorEffectFragShader = R"(#version 330 core
+in vec2 v_texCoord;
+out vec4 fragColor;
+uniform sampler2D u_currentTexture;
+uniform int u_kind;
+uniform float u_amount;
+uniform float u_white;
+void main() {
+    vec4 c = texture(u_currentTexture, v_texCoord);
+    vec3 rgb = c.rgb;
+    if (u_kind == 1)
+        rgb += vec3(u_amount * u_white);
+    else if (u_kind == 2)
+        rgb = (rgb - 0.5 * u_white) * u_amount + 0.5 * u_white;
+    else if (u_kind == 3) {
+        // Avoid overflow even at the minimum gamma. Clamp at the PQ peak,
+        // not SDR white. This is an explicit HDR-grading output bound.
+        vec3 normalized = clamp(rgb / u_white, vec3(0.0), vec3(10000.0 / u_white));
+        rgb = u_white * pow(normalized, vec3(1.0 / u_amount));
+    } else if (u_kind == 4 || u_kind == 5) {
+        float l = dot(rgb, vec3(0.2627, 0.6780, 0.0593));
+        rgb = mix(vec3(l), rgb, u_kind == 5 ? 0.0 : u_amount);
+    }
+    fragColor = vec4(clamp(rgb, vec3(0.0), vec3(10000.0)), c.a);
+}
+)";
+
+GlTarget applyHdrColorEffects(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget target,
+                              const GpuLayer &layer, const TargetColorDomain &domain)
+{
+    for (const drift::Effect &effect : layer.effects) {
+        if (!effect.enabled)
+            continue;
+        const HdrColorEffect kind = hdrColorEffect(effect.catalogId);
+        float amount = 0.f;
+        if (!hdrColorAmount(effect, kind, amount) || !target.floatColor || target.premultiplied) {
+            rt.releaseTarget(std::move(target));
+            return {};
+        }
+        // Exact identity: don't round or clamp an unchanged image.
+        if ((kind == HdrColorEffect::Brightness && amount == 0.f)
+            || (kind != HdrColorEffect::Brightness && kind != HdrColorEffect::Grayscale && amount == 1.f))
+            continue;
+        auto *program = rt.builtinProgram(QStringLiteral("__hdr_color_effect__"),
+                                          kQuadVertexShader, kHdrColorEffectFragShader);
+        if (!program || !program->bind()) {
+            rt.releaseTarget(std::move(target));
+            return {};
+        }
+        GlTarget next = rt.acquireTarget(target.width, target.height, false, true);
+        if (!next.isValid()) {
+            program->release();
+            rt.releaseTarget(std::move(target));
+            return {};
+        }
+        next.fbo->bind();
+        gl->glViewport(0, 0, next.width, next.height);
+        gl->glDisable(GL_BLEND);
+        program->setUniformValue("u_currentTexture", 0);
+        program->setUniformValue("u_kind", int(kind));
+        program->setUniformValue("u_amount", amount);
+        program->setUniformValue("u_white", float(domain.sdrWhiteNits));
+        gl->glActiveTexture(GL_TEXTURE0);
+        gl->glBindTexture(GL_TEXTURE_2D, target.texture());
+        bindQuad(rt, gl);
+        program->release();
+        next.fbo->release();
+        next.premultiplied = false;
+        rt.releaseTarget(std::move(target));
+        target = std::move(next);
+    }
+    return target;
+}
+
 // `modelDepth`: for a model layer that takes part in depth occlusion, its packed depth.
 GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLayer &layer,
                           const QSize &canvasSize, GlTarget *modelDepth = nullptr,
@@ -1047,6 +1166,10 @@ GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLay
             return {};
         target = std::move(straight);
     }
+
+    // Never let HDR layers enter SDR history, plugin or effect pipeline allocation.
+    if (domain.hdrLinearRec2020)
+        return applyHdrColorEffects(rt, gl, std::move(target), layer, domain);
 
     // A lone cutout's foreground only means anything while the cutout still cuts the layer.
     if (!layer.fgr.isNull() && !chainConsumesMasks(layer) && soleMediaIndex(layer) >= 0)

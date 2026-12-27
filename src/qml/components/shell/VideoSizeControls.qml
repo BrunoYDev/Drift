@@ -125,7 +125,7 @@ Column {
             width: parent.width
             wrapMode: Text.WordWrap
             visible: root.hdrProject
-            text: qsTr("HDR uses a tone-mapped SDR preview. Some effects are not supported; HDR export uses HEVC Main 10.")
+            text: qsTr("HDR uses a tone-mapped SDR preview. Brightness, Contrast, Gamma, Saturation and Grayscale support HDR; other video effects require disabling or switching to SDR. Export: HEVC Main 10.")
         }
     }
 

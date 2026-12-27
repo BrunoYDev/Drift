@@ -15,6 +15,7 @@ PanelFrame {
 
     property bool shown: false
 
+    readonly property bool hdrProject: { void EditorState.tracksRevision; return EditorState.projectFile.projectIsHdr() }
     readonly property var colorState: EditorState.color
     readonly property var target: colorState.target
     readonly property bool hasTarget: !!target.hasTarget
@@ -276,7 +277,8 @@ PanelFrame {
         id: header
         width: parent.width
         height: Theme.panelHeaderHeight
-        title: root.hasTarget ? qsTr("Color: %1").arg(root.target.label) : qsTr("Color")
+        title: root.hdrProject ? qsTr("Advanced color grade (SDR only)")
+                               : (root.hasTarget ? qsTr("Color: %1").arg(root.target.label) : qsTr("Color"))
     }
 
     Flow {

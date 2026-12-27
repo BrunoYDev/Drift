@@ -26,6 +26,10 @@ Column {
     }
 
     readonly property string thumb: root.modelData.thumbnailPath || ""
+    readonly property bool hdrProject: { void EditorState.tracksRevision; return EditorState.projectFile.projectIsHdr() }
+    readonly property bool hdrCompatible: ["adjust.brightness", "adjust.contrast", "adjust.gamma",
+                                           "adjust.saturation", "stylize.grayscale"].includes(root.modelData.id)
+
 
     Rectangle {
         width: cardSize
@@ -75,10 +79,13 @@ Column {
                 const sentence = end >= 0 ? text.slice(0, end + 1) : text
                 return sentence.length > 90 ? sentence.slice(0, 89) + "…" : sentence
             }
-            body: description.length > 0
-                  ? firstSentence(description)
-                  : (EditorState.selectedClip >= 0 ? qsTr("Click to apply to the selection, or drag onto a clip")
-                                                   : qsTr("Click to add as an adjustment layer, or drag onto a clip"))
+            body: root.hdrProject && !root.hdrCompatible
+                  ? qsTr("This effect requires SDR. Switch the project color mode to use it.")
+                  : root.hdrProject ? qsTr("HDR compatible on clips and clip effect lanes, not standalone adjustment layers.")
+                  : description.length > 0
+                    ? firstSentence(description)
+                    : (EditorState.selectedClip >= 0 ? qsTr("Click to apply to the selection, or drag onto a clip")
+                                                     : qsTr("Click to add as an adjustment layer, or drag onto a clip"))
             preview: root.thumb.length > 0 ? EditorState.imageUrl(root.thumb) : ""
             visible: cardHover.hovered && !presetDrag.active
         }
@@ -241,6 +248,16 @@ Column {
         elide: Text.ElideRight
         maximumLineCount: 2
         wrapMode: Text.WordWrap
+    }
+
+    Text {
+        width: parent.width
+        visible: root.hdrProject
+        text: root.hdrCompatible ? qsTr("HDR clip/lane") : qsTr("SDR only")
+        color: Theme.c.effectPresetCard.foregroundMuted
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontSizeXs
+        horizontalAlignment: Text.AlignHCenter
     }
 
     Text {
