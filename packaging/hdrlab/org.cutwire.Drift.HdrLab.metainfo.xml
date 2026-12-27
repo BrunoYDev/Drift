@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.cutwire.Drift.HdrLab</id>
+  <name>Drift HDR Lab</name>
+  <summary>Experimental HDR10 video editor based on Drift</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>Independent experimental fork of Drift with HDR10 editing and HEVC Main 10 export. It uses a tone-mapped SDR preview and does not replace the official Drift installation.</p>
+    <p>Compatible SDR projects can be opened as copies. HDR projects require HDR Lab. Advanced video effects not validated for HDR are restricted to SDR mode.</p>
+  </description>
+  <launchable type="desktop-id">org.cutwire.Drift.HdrLab.desktop</launchable>
+  <developer id="com.github.BrunoYDev"><name>Drift HDR Lab (unofficial fork)</name></developer>
+  <url type="homepage">https://github.com/BrunoYDev/Drift</url>
+  <url type="vcs-browser">https://github.com/BrunoYDev/Drift</url>
+  <content_rating type="oars-1.1"/>
+  <categories><category>AudioVideo</category><category>Video</category><category>AudioVideoEditing</category></categories>
+  <releases><release version="@VERSION@" date="@DATE@"/></releases>
+</component>

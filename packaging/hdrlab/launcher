@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+# Flatpak separates XDG config/data/cache; MCP previously used a shared runtime path.
+# Give this fork its own endpoint directory (including --mcp-stdio bridge calls).
+: "${XDG_RUNTIME_DIR:?Flatpak runtime directory unavailable}"
+export DRIFT_MCP_SESSION_DIR="${DRIFT_MCP_SESSION_DIR:-${XDG_RUNTIME_DIR}/app/org.cutwire.Drift.HdrLab/mcp-sessions}"
+exec /app/bin/drift "$@"

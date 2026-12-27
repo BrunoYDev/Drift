@@ -834,7 +834,12 @@ int main(int argc, char *argv[])
     }
     // Associates the window with the installed .desktop entry so shells (notably
     // Wayland) can find its icon and app metadata.
-    QGuiApplication::setDesktopFileName(QStringLiteral("org.cutwire.Drift"));
+    if (qEnvironmentVariable("FLATPAK_ID") == QLatin1String("org.cutwire.Drift.HdrLab")) {
+        QGuiApplication::setDesktopFileName(QStringLiteral("org.cutwire.Drift.HdrLab"));
+        QGuiApplication::setApplicationDisplayName(QStringLiteral("Drift HDR Lab"));
+    } else {
+        QGuiApplication::setDesktopFileName(QStringLiteral("org.cutwire.Drift"));
+    }
     // Title bar / taskbar icon when no desktop entry is available (Windows, and
     // Linux runs from the build tree). The .exe still needs the Windows .rc icon
     // for Explorer and pinned-taskbar identity.

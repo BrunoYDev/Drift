@@ -1,0 +1,10 @@
+[Application]
+name=org.cutwire.Drift.HdrLab
+runtime=org.kde.Platform/x86_64/6.11
+sdk=org.kde.Sdk/x86_64/6.11
+command=drift-hdrlab
+
+[Context]
+shared=network;ipc;
+sockets=wayland;fallback-x11;pulseaudio;
+devices=dri;

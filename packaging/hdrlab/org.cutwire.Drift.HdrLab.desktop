@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Drift HDR Lab
+GenericName=HDR Video Editor
+Comment=Experimental HDR10 fork of Drift
+Exec=drift-hdrlab %u
+Icon=org.cutwire.Drift.HdrLab
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=video;editor;hdr;hdr10;hevc;
+StartupWMClass=drift
