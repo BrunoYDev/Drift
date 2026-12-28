@@ -1,0 +1,146 @@
+name: HDR Lab signed distribution
+
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+    inputs:
+      verify_current:
+        description: 'Rebuild and validate current source without publishing if no new stable release'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+concurrency:
+  group: hdrlab-signed-distribution
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'BrunoYDev/Drift' && github.ref == 'refs/heads/hdr/automation'
+    runs-on: ubuntu-24.04
+    outputs:
+      base: ${{ steps.plan.outputs.base }}
+      candidate: ${{ steps.plan.outputs.candidate }}
+      upstream_tag: ${{ steps.plan.outputs.upstream_tag }}
+      build: ${{ steps.plan.outputs.build }}
+      publish: ${{ steps.plan.outputs.publish }}
+      sequence: ${{ steps.plan.outputs.sequence }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: automation
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: hdr/rc2-integration
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFY_CURRENT: ${{ inputs.verify_current }}
+        run: bash automation/packaging/hdrlab/ci/plan.sh "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/plan" "$GITHUB_WORKSPACE/automation"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.plan.outputs.build == 'true'
+        with:
+          name: hdrlab-plan
+          path: ${{ runner.temp }}/plan/
+          retention-days: 3
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: automation
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: source
+          ref: ${{ needs.plan.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: hdrlab-plan
+          path: ${{ runner.temp }}/plan
+      - name: Select exact candidate
+        env:
+          CANDIDATE: ${{ needs.plan.outputs.candidate }}
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          cd source
+          if [[ "$CANDIDATE" != "$BASE" ]]; then
+            git fetch "$RUNNER_TEMP/plan/candidate.bundle" refs/heads/hdrlab-ci-candidate:refs/heads/hdrlab-ci-candidate
+            git checkout --detach hdrlab-ci-candidate
+          fi
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git submodule update --init --recursive
+      - name: Install Linux build tools
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y flatpak flatpak-builder appstream desktop-file-utils libarchive-tools python3-yaml xvfb xauth
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          df -h /
+      - name: Compile and validate candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.upstream_tag }}
+        run: bash automation/packaging/hdrlab/ci/build.sh "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/dist" "$GITHUB_WORKSPACE/automation" "$TAG"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hdrlab-cloud-evidence
+          path: |
+            ${{ runner.temp }}/dist/*.log
+            ${{ runner.temp }}/dist/receipt.json
+          retention-days: 7
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hdrlab-validated-package
+          path: |
+            ${{ runner.temp }}/dist/Drift.HdrLab-x86_64.flatpak
+            ${{ runner.temp }}/dist/receipt.json
+          retention-days: 3
+
+  publish:
+    needs: [plan, build]
+    if: needs.plan.outputs.publish == 'true' && needs.build.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: automation
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: source
+          ref: ${{ needs.plan.outputs.base }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: hdrlab-plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: hdrlab-validated-package
+          path: ${{ runner.temp }}/dist
+      - name: Sign and publish approved candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HDRLAB_RELEASE_SIGNING_KEY: ${{ secrets.HDRLAB_RELEASE_SIGNING_KEY }}
+          CANDIDATE: ${{ needs.plan.outputs.candidate }}
+          BASE: ${{ needs.plan.outputs.base }}
+          SEQUENCE: ${{ needs.plan.outputs.sequence }}
+          TAG: ${{ needs.plan.outputs.upstream_tag }}
+        run: bash automation/packaging/hdrlab/ci/publish.sh "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/plan" "$RUNNER_TEMP/dist" "$CANDIDATE" "$BASE" "$SEQUENCE" "$TAG" "$GITHUB_WORKSPACE/automation"

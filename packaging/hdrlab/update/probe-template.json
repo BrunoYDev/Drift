@@ -1,0 +1,622 @@
+{
+  "addons": [],
+  "blobs": [],
+  "document": {
+    "allowClipOverlap": false,
+    "assets": [
+      {
+        "channels": 2,
+        "codecName": "hevc",
+        "colorSignal": {
+          "bitDepth": 10,
+          "matrix": "bt2020_ncl",
+          "primaries": "bt2020",
+          "range": "limited",
+          "transfer": "pq"
+        },
+        "duration": "00:00",
+        "durationUs": 200000,
+        "filmstripPath": "",
+        "fps": 25,
+        "hasAudio": true,
+        "height": 256,
+        "id": "b7bc4f8b-2943-49f5-b1f2-0dc4c52aa46d",
+        "kind": "video",
+        "name": "fixture-hdr.mp4",
+        "path": "@FIXTURE@",
+        "rotationDegrees": 0,
+        "rotationOverride": -1,
+        "sampleRate": 48000,
+        "sourceModifiedMs": 1798330416186,
+        "sourceSize": 2071,
+        "thumbnailPath": "",
+        "trimInUs": 0,
+        "trimOutUs": -1,
+        "variableFrameRate": false,
+        "width": 320
+      }
+    ],
+    "author": "",
+    "background": {
+      "blurStrength": 20,
+      "color": "#ff000000",
+      "kind": "color"
+    },
+    "binFolders": [],
+    "bookmarks": [],
+    "colorMode": "hdr10_pq",
+    "createdAt": "2026-12-27T00:13:38Z",
+    "description": "",
+    "fps": 25,
+    "guides": {
+      "active": [
+        "thirds"
+      ],
+      "enabled": false,
+      "sets": []
+    },
+    "height": 256,
+    "id": "f36ab4e4-8596-4c48-a717-c35a9444e291",
+    "loopWorkArea": false,
+    "mediaGridMode": true,
+    "mediaViewMode": "grid",
+    "modifiedAt": "2026-12-27T00:13:38Z",
+    "playheadUs": 0,
+    "projectName": "Untitled Project",
+    "rippleEnabled": false,
+    "sampleRate": 48000,
+    "sdrWhiteNits": 203,
+    "snapEnabled": true,
+    "tracks": [
+      {
+        "adjustmentScope": "allBelow",
+        "clipDisplay": 1,
+        "clips": [
+          {
+            "adjustmentKind": "videoEffects",
+            "animIn": {
+              "curve": "smooth",
+              "durationUs": 500000,
+              "kind": "none"
+            },
+            "animOut": {
+              "curve": "smooth",
+              "durationUs": 500000,
+              "kind": "none"
+            },
+            "assetId": "b7bc4f8b-2943-49f5-b1f2-0dc4c52aa46d",
+            "audioEffects": [],
+            "audioStreamIndex": 0,
+            "blendMode": "normal",
+            "depthPath": "",
+            "effects": [],
+            "emoji": "",
+            "faceTrackPath": "",
+            "faceTrackSrcOffsetUs": 0,
+            "fadeInCurve": "smooth",
+            "fadeInShape": [
+              {
+                "g": 0,
+                "t": 0
+              },
+              {
+                "g": 1,
+                "t": 1
+              }
+            ],
+            "fadeInUs": 0,
+            "fadeOutCurve": "smooth",
+            "fadeOutShape": [
+              {
+                "g": 0,
+                "t": 0
+              },
+              {
+                "g": 1,
+                "t": 1
+              }
+            ],
+            "fadeOutUs": 0,
+            "filmstripPath": "",
+            "flipH": false,
+            "flipV": false,
+            "frameH": 256,
+            "frameW": 320,
+            "id": "d3ffafaf-0ed3-4228-bcfb-8b5499e848da",
+            "linkId": "",
+            "linkLoose": false,
+            "linkedClipId": "",
+            "loop": false,
+            "loopOffsetUs": 0,
+            "mask": {
+              "cropShape": "",
+              "enabled": true,
+              "feather": 0,
+              "h": 0.6,
+              "invert": false,
+              "keyframes": {},
+              "mediaChannel": "luma",
+              "mediaFgrPath": "",
+              "mediaFit": "stretch",
+              "mediaLoop": false,
+              "mediaPath": "",
+              "mediaSrcOffsetUs": 0,
+              "mediaTimeBase": "host",
+              "name": "",
+              "op": "add",
+              "pathKeys": [],
+              "points": [],
+              "rotation": 0,
+              "roundness": 0,
+              "shape": "none",
+              "w": 0.6,
+              "x": 0.5,
+              "y": 0.5
+            },
+            "name": "fixture-hdr.mp4",
+            "opacity": {
+              "keyframes": []
+            },
+            "pan": 0,
+            "path": "@FIXTURE@",
+            "positionX": {
+              "keyframes": []
+            },
+            "positionY": {
+              "keyframes": []
+            },
+            "reverse": false,
+            "rotation": {
+              "keyframes": []
+            },
+            "rotationCorrection": 0,
+            "scaleX": {
+              "keyframes": []
+            },
+            "scaleY": {
+              "keyframes": []
+            },
+            "shapeStyle": {
+              "cornerRadius": 0,
+              "headSize": 0.4,
+              "innerRatio": 0.5,
+              "kind": "rectangle",
+              "layers": [
+                {
+                  "blend": "normal",
+                  "blur": 0,
+                  "enabled": true,
+                  "id": "fill",
+                  "kind": "fill",
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "opacity": 1,
+                  "paint": {
+                    "color": "#ff00b4ff",
+                    "kind": "solid"
+                  },
+                  "scope": "all",
+                  "spread": 0,
+                  "width": 2
+                },
+                {
+                  "blend": "normal",
+                  "blur": 0,
+                  "dash": "solid",
+                  "dashOffset": 0,
+                  "enabled": true,
+                  "id": "stroke",
+                  "join": "round",
+                  "kind": "stroke",
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "opacity": 1,
+                  "paint": {
+                    "color": "#ffffffff",
+                    "kind": "solid"
+                  },
+                  "scope": "all",
+                  "spread": 0,
+                  "strokeAlign": "inside",
+                  "width": 4
+                }
+              ],
+              "points": 5,
+              "sweep": 270,
+              "tailSize": 0.2,
+              "tailX": 0.25,
+              "thickness": 0.4
+            },
+            "sourceVideoClipId": "",
+            "speed": 1,
+            "speedCurve": [],
+            "srcInUs": 0,
+            "srcOutUs": 200000,
+            "stabilizeAppliedMode": "bake",
+            "stabilizeAppliedSmoothing": -1,
+            "stabilizeAppliedTripod": false,
+            "stabilizeHasRestPose": false,
+            "stabilizeMode": "bake",
+            "stabilizeRestH": 0,
+            "stabilizeRestRot": 0,
+            "stabilizeRestW": 0,
+            "stabilizeRestX": 0,
+            "stabilizeRestY": 0,
+            "stabilizeSmoothing": 15,
+            "stabilizeTripod": false,
+            "subtitleCues": [],
+            "suppressEmbeddedAudio": false,
+            "textContent": "",
+            "textStyle": {
+              "accent": {
+                "color": "#ffffd640",
+                "colorEnabled": false,
+                "highlight": {
+                  "color": "#ffe62828",
+                  "enabled": false,
+                  "padding": 6,
+                  "radius": 4
+                },
+                "n": 2,
+                "outlineColor": "#ff000000",
+                "outlineEnabled": false,
+                "outlineWidth": 0,
+                "phase": 0,
+                "rule": "none",
+                "sizeScale": 1
+              },
+              "align": "center",
+              "animation": {},
+              "boxColor": "#80000000",
+              "boxEnabled": false,
+              "boxPadding": 8,
+              "boxRadius": 0,
+              "fontFamily": "Inter",
+              "fontWeight": 700,
+              "italic": false,
+              "layers": [
+                {
+                  "blend": "normal",
+                  "blur": 0,
+                  "enabled": true,
+                  "id": "fill",
+                  "kind": "fill",
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "opacity": 1,
+                  "paint": {
+                    "color": "#ffffffff",
+                    "kind": "solid"
+                  },
+                  "scope": "all",
+                  "spread": 0,
+                  "width": 2
+                }
+              ],
+              "letterSpacing": 0,
+              "lineHeight": 1.2,
+              "packId": "",
+              "pathBend": 0,
+              "pixelSize": 64,
+              "strikethroughEnabled": false,
+              "textCase": "none",
+              "underlineColor": "#ffe62828",
+              "underlineEnabled": false,
+              "underlineOffset": 4,
+              "underlineWidth": 6,
+              "valign": "center",
+              "wordHighlight": {
+                "color": "#ffe62828",
+                "enabled": false,
+                "padding": 6,
+                "radius": 4
+              },
+              "wordWrap": true
+            },
+            "thumbnailPath": "",
+            "timelineDurationUs": 200000,
+            "timelineStartUs": 0,
+            "type": "video",
+            "volume": {
+              "keyframes": []
+            }
+          }
+        ],
+        "heightScale": 1,
+        "hidden": false,
+        "id": "c983cb56-55f9-4d0d-b461-a7e4189e6730",
+        "lanesCollapsed": false,
+        "locked": false,
+        "muted": false,
+        "name": "",
+        "number": 1,
+        "pan": 0,
+        "parentTrackId": "",
+        "showChannelWaveforms": false,
+        "solo": false,
+        "transitions": [],
+        "type": "video",
+        "volume": 1
+      },
+      {
+        "adjustmentScope": "parentTrack",
+        "clipDisplay": 1,
+        "clips": [
+          {
+            "adjustmentKind": "videoEffects",
+            "animIn": {
+              "curve": "smooth",
+              "durationUs": 500000,
+              "kind": "none"
+            },
+            "animOut": {
+              "curve": "smooth",
+              "durationUs": 500000,
+              "kind": "none"
+            },
+            "assetId": "",
+            "audioEffects": [],
+            "audioStreamIndex": 0,
+            "blendMode": "normal",
+            "depthPath": "",
+            "effects": [
+              {
+                "catalogId": "adjust.brightness",
+                "name": "gpu",
+                "parameters": {
+                  "brightness": 0.15
+                }
+              }
+            ],
+            "emoji": "",
+            "faceTrackPath": "",
+            "faceTrackSrcOffsetUs": 0,
+            "fadeInCurve": "smooth",
+            "fadeInShape": [],
+            "fadeInUs": 0,
+            "fadeOutCurve": "smooth",
+            "fadeOutShape": [],
+            "fadeOutUs": 0,
+            "filmstripPath": "",
+            "flipH": false,
+            "flipV": false,
+            "id": "28442490-0a8e-4f78-93a3-fe50a0d8c9a8",
+            "linkId": "",
+            "linkLoose": false,
+            "linkedClipId": "d3ffafaf-0ed3-4228-bcfb-8b5499e848da",
+            "loop": false,
+            "loopOffsetUs": 0,
+            "mask": {
+              "cropShape": "",
+              "enabled": true,
+              "feather": 0,
+              "h": 0.6,
+              "invert": false,
+              "keyframes": {},
+              "mediaChannel": "luma",
+              "mediaFgrPath": "",
+              "mediaFit": "stretch",
+              "mediaLoop": false,
+              "mediaPath": "",
+              "mediaSrcOffsetUs": 0,
+              "mediaTimeBase": "host",
+              "name": "",
+              "op": "add",
+              "pathKeys": [],
+              "points": [],
+              "rotation": 0,
+              "roundness": 0,
+              "shape": "none",
+              "w": 0.6,
+              "x": 0.5,
+              "y": 0.5
+            },
+            "name": "",
+            "opacity": {
+              "keyframes": []
+            },
+            "pan": 0,
+            "path": "",
+            "positionX": {
+              "keyframes": []
+            },
+            "positionY": {
+              "keyframes": []
+            },
+            "reverse": false,
+            "rotation": {
+              "keyframes": []
+            },
+            "rotationCorrection": 0,
+            "scaleX": {
+              "keyframes": []
+            },
+            "scaleY": {
+              "keyframes": []
+            },
+            "shapeStyle": {
+              "cornerRadius": 0,
+              "headSize": 0.4,
+              "innerRatio": 0.5,
+              "kind": "rectangle",
+              "layers": [
+                {
+                  "blend": "normal",
+                  "blur": 0,
+                  "enabled": true,
+                  "id": "fill",
+                  "kind": "fill",
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "opacity": 1,
+                  "paint": {
+                    "color": "#ff00b4ff",
+                    "kind": "solid"
+                  },
+                  "scope": "all",
+                  "spread": 0,
+                  "width": 2
+                },
+                {
+                  "blend": "normal",
+                  "blur": 0,
+                  "dash": "solid",
+                  "dashOffset": 0,
+                  "enabled": true,
+                  "id": "stroke",
+                  "join": "round",
+                  "kind": "stroke",
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "opacity": 1,
+                  "paint": {
+                    "color": "#ffffffff",
+                    "kind": "solid"
+                  },
+                  "scope": "all",
+                  "spread": 0,
+                  "strokeAlign": "inside",
+                  "width": 4
+                }
+              ],
+              "points": 5,
+              "sweep": 270,
+              "tailSize": 0.2,
+              "tailX": 0.25,
+              "thickness": 0.4
+            },
+            "sourceVideoClipId": "",
+            "speed": 1,
+            "speedCurve": [],
+            "srcInUs": 0,
+            "srcOutUs": 200000,
+            "stabilizeAppliedMode": "bake",
+            "stabilizeAppliedSmoothing": -1,
+            "stabilizeAppliedTripod": false,
+            "stabilizeHasRestPose": false,
+            "stabilizeMode": "bake",
+            "stabilizeRestH": 0,
+            "stabilizeRestRot": 0,
+            "stabilizeRestW": 0,
+            "stabilizeRestX": 0,
+            "stabilizeRestY": 0,
+            "stabilizeSmoothing": 15,
+            "stabilizeTripod": false,
+            "subtitleCues": [],
+            "suppressEmbeddedAudio": false,
+            "textContent": "",
+            "textStyle": {
+              "accent": {
+                "color": "#ffffd640",
+                "colorEnabled": false,
+                "highlight": {
+                  "color": "#ffe62828",
+                  "enabled": false,
+                  "padding": 6,
+                  "radius": 4
+                },
+                "n": 2,
+                "outlineColor": "#ff000000",
+                "outlineEnabled": false,
+                "outlineWidth": 0,
+                "phase": 0,
+                "rule": "none",
+                "sizeScale": 1
+              },
+              "align": "center",
+              "animation": {},
+              "boxColor": "#80000000",
+              "boxEnabled": false,
+              "boxPadding": 8,
+              "boxRadius": 0,
+              "fontFamily": "Inter",
+              "fontWeight": 700,
+              "italic": false,
+              "layers": [
+                {
+                  "blend": "normal",
+                  "blur": 0,
+                  "enabled": true,
+                  "id": "fill",
+                  "kind": "fill",
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "opacity": 1,
+                  "paint": {
+                    "color": "#ffffffff",
+                    "kind": "solid"
+                  },
+                  "scope": "all",
+                  "spread": 0,
+                  "width": 2
+                }
+              ],
+              "letterSpacing": 0,
+              "lineHeight": 1.2,
+              "packId": "",
+              "pathBend": 0,
+              "pixelSize": 64,
+              "strikethroughEnabled": false,
+              "textCase": "none",
+              "underlineColor": "#ffe62828",
+              "underlineEnabled": false,
+              "underlineOffset": 4,
+              "underlineWidth": 6,
+              "valign": "center",
+              "wordHighlight": {
+                "color": "#ffe62828",
+                "enabled": false,
+                "padding": 6,
+                "radius": 4
+              },
+              "wordWrap": true
+            },
+            "thumbnailPath": "",
+            "timelineDurationUs": 200000,
+            "timelineStartUs": 0,
+            "type": "adjustment",
+            "volume": {
+              "keyframes": []
+            }
+          }
+        ],
+        "heightScale": 1,
+        "hidden": false,
+        "id": "c544bd31-9b3b-41c2-92e1-1552618531a1",
+        "lanesCollapsed": false,
+        "locked": false,
+        "muted": false,
+        "name": "",
+        "pan": 0,
+        "parentTrackId": "c983cb56-55f9-4d0d-b461-a7e4189e6730",
+        "showChannelWaveforms": false,
+        "solo": false,
+        "transitions": [],
+        "type": "adjustment",
+        "volume": 1
+      }
+    ],
+    "version": 10000,
+    "width": 320
+  },
+  "format": {
+    "app": "Drift",
+    "appVersion": "0.9.4",
+    "version": "1.2.0"
+  },
+  "media": [
+    {
+      "originalPath": "@FIXTURE@",
+      "role": "source",
+      "storage": "reference"
+    }
+  ],
+  "project": {
+    "author": "",
+    "createdAt": "2026-12-27T00:13:38Z",
+    "description": "",
+    "id": "f36ab4e4-8596-4c48-a717-c35a9444e291",
+    "modifiedAt": "2026-12-27T00:13:38Z",
+    "title": "Untitled Project"
+  }
+}
