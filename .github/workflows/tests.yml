@@ -13,6 +13,7 @@ on:
     # tag pushes here prevents running the entire suite twice on every release tag.
     branches:
       - "**"
+      - "!hdr/automation"
   pull_request:
   # release.yml runs the whole suite on the tag before anything is published.
   workflow_call:
