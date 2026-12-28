@@ -824,10 +824,9 @@ void TestHdrDecode::gpuHdr10PreviewPixelProofAndTelemetry()
     // Preserve E1 export block on HDR10 projects.
     hdrProject.setColorMode(ProjectColorMode::Hdr10Pq);
     ExportSettings exportSettings = Exporter::defaultSettings();
-    QString exportErr;
-    QVERIFY(!Exporter::run(hdrProject, exportSettings, dir.filePath(QStringLiteral("blocked.mp4")),
-                           &exportErr));
-    QVERIFY(!exportErr.isEmpty());
+    const auto rejected = Exporter::run(hdrProject, exportSettings, dir.filePath(QStringLiteral("blocked.mp4")));
+    QVERIFY(!rejected);
+    QVERIFY(!rejected.error().isEmpty());
 }
 
 void TestHdrDecode::nvdecP010CudaGlInteropCapability()

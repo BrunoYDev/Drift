@@ -4,14 +4,22 @@ import Drift
 Grid {
     id: margins
 
-    required property var item
+    required property guideItem item
     signal edited(string key, real fraction)
 
     columns: 2
     columnSpacing: Theme.spacingSm
     rowSpacing: Theme.spacingXs
     verticalItemAlignment: Grid.AlignVCenter
-    visible: margins.item.kind === "rect"
+
+    function fractionOf(key) {
+        switch (key) {
+        case "left": return item.left
+        case "right": return item.right
+        case "top": return item.top
+        }
+        return item.bottom
+    }
 
     Repeater {
         model: [
@@ -31,7 +39,7 @@ Grid {
             }
             GuidesPopoverPercentField {
                 to: 50
-                fraction: margins.item[modelData.key]
+                fraction: margins.fractionOf(modelData.key)
                 onCommitted: f => margins.edited(modelData.key, f)
             }
         }

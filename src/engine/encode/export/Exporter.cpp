@@ -1,6 +1,6 @@
 #include <QCoreApplication>
 #include "engine/encode/export/Exporter.h"
-#include "core/base/CacheRoot.h"
+#include "core/storage/StorageManager.h"
 #include "engine/EngineTuning.h"
 
 #include "engine/audio/AudioMixer.h"
@@ -9,16 +9,21 @@
 #include "engine/color/HdrExportConverter.h"
 #include "engine/compositor/PreviewStream.h"
 #include "engine/encode/bake/BakeReader.h"
+#include "engine/packages/procedurals/ProceduralCatalog.h"
+#include "engine/packages/procedurals/ProceduralPackageStore.h"
 #include "engine/compositor/GpuCompositor.h"
 #include "engine/gpu/device/GpuPreference.h"
 #include "engine/decode/hw/HwAccel.h"
+#include "core/interchange/TimelineExporter.h"
 #include "core/project/Project.h"
 #include "core/base/Time.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QHash>
 #include <QImage>
 #include <QMutex>
+#include <QSet>
 #include <QtGlobal>
 
 #ifdef Q_OS_ANDROID
@@ -50,6 +55,7 @@ extern "C" {
 #include <libavutil/hwcontext.h>
 #include <libavutil/imgutils.h>
 #include <libavutil/log.h>
+#include <libavutil/mem.h>
 #include <libavutil/opt.h>
 #include <libavutil/pixdesc.h>
 #include <libavutil/rational.h>
@@ -520,14 +526,12 @@ AVPixelFormat pickEncodePixFmt(const AVCodec *codec, HwBackend hw, AVPixelFormat
     return softwarePixFmt;
 }
 
-bool setupHwFrames(AVCodecContext *vctx, AVBufferRef *deviceCtx, AVPixelFormat hwPixFmt, int w, int h,
-                   QString *error)
+[[nodiscard]] Expected<> setupHwFrames(AVCodecContext *vctx, AVBufferRef *deviceCtx, AVPixelFormat hwPixFmt,
+                                       int w, int h)
 {
     AVBufferRef *framesRef = av_hwframe_ctx_alloc(deviceCtx);
-    if (!framesRef) {
-        *error = QStringLiteral("Could not allocate hardware frames");
-        return false;
-    }
+    if (!framesRef)
+        return std::unexpected(QStringLiteral("Could not allocate hardware frames"));
     auto *frames = reinterpret_cast<AVHWFramesContext *>(framesRef->data);
     frames->format = hwPixFmt;
     frames->sw_format = AV_PIX_FMT_NV12;
@@ -537,11 +541,10 @@ bool setupHwFrames(AVCodecContext *vctx, AVBufferRef *deviceCtx, AVPixelFormat h
         frames->initial_pool_size = 20;
     if (av_hwframe_ctx_init(framesRef) < 0) {
         av_buffer_unref(&framesRef);
-        *error = QStringLiteral("Could not initialize hardware frames");
-        return false;
+        return std::unexpected(QStringLiteral("Could not initialize hardware frames"));
     }
     vctx->hw_frames_ctx = framesRef;
-    return true;
+    return {};
 }
 
 const VideoCodecDef *findVideoDef(const QString &id)
@@ -570,6 +573,64 @@ QStringList presetsToList(const char *const *presets)
     return out;
 }
 
+// A CUDA device opening says nothing about NVENC: the driver can be older than the NVENC API FFmpeg
+// was compiled against, and not every GPU encodes every codec. Only opening the encoder tells.
+bool nvencEncoderOpens(const AVCodec *encoder)
+{
+    static const QSet<QByteArray> usable = [] {
+        QSet<QByteArray> names;
+        AVBufferRef *rawDevice = nullptr;
+        if (av_hwdevice_ctx_create(&rawDevice, AV_HWDEVICE_TYPE_CUDA, nullptr, nullptr, 0) < 0)
+            return names;
+        const drift::AvBufferRefPtr device(rawDevice);
+        for (const char *const *candidates : {kH264Nvenc, kHevcNvenc, kAv1Nvenc}) {
+            const AVCodec *codec = findEncoder(candidates);
+            if (!codec)
+                continue;
+            const drift::AvCodecContextPtr ctx(avcodec_alloc_context3(codec));
+            if (!ctx)
+                continue;
+            ctx->width = 640;
+            ctx->height = 360;
+            ctx->pix_fmt = AV_PIX_FMT_NV12;
+            ctx->time_base = AVRational{1, 30};
+            ctx->hw_device_ctx = av_buffer_ref(device.get());
+            const int rc = avcodec_open2(ctx.get(), codec, nullptr);
+            // Out of memory is what the driver reports when other programs hold all the encode
+            // sessions, which does not make the encoder unusable for good.
+            if (rc >= 0 || rc == AVERROR(ENOMEM))
+                names.insert(QByteArray(codec->name));
+        }
+        return names;
+    }();
+    return usable.contains(QByteArray(encoder->name));
+}
+
+// A VideoToolbox device opens on a Mac with no hardware encoder at all (a virtual machine), and not
+// every Mac encodes HEVC. Only opening the encoder tells.
+bool videoToolboxEncoderOpens(const AVCodec *encoder)
+{
+    static const QSet<QByteArray> usable = [] {
+        QSet<QByteArray> names;
+        for (const char *const *candidates : {kH264Vt, kHevcVt}) {
+            const AVCodec *codec = findEncoder(candidates);
+            if (!codec)
+                continue;
+            const drift::AvCodecContextPtr ctx(avcodec_alloc_context3(codec));
+            if (!ctx)
+                continue;
+            ctx->width = 640;
+            ctx->height = 360;
+            ctx->pix_fmt = AV_PIX_FMT_NV12;
+            ctx->time_base = AVRational{1, 30};
+            if (avcodec_open2(ctx.get(), codec, nullptr) >= 0)
+                names.insert(QByteArray(codec->name));
+        }
+        return names;
+    }();
+    return usable.contains(QByteArray(encoder->name));
+}
+
 QVariantMap videoDefToMap(const VideoCodecDef &def)
 {
     const AVCodec *enc = findEncoder(def.encoderNames);
@@ -591,6 +652,10 @@ QVariantMap videoDefToMap(const VideoCodecDef &def)
                 available = false;
 #endif
             available = available && drift::hwaccel::deviceAvailable(type, device);
+            if (def.hw == HwBackend::Nvenc)
+                available = available && nvencEncoderOpens(enc);
+            if (def.hw == HwBackend::VideoToolbox)
+                available = available && videoToolboxEncoderOpens(enc);
         }
     }
 
@@ -715,33 +780,31 @@ QString avErrorText(int rc)
 }
 
 // Sends a frame (or nullptr to flush) to the encoder and interleaves the packets.
-bool encodeWriteFrame(AVFormatContext *fmt, AVCodecContext *codec, AVStream *stream, AVFrame *frame,
-                      AVPacket *pkt, QString *errorOut, const ExportSettings::PacketSink *sink = nullptr)
+[[nodiscard]] Expected<> encodeWriteFrame(AVFormatContext *fmt, AVCodecContext *codec, AVStream *stream,
+                                          AVFrame *frame, AVPacket *pkt,
+                                          const ExportSettings::PacketSink *sink = nullptr)
 {
     int rc = avcodec_send_frame(codec, frame);
-    if (rc < 0) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Encoder rejected a frame");
-        return false;
-    }
+    if (rc < 0)
+        return std::unexpected(QStringLiteral("Encoder rejected a frame"));
 
     while (rc >= 0) {
         rc = avcodec_receive_packet(codec, pkt);
         if (rc == AVERROR(EAGAIN) || rc == AVERROR_EOF)
             break;
-        if (rc < 0) {
-            if (errorOut)
-                *errorOut = QStringLiteral("Failed to read an encoded packet");
-            return false;
-        }
+        if (rc < 0)
+            return std::unexpected(QStringLiteral("Failed to read an encoded packet"));
+        // Most video encoders leave duration at 0. The muxer then takes the stream as ending at the
+        // last packet's pts, so the video track came out one frame shorter than the audio and the
+        // container even with every frame present. The video time_base is 1/fps, so a frame is one
+        // tick; av_packet_rescale_ts below carries it into stream time.
+        if (pkt->duration == 0 && codec->codec_type == AVMEDIA_TYPE_VIDEO)
+            pkt->duration = 1;
         if (sink) {
             const bool keep = sink->onPacket && sink->onPacket(pkt);
             av_packet_unref(pkt);
-            if (!keep) {
-                if (errorOut)
-                    *errorOut = QStringLiteral("Export cancelled");
-                return false;
-            }
+            if (!keep)
+                return std::unexpected(QStringLiteral("Export cancelled"));
             continue;
         }
         // A CFR HDR video packet occupies one complete codec tick, including the final
@@ -754,13 +817,10 @@ bool encodeWriteFrame(AVFormatContext *fmt, AVCodecContext *codec, AVStream *str
         pkt->stream_index = stream->index;
         rc = av_interleaved_write_frame(fmt, pkt);
         av_packet_unref(pkt);
-        if (rc < 0) {
-            if (errorOut)
-                *errorOut = QStringLiteral("Could not write to the output file: %1").arg(avErrorText(rc));
-            return false;
-        }
+        if (rc < 0)
+            return std::unexpected(QStringLiteral("Could not write to the output file: %1").arg(avErrorText(rc)));
     }
-    return true;
+    return {};
 }
 
 AVSampleFormat pickSampleFmt(const AVCodec *codec)
@@ -1053,64 +1113,88 @@ void applyExportMetadata(AVFormatContext *fmt, const ExportSettings &settings)
     setIf("comment", settings.metadataComment);
 }
 
-bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &settings, const QString &outputPath,
-                        QString *errorOut, const Exporter::ProgressFn &onProgress)
+void attachChapters(AVFormatContext *fmt, const drift::Project &project,
+                    drift::TimeUs rangeStartUs, drift::TimeUs rangeEndUs)
+{
+    const QList<drift::interchange::ChapterSpan> spans =
+        drift::interchange::chapterSpans(project, rangeStartUs, rangeEndUs);
+    if (!fmt || spans.isEmpty())
+        return;
+
+    fmt->chapters =
+        static_cast<AVChapter **>(av_calloc(static_cast<size_t>(spans.size()), sizeof(AVChapter *)));
+    if (!fmt->chapters)
+        return;
+
+    for (int i = 0; i < spans.size(); ++i) {
+        auto *ch = static_cast<AVChapter *>(av_mallocz(sizeof(AVChapter)));
+        if (!ch)
+            break;
+        ch->id = i + 1;
+        // Millisecond precision works cleanly across MP4 chpl/text, MOV, MKV, M4A, WebM, Ogg/Opus, FLAC.
+        ch->time_base = AVRational{1, 1000};
+        ch->start = (spans[i].startUs - rangeStartUs) / 1000;
+        ch->end = qMax(ch->start, (spans[i].endUs - rangeStartUs) / 1000);
+        const QByteArray titleUtf8 = spans[i].title.toUtf8();
+        av_dict_set(&ch->metadata, "title", titleUtf8.constData(), 0);
+        fmt->chapters[fmt->nb_chapters++] = ch;
+    }
+}
+
+[[nodiscard]] Expected<> runAudioOnlyExport(const drift::Project &project, const ExportSettings &settings,
+                                            const QString &outputPath, const Exporter::ProgressFn &onProgress)
 {
     const AudioCodecDef *adef = findAudioDef(settings.audioCodecId);
-    if (!adef) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Unknown audio codec selection");
-        return false;
-    }
+    if (!adef)
+        return std::unexpected(QStringLiteral("Unknown audio codec selection"));
 
     const AVCodec *acodec = findEncoder(adef->encoderNames);
-    if (!acodec) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Selected audio encoder is not available");
-        return false;
-    }
+    if (!acodec)
+        return std::unexpected(QStringLiteral("Selected audio encoder is not available"));
 
     const int sampleRate = project.sampleRate() > 0 ? project.sampleRate() : 48000;
     drift::TimeUs rangeStartUs = 0;
     drift::TimeUs rangeEndUs = 0;
-    resolveExportRange(project, settings, &rangeStartUs, &rangeEndUs, errorOut);
+    QString error;
+    resolveExportRange(project, settings, &rangeStartUs, &rangeEndUs, &error);
     const drift::TimeUs durationUs = rangeEndUs - rangeStartUs;
     if (durationUs <= 0)
-        return false;
+        return std::unexpected(error);
 
     const int64_t totalAudioSamples =
         qMax<int64_t>(0, std::llround(static_cast<double>(durationUs) * sampleRate / 1e6));
 
-    AVFormatContext *fmt = nullptr;
-    AVCodecContext *actx = nullptr;
+    drift::AvFormatOutputPtr fmt;
+    drift::AvCodecContextPtr actx;
     AVStream *astream = nullptr;
-    AVFrame *aframe = nullptr;
-    AVPacket *pkt = nullptr;
+    drift::AvFramePtr aframe;
+    drift::AvPacketPtr pkt;
     bool ok = false;
     bool cancelled = false;
     bool headerWritten = false;
-    QString error;
 
     const QByteArray outUtf8 = outputPath.toUtf8();
-    avformat_alloc_output_context2(&fmt, nullptr, nullptr, outUtf8.constData());
-    if (!fmt) {
+    AVFormatContext *rawFmt = nullptr;
+    avformat_alloc_output_context2(&rawFmt, nullptr, nullptr, outUtf8.constData());
+    if (!rawFmt) {
         const QString container = Exporter::preferredAudioOnlyContainer(settings.audioCodecId);
         const QByteArray muxer = audioOnlyMuxerName(container);
-        avformat_alloc_output_context2(&fmt, nullptr, muxer.constData(), outUtf8.constData());
+        avformat_alloc_output_context2(&rawFmt, nullptr, muxer.constData(), outUtf8.constData());
     }
+    fmt.reset(rawFmt);
     if (!fmt) {
         error = QStringLiteral("Could not determine output format");
         goto cleanup;
     }
 
     {
-        astream = avformat_new_stream(fmt, nullptr);
+        astream = avformat_new_stream(fmt.get(), nullptr);
         if (!astream) {
             error = QStringLiteral("Could not create output stream");
             goto cleanup;
         }
 
-        actx = avcodec_alloc_context3(acodec);
+        actx.reset(avcodec_alloc_context3(acodec));
         if (!actx) {
             error = QStringLiteral("Could not allocate audio encoder");
             goto cleanup;
@@ -1126,12 +1210,12 @@ bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &set
         if (fmt->oformat->flags & AVFMT_GLOBALHEADER)
             actx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
-        if (avcodec_open2(actx, acodec, nullptr) < 0) {
+        if (avcodec_open2(actx.get(), acodec, nullptr) < 0) {
             error = QStringLiteral("Could not open the audio encoder");
             goto cleanup;
         }
 
-        avcodec_parameters_from_context(astream->codecpar, actx);
+        avcodec_parameters_from_context(astream->codecpar, actx.get());
         astream->time_base = actx->time_base;
 
         const int frameSize = actx->frame_size > 0 ? actx->frame_size : 1024;
@@ -1143,16 +1227,18 @@ bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &set
             }
         }
 
-        applyExportMetadata(fmt, settings);
+        applyExportMetadata(fmt.get(), settings);
+        if (settings.embedChapters)
+            attachChapters(fmt.get(), project, rangeStartUs, rangeEndUs);
 
-        if (avformat_write_header(fmt, nullptr) < 0) {
+        if (avformat_write_header(fmt.get(), nullptr) < 0) {
             error = QStringLiteral("Could not write the file header");
             goto cleanup;
         }
         headerWritten = true;
 
-        pkt = av_packet_alloc();
-        aframe = av_frame_alloc();
+        pkt.reset(av_packet_alloc());
+        aframe.reset(av_frame_alloc());
         if (!pkt || !aframe) {
             error = QStringLiteral("Out of memory");
             goto cleanup;
@@ -1162,7 +1248,7 @@ bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &set
         aframe->sample_rate = sampleRate;
         av_channel_layout_copy(&aframe->ch_layout, &actx->ch_layout);
         aframe->nb_samples = frameSize;
-        if (av_frame_get_buffer(aframe, 0) < 0) {
+        if (av_frame_get_buffer(aframe.get(), 0) < 0) {
             error = QStringLiteral("Could not allocate the audio frame");
             goto cleanup;
         }
@@ -1176,30 +1262,34 @@ bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &set
 
         auto flushAudioFrames = [&](bool drainAll) -> bool {
             while (static_cast<int64_t>(audioBuffer.size()) >= static_cast<int64_t>(frameSize) * 2) {
-                if (av_frame_make_writable(aframe) < 0) {
+                if (av_frame_make_writable(aframe.get()) < 0) {
                     error = QStringLiteral("Audio frame not writable");
                     return false;
                 }
                 aframe->nb_samples = frameSize;
-                fillAudioFrame(aframe, audioFmt, audioBuffer.data(), frameSize);
+                fillAudioFrame(aframe.get(), audioFmt, audioBuffer.data(), frameSize);
                 aframe->pts = audioPts;
                 audioPts += frameSize;
-                if (!encodeWriteFrame(fmt, actx, astream, aframe, pkt, &error))
+                if (auto r = encodeWriteFrame(fmt.get(), actx.get(), astream, aframe.get(), pkt.get()); !r) {
+                    error = r.error();
                     return false;
+                }
                 audioBuffer.erase(audioBuffer.begin(), audioBuffer.begin() + frameSize * 2);
             }
             if (drainAll && !audioBuffer.empty()) {
                 const int remaining = static_cast<int>(audioBuffer.size() / 2);
-                if (av_frame_make_writable(aframe) < 0) {
+                if (av_frame_make_writable(aframe.get()) < 0) {
                     error = QStringLiteral("Audio frame not writable");
                     return false;
                 }
                 aframe->nb_samples = remaining;
-                fillAudioFrame(aframe, audioFmt, audioBuffer.data(), remaining);
+                fillAudioFrame(aframe.get(), audioFmt, audioBuffer.data(), remaining);
                 aframe->pts = audioPts;
                 audioPts += remaining;
-                if (!encodeWriteFrame(fmt, actx, astream, aframe, pkt, &error))
+                if (auto r = encodeWriteFrame(fmt.get(), actx.get(), astream, aframe.get(), pkt.get()); !r) {
+                    error = r.error();
                     return false;
+                }
                 audioBuffer.clear();
             }
             return true;
@@ -1207,7 +1297,7 @@ bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &set
 
         while (audioSamplesGenerated < totalAudioSamples) {
             if (onProgress && totalAudioSamples > 0
-                && !onProgress(static_cast<double>(audioSamplesGenerated) / totalAudioSamples)) {
+                && !onProgress(static_cast<double>(audioSamplesGenerated) / static_cast<double>(totalAudioSamples))) {
                 cancelled = true;
                 break;
             }
@@ -1226,9 +1316,11 @@ bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &set
         if (!cancelled) {
             if (!flushAudioFrames(true))
                 goto cleanup;
-            if (!encodeWriteFrame(fmt, actx, astream, nullptr, pkt, &error))
+            if (auto r = encodeWriteFrame(fmt.get(), actx.get(), astream, nullptr, pkt.get()); !r) {
+                error = r.error();
                 goto cleanup;
-            if (av_write_trailer(fmt) < 0) {
+            }
+            if (av_write_trailer(fmt.get()) < 0) {
                 error = QStringLiteral("Could not finalize the file");
                 goto cleanup;
             }
@@ -1237,49 +1329,39 @@ bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &set
     }
 
 cleanup:
-    if (aframe)
-        av_frame_free(&aframe);
-    if (pkt)
-        av_packet_free(&pkt);
-    if (actx)
-        avcodec_free_context(&actx);
-    if (fmt) {
-        if (headerWritten && !ok && fmt->pb)
-            av_write_trailer(fmt);
-        if (fmt->pb && !(fmt->oformat->flags & AVFMT_NOFILE))
-            avio_closep(&fmt->pb);
-        avformat_free_context(fmt);
-    }
+    aframe.reset();
+    pkt.reset();
+    actx.reset();
+    if (fmt && headerWritten && !ok && fmt->pb)
+        av_write_trailer(fmt.get());
+    fmt.reset();
 
     if (!ok && QFile::exists(outputPath))
         QFile::remove(outputPath);
 
-    if (!ok && errorOut) {
-        *errorOut = cancelled ? QStringLiteral("Export cancelled")
-                              : (error.isEmpty() ? QStringLiteral("Export failed") : error);
-    }
-    return ok;
+    if (!ok)
+        return std::unexpected(cancelled ? QStringLiteral("Export cancelled")
+                                         : (error.isEmpty() ? QStringLiteral("Export failed") : error));
+    return {};
 }
 
 constexpr drift::TimeUs kMaxGifDurationUs = 60 * drift::kUsPerSecond;
 
-AVFrame *rgbaImageToFrame(const QImage &image, int64_t pts)
+drift::AvFramePtr rgbaImageToFrame(const QImage &image, int64_t pts)
 {
     if (image.isNull())
         return nullptr;
 
     const QImage rgba = image.convertToFormat(QImage::Format_RGBA8888);
-    AVFrame *frame = av_frame_alloc();
+    drift::AvFramePtr frame(av_frame_alloc());
     if (!frame)
         return nullptr;
 
     frame->format = AV_PIX_FMT_RGBA;
     frame->width = rgba.width();
     frame->height = rgba.height();
-    if (av_frame_get_buffer(frame, 32) < 0) {
-        av_frame_free(&frame);
+    if (av_frame_get_buffer(frame.get(), 32) < 0)
         return nullptr;
-    }
 
     for (int y = 0; y < rgba.height(); ++y) {
         std::memcpy(frame->data[0] + y * frame->linesize[0], rgba.constScanLine(y),
@@ -1290,24 +1372,18 @@ AVFrame *rgbaImageToFrame(const QImage &image, int64_t pts)
     return frame;
 }
 
-bool setupGifPaletteGraph(AVFilterGraph **graphOut, AVFilterContext **srcOut, AVFilterContext **sinkOut,
-                          int inW, int inH, int outW, int outH, AVRational timeBase, QString *errorOut)
+[[nodiscard]] Expected<> setupGifPaletteGraph(drift::AvFilterGraphPtr &graphOut, AVFilterContext **srcOut,
+                                              AVFilterContext **sinkOut, int inW, int inH, int outW, int outH,
+                                              AVRational timeBase)
 {
-    AVFilterGraph *graph = avfilter_graph_alloc();
-    if (!graph) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Out of memory");
-        return false;
-    }
+    drift::AvFilterGraphPtr graph(avfilter_graph_alloc());
+    if (!graph)
+        return std::unexpected(QStringLiteral("Out of memory"));
 
     const AVFilter *buffersrc = avfilter_get_by_name("buffer");
     const AVFilter *buffersink = avfilter_get_by_name("buffersink");
-    if (!buffersrc || !buffersink) {
-        avfilter_graph_free(&graph);
-        if (errorOut)
-            *errorOut = QStringLiteral("GIF palette filters are unavailable");
-        return false;
-    }
+    if (!buffersrc || !buffersink)
+        return std::unexpected(QStringLiteral("GIF palette filters are unavailable"));
 
     AVFilterContext *srcCtx = nullptr;
     AVFilterContext *sinkCtx = nullptr;
@@ -1315,12 +1391,9 @@ bool setupGifPaletteGraph(AVFilterGraph **graphOut, AVFilterContext **srcOut, AV
         QString::asprintf("video_size=%dx%d:pix_fmt=rgba:time_base=%d/%d:pixel_aspect=1/1", inW, inH,
                           timeBase.num, timeBase.den)
             .toUtf8();
-    if (avfilter_graph_create_filter(&srcCtx, buffersrc, "in", args.constData(), nullptr, graph) < 0
-        || avfilter_graph_create_filter(&sinkCtx, buffersink, "out", nullptr, nullptr, graph) < 0) {
-        avfilter_graph_free(&graph);
-        if (errorOut)
-            *errorOut = QStringLiteral("Could not create GIF palette filters");
-        return false;
+    if (avfilter_graph_create_filter(&srcCtx, buffersrc, "in", args.constData(), nullptr, graph.get()) < 0
+        || avfilter_graph_create_filter(&sinkCtx, buffersink, "out", nullptr, nullptr, graph.get()) < 0) {
+        return std::unexpected(QStringLiteral("Could not create GIF palette filters"));
     }
 
     AVFilterInOut *outputs = avfilter_inout_alloc();
@@ -1342,41 +1415,32 @@ bool setupGifPaletteGraph(AVFilterGraph **graphOut, AVFilterContext **srcOut, AV
             .arg(outW)
             .arg(outH);
     const QByteArray graphUtf8 = graphDesc.toUtf8();
-    if (avfilter_graph_parse_ptr(graph, graphUtf8.constData(), &inputs, &outputs, nullptr) < 0
-        || avfilter_graph_config(graph, nullptr) < 0) {
+    if (avfilter_graph_parse_ptr(graph.get(), graphUtf8.constData(), &inputs, &outputs, nullptr) < 0
+        || avfilter_graph_config(graph.get(), nullptr) < 0) {
         avfilter_inout_free(&inputs);
         avfilter_inout_free(&outputs);
-        avfilter_graph_free(&graph);
-        if (errorOut)
-            *errorOut = QStringLiteral("Could not configure GIF palette filters");
-        return false;
+        return std::unexpected(QStringLiteral("Could not configure GIF palette filters"));
     }
 
     avfilter_inout_free(&inputs);
     avfilter_inout_free(&outputs);
-    *graphOut = graph;
+    graphOut = std::move(graph);
     *srcOut = srcCtx;
     *sinkOut = sinkCtx;
-    return true;
+    return {};
 }
 
-bool runGifExport(const drift::Project &project, const ExportSettings &settings, const QString &outputPath,
-                  QString *errorOut, const Exporter::ProgressFn &onProgress)
+[[nodiscard]] Expected<> runGifExport(const drift::Project &project, const ExportSettings &settings,
+                                      const QString &outputPath, const Exporter::ProgressFn &onProgress)
 {
     const AVCodec *codec = avcodec_find_encoder(AV_CODEC_ID_GIF);
-    if (!codec) {
-        if (errorOut)
-            *errorOut = QStringLiteral("GIF encoder is not available");
-        return false;
-    }
+    if (!codec)
+        return std::unexpected(QStringLiteral("GIF encoder is not available"));
 
     const int projW = project.width();
     const int projH = project.height();
-    if (projW <= 0 || projH <= 0) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Invalid project resolution");
-        return false;
-    }
+    if (projW <= 0 || projH <= 0)
+        return std::unexpected(QStringLiteral("Invalid project resolution"));
 
     int outW = 0;
     int outH = 0;
@@ -1391,51 +1455,49 @@ bool runGifExport(const drift::Project &project, const ExportSettings &settings,
 
     drift::TimeUs rangeStartUs = 0;
     drift::TimeUs rangeEndUs = 0;
-    resolveExportRange(project, settings, &rangeStartUs, &rangeEndUs, errorOut);
+    QString error;
+    resolveExportRange(project, settings, &rangeStartUs, &rangeEndUs, &error);
     const drift::TimeUs durationUs = rangeEndUs - rangeStartUs;
     if (durationUs <= 0)
-        return false;
-    if (durationUs > kMaxGifDurationUs) {
-        if (errorOut)
-            *errorOut = QStringLiteral("GIF export is limited to 60 seconds");
-        return false;
-    }
+        return std::unexpected(error);
+    if (durationUs > kMaxGifDurationUs)
+        return std::unexpected(QStringLiteral("GIF export is limited to 60 seconds"));
 
     const int64_t totalFrames =
         qMax<int64_t>(1, std::llround(static_cast<double>(durationUs) * fpsValue / 1e6));
 
-    AVFilterGraph *filterGraph = nullptr;
+    drift::AvFilterGraphPtr filterGraph;
     AVFilterContext *filterSrc = nullptr;
     AVFilterContext *filterSink = nullptr;
-    if (!setupGifPaletteGraph(&filterGraph, &filterSrc, &filterSink, projW, projH, outW, outH, frameTb,
-                              errorOut)) {
-        return false;
-    }
+    if (auto r = setupGifPaletteGraph(filterGraph, &filterSrc, &filterSink, projW, projH, outW, outH, frameTb);
+        !r)
+        return std::unexpected(r.error());
 
-    AVFormatContext *fmt = nullptr;
-    AVCodecContext *vctx = nullptr;
+    drift::AvFormatOutputPtr fmt;
+    drift::AvCodecContextPtr vctx;
     AVStream *vstream = nullptr;
-    AVPacket *pkt = nullptr;
+    drift::AvPacketPtr pkt;
     bool ok = false;
     bool cancelled = false;
     bool headerWritten = false;
-    QString error;
 
     const QByteArray outUtf8 = outputPath.toUtf8();
-    avformat_alloc_output_context2(&fmt, nullptr, "gif", outUtf8.constData());
+    AVFormatContext *rawFmt = nullptr;
+    avformat_alloc_output_context2(&rawFmt, nullptr, "gif", outUtf8.constData());
+    fmt.reset(rawFmt);
     if (!fmt) {
         error = QStringLiteral("Could not create GIF output");
         goto cleanup;
     }
 
     {
-        vstream = avformat_new_stream(fmt, nullptr);
+        vstream = avformat_new_stream(fmt.get(), nullptr);
         if (!vstream) {
             error = QStringLiteral("Could not create output stream");
             goto cleanup;
         }
 
-        vctx = avcodec_alloc_context3(codec);
+        vctx.reset(avcodec_alloc_context3(codec));
         if (!vctx) {
             error = QStringLiteral("Could not allocate GIF encoder");
             goto cleanup;
@@ -1447,12 +1509,12 @@ bool runGifExport(const drift::Project &project, const ExportSettings &settings,
         vctx->time_base = frameTb;
         vctx->framerate = frameRate;
 
-        if (avcodec_open2(vctx, codec, nullptr) < 0) {
+        if (avcodec_open2(vctx.get(), codec, nullptr) < 0) {
             error = QStringLiteral("Could not open GIF encoder");
             goto cleanup;
         }
 
-        avcodec_parameters_from_context(vstream->codecpar, vctx);
+        avcodec_parameters_from_context(vstream->codecpar, vctx.get());
         vstream->time_base = vctx->time_base;
 
         if (!(fmt->oformat->flags & AVFMT_NOFILE)) {
@@ -1462,13 +1524,13 @@ bool runGifExport(const drift::Project &project, const ExportSettings &settings,
             }
         }
 
-        if (avformat_write_header(fmt, nullptr) < 0) {
+        if (avformat_write_header(fmt.get(), nullptr) < 0) {
             error = QStringLiteral("Could not write the file header");
             goto cleanup;
         }
         headerWritten = true;
 
-        pkt = av_packet_alloc();
+        pkt.reset(av_packet_alloc());
         if (!pkt) {
             error = QStringLiteral("Out of memory");
             goto cleanup;
@@ -1483,7 +1545,7 @@ bool runGifExport(const drift::Project &project, const ExportSettings &settings,
         compositor.setProject(&project);
 
         for (int64_t i = 0; i < totalFrames; ++i) {
-            if (onProgress && !onProgress(static_cast<double>(i) / (totalFrames + 1))) {
+            if (onProgress && !onProgress(static_cast<double>(i) / static_cast<double>(totalFrames + 1))) {
                 cancelled = true;
                 break;
             }
@@ -1500,18 +1562,16 @@ bool runGifExport(const drift::Project &project, const ExportSettings &settings,
             if (img.width() != projW || img.height() != projH)
                 img = img.scaled(projW, projH, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
 
-            AVFrame *srcFrame = rgbaImageToFrame(img, i);
+            const drift::AvFramePtr srcFrame = rgbaImageToFrame(img, i);
             if (!srcFrame) {
                 error = QStringLiteral("Could not prepare a GIF frame");
                 goto cleanup;
             }
 
-            if (av_buffersrc_add_frame_flags(filterSrc, srcFrame, AV_BUFFERSRC_FLAG_KEEP_REF) < 0) {
-                av_frame_free(&srcFrame);
+            if (av_buffersrc_add_frame_flags(filterSrc, srcFrame.get(), AV_BUFFERSRC_FLAG_KEEP_REF) < 0) {
                 error = QStringLiteral("GIF palette filter rejected a frame");
                 goto cleanup;
             }
-            av_frame_free(&srcFrame);
         }
 
         if (!cancelled) {
@@ -1522,37 +1582,35 @@ bool runGifExport(const drift::Project &project, const ExportSettings &settings,
 
             int64_t outPts = 0;
             while (true) {
-                AVFrame *palFrame = av_frame_alloc();
+                const drift::AvFramePtr palFrame(av_frame_alloc());
                 if (!palFrame) {
                     error = QStringLiteral("Out of memory");
                     goto cleanup;
                 }
 
-                const int rc = av_buffersink_get_frame(filterSink, palFrame);
-                if (rc == AVERROR(EAGAIN) || rc == AVERROR_EOF) {
-                    av_frame_free(&palFrame);
+                const int rc = av_buffersink_get_frame(filterSink, palFrame.get());
+                if (rc == AVERROR(EAGAIN) || rc == AVERROR_EOF)
                     break;
-                }
                 if (rc < 0) {
-                    av_frame_free(&palFrame);
                     error = QStringLiteral("Failed to read a GIF frame");
                     goto cleanup;
                 }
 
                 palFrame->pts = outPts++;
-                if (!encodeWriteFrame(fmt, vctx, vstream, palFrame, pkt, &error)) {
-                    av_frame_free(&palFrame);
+                if (auto r = encodeWriteFrame(fmt.get(), vctx.get(), vstream, palFrame.get(), pkt.get()); !r) {
+                    error = r.error();
                     goto cleanup;
                 }
-                av_frame_free(&palFrame);
 
                 if (onProgress)
-                    onProgress(static_cast<double>(outPts) / (totalFrames + 1));
+                    onProgress(static_cast<double>(outPts) / static_cast<double>(totalFrames + 1));
             }
 
-            if (!encodeWriteFrame(fmt, vctx, vstream, nullptr, pkt, &error))
+            if (auto r = encodeWriteFrame(fmt.get(), vctx.get(), vstream, nullptr, pkt.get()); !r) {
+                error = r.error();
                 goto cleanup;
-            if (av_write_trailer(fmt) < 0) {
+            }
+            if (av_write_trailer(fmt.get()) < 0) {
                 error = QStringLiteral("Could not finalize the GIF");
                 goto cleanup;
             }
@@ -1561,28 +1619,20 @@ bool runGifExport(const drift::Project &project, const ExportSettings &settings,
     }
 
 cleanup:
-    if (pkt)
-        av_packet_free(&pkt);
-    if (vctx)
-        avcodec_free_context(&vctx);
-    if (filterGraph)
-        avfilter_graph_free(&filterGraph);
-    if (fmt) {
-        if (headerWritten && !ok && fmt->pb)
-            av_write_trailer(fmt);
-        if (fmt->pb && !(fmt->oformat->flags & AVFMT_NOFILE))
-            avio_closep(&fmt->pb);
-        avformat_free_context(fmt);
-    }
+    pkt.reset();
+    vctx.reset();
+    filterGraph.reset();
+    if (fmt && headerWritten && !ok && fmt->pb)
+        av_write_trailer(fmt.get());
+    fmt.reset();
 
     if (!ok && QFile::exists(outputPath))
         QFile::remove(outputPath);
 
-    if (!ok && errorOut) {
-        *errorOut = cancelled ? QStringLiteral("Export cancelled")
-                              : (error.isEmpty() ? QStringLiteral("GIF export failed") : error);
-    }
-    return ok;
+    if (!ok)
+        return std::unexpected(cancelled ? QStringLiteral("Export cancelled")
+                                         : (error.isEmpty() ? QStringLiteral("GIF export failed") : error));
+    return {};
 }
 
 #ifdef Q_OS_ANDROID
@@ -1591,8 +1641,8 @@ cleanup:
 // afterwards. The staging name carries the suffix from the document's display name because that is
 // the only place the container the user asked for is still legible: the URI itself has none, and
 // avformat picks the muxer by extension.
-bool runToDocument(const drift::Project &project, const ExportSettings &settings, const QUrl &target,
-                   QString *errorOut, const Exporter::ProgressFn &onProgress)
+[[nodiscard]] Expected<> runToDocument(const drift::Project &project, const ExportSettings &settings,
+                                       const QUrl &target, const Exporter::ProgressFn &onProgress)
 {
     QString suffix = QFileInfo(AndroidUri::displayName(target)).suffix();
     if (suffix.isEmpty()) {
@@ -1607,42 +1657,30 @@ bool runToDocument(const drift::Project &project, const ExportSettings &settings
                                  false);
     }
 
-    QTemporaryFile staging(QDir(drift::cacheRoot())
+    QTemporaryFile staging(QDir(drift::storage::dir(drift::storage::Location::CacheRoot))
                                .filePath(QStringLiteral("export-XXXXXX.") + suffix));
-    if (!staging.open()) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Could not stage the export");
-        return false;
-    }
+    if (!staging.open())
+        return std::unexpected(QStringLiteral("Could not stage the export"));
     const QString stagingPath = staging.fileName();
     staging.close();
 
-    if (!Exporter::run(project, settings, stagingPath, errorOut, onProgress))
-        return false;
+    if (auto r = Exporter::run(project, settings, stagingPath, onProgress); !r)
+        return std::unexpected(r.error());
 
     QFile encoded(stagingPath);
     std::unique_ptr<QFile> sink = AndroidUri::openForWrite(target);
-    if (!sink || !encoded.open(QIODevice::ReadOnly)) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Could not write to the chosen location");
-        return false;
-    }
+    if (!sink || !encoded.open(QIODevice::ReadOnly))
+        return std::unexpected(QStringLiteral("Could not write to the chosen location"));
 
     std::vector<char> buffer(1 << 16);
     while (!encoded.atEnd()) {
         const qint64 read = encoded.read(buffer.data(), static_cast<qint64>(buffer.size()));
-        if (read <= 0 || sink->write(buffer.data(), read) != read) {
-            if (errorOut)
-                *errorOut = QStringLiteral("Could not write to the chosen location");
-            return false;
-        }
+        if (read <= 0 || sink->write(buffer.data(), read) != read)
+            return std::unexpected(QStringLiteral("Could not write to the chosen location"));
     }
-    if (!sink->flush()) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Could not write to the chosen location");
-        return false;
-    }
-    return true;
+    if (!sink->flush())
+        return std::unexpected(QStringLiteral("Could not write to the chosen location"));
+    return {};
 }
 #endif
 
@@ -2095,6 +2133,8 @@ ExportSettings Exporter::settingsFromMap(const QVariantMap &map)
         s.audioOnly = map.value(QStringLiteral("audioOnly")).toBool();
     if (map.contains(QStringLiteral("gifExport")))
         s.gifExport = map.value(QStringLiteral("gifExport")).toBool();
+    if (map.contains(QStringLiteral("embedChapters")))
+        s.embedChapters = map.value(QStringLiteral("embedChapters")).toBool();
     if (map.contains(QStringLiteral("metadataTitle")))
         s.metadataTitle = map.value(QStringLiteral("metadataTitle")).toString();
     if (map.contains(QStringLiteral("metadataArtist")))
@@ -2110,48 +2150,64 @@ ExportSettings Exporter::settingsFromMap(const QVariantMap &map)
     return s;
 }
 
-bool Exporter::run(const drift::Project &project, const ExportSettings &settings, const QString &outputPath,
-                   QString *errorOut, const ProgressFn &onProgress)
+bool Exporter::needsSceneCode(const drift::Project &project, const ExportSettings &settings)
 {
-    const bool hdr = project.isHdr() && !settings.audioOnly;
-    if (!project.colorSettings().isValid()) {
-        if (errorOut) *errorOut = QStringLiteral("Invalid project color settings");
+    if (settings.audioOnly && !settings.gifExport)
         return false;
+    drift::TimeUs startUs = 0;
+    drift::TimeUs endUs = 0;
+    resolveExportRange(project, settings, &startUs, &endUs, nullptr);
+    return ProceduralPackageStore::drawsWithheldCode(project, startUs, endUs);
+}
+
+QString Exporter::sceneCodeMessage()
+{
+    return QCoreApplication::translate("Exporter", "Not exported: this project has 3D scene code that hasn’t been "
+                                                   "allowed to run, so those scenes would be missing. Choose "
+                                                   "“Run scene code”, then export again.");
+}
+
+Expected<> Exporter::run(const drift::Project &source, const ExportSettings &settings, const QString &outputPath,
+                         const ProgressFn &onProgress)
+{
+    const bool hdr = source.isHdr() && !settings.audioOnly;
+    if (!source.colorSettings().isValid()) {
+        return std::unexpected(QStringLiteral("Invalid project color settings"));
     }
     if (hdr && (settings.gifExport || settings.packetSink
                 || (settings.videoCodecId != QLatin1String("h265_nvenc")
                     && settings.videoCodecId != QLatin1String("h265"))
                 || settings.audioCodecId != QLatin1String("aac"))) {
-        if (errorOut) *errorOut = QCoreApplication::translate("Exporter",
-            "HDR10 export requires HEVC Main 10 (NVIDIA or x265), AAC, and MP4/MOV. No SDR fallback.");
-        return false;
+        return std::unexpected(QCoreApplication::translate("Exporter",
+            "HDR10 export requires HEVC Main 10 (NVIDIA or x265), AAC, and MP4/MOV. No SDR fallback."));
     }
 
 #ifdef Q_OS_ANDROID
     if (const QUrl target(outputPath); AndroidUri::isContentUri(target))
-        return runToDocument(project, settings, target, errorOut, onProgress);
+        return runToDocument(source, settings, target, onProgress);
 #endif
 
+    // The user can go on editing a 3D scene meanwhile; the file shows it as it was at the start.
+    const ProceduralCatalogPin scenes(source.id());
+    drift::Project project = source;
+    project.setId(scenes.projectId());
+    if (needsSceneCode(project, settings))
+        return std::unexpected(sceneCodeMessage());
+
     if (settings.gifExport)
-        return runGifExport(project, settings, outputPath, errorOut, onProgress);
+        return runGifExport(project, settings, outputPath, onProgress);
     if (settings.audioOnly)
-        return runAudioOnlyExport(project, settings, outputPath, errorOut, onProgress);
+        return runAudioOnlyExport(project, settings, outputPath, onProgress);
 
     const int projW = project.width();
     const int projH = project.height();
-    if (projW <= 0 || projH <= 0) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Invalid project resolution");
-        return false;
-    }
+    if (projW <= 0 || projH <= 0)
+        return std::unexpected(QStringLiteral("Invalid project resolution"));
 
     const VideoCodecDef *vdef = findVideoDef(settings.videoCodecId);
     const AudioCodecDef *adef = findAudioDef(settings.audioCodecId);
-    if (!vdef || !adef) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Unknown codec selection");
-        return false;
-    }
+    if (!vdef || !adef)
+        return std::unexpected(QStringLiteral("Unknown codec selection"));
 
     const ExportSettings::PacketSink *sink = settings.packetSink.get();
     // Bakes must be software x264: the reader relies on fixed closed GOPs, and the "h264" fallback
@@ -2160,21 +2216,14 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         ? avcodec_find_encoder_by_name(vdef->hw == HwBackend::Nvenc ? "hevc_nvenc" : "libx265")
         : (sink ? avcodec_find_encoder_by_name("libx264") : findEncoder(vdef->encoderNames));
     const AVCodec *acodec = sink ? nullptr : findEncoder(adef->encoderNames);
-    if (vdef->hw != HwBackend::None && !hwBackendOnThisOs(vdef->hw)) {
-        if (errorOut)
-            *errorOut = QStringLiteral("The %1 encoder is not available on this platform.")
-                            .arg(hwEncoderLabel(*vdef));
-        return false;
-    }
+    if (vdef->hw != HwBackend::None && !hwBackendOnThisOs(vdef->hw))
+        return std::unexpected(QStringLiteral("The %1 encoder is not available on this platform.")
+                                   .arg(hwEncoderLabel(*vdef)));
     if (!vcodec || (!sink && !acodec)) {
-        if (errorOut) {
-            if (vdef->hw != HwBackend::None && !vcodec)
-                *errorOut = QStringLiteral("The %1 encoder is not available in this FFmpeg build.")
-                                .arg(hwEncoderLabel(*vdef));
-            else
-                *errorOut = QStringLiteral("Selected encoder is not available");
-        }
-        return false;
+        if (vdef->hw != HwBackend::None && !vcodec)
+            return std::unexpected(QStringLiteral("The %1 encoder is not available in this FFmpeg build.")
+                                       .arg(hwEncoderLabel(*vdef)));
+        return std::unexpected(QStringLiteral("Selected encoder is not available"));
     }
 
     int outW = 0;
@@ -2199,40 +2248,43 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
     const int sampleRate = project.sampleRate() > 0 ? project.sampleRate() : 48000;
     drift::TimeUs rangeStartUs = 0;
     drift::TimeUs rangeEndUs = 0;
-    resolveExportRange(project, settings, &rangeStartUs, &rangeEndUs, errorOut);
+    QString error;
+    resolveExportRange(project, settings, &rangeStartUs, &rangeEndUs, &error);
     const drift::TimeUs durationUs = rangeEndUs - rangeStartUs;
     if (durationUs <= 0)
-        return false;
+        return std::unexpected(error);
 
     const int64_t totalFrames =
         qMax<int64_t>(1, std::llround(static_cast<double>(durationUs) * fpsValue / 1e6));
     const int64_t totalAudioSamples =
         qMax<int64_t>(0, std::llround(static_cast<double>(durationUs) * sampleRate / 1e6));
 
-    AVFormatContext *fmt = nullptr;
-    AVCodecContext *vctx = nullptr;
-    AVCodecContext *actx = nullptr;
+    drift::AvFormatOutputPtr fmt;
+    drift::AvCodecContextPtr vctx;
+    drift::AvCodecContextPtr actx;
     AVStream *vstream = nullptr;
     AVStream *astream = nullptr;
-    AVFrame *vframe = nullptr;
-    AVFrame *hwframe = nullptr;
-    AVFrame *aframe = nullptr;
-    AVPacket *pkt = nullptr;
-    AVBufferRef *hwDeviceCtx = nullptr;
-    SwsContext *sws = nullptr;
+    drift::AvFramePtr vframe;
+    drift::AvFramePtr hwframe;
+    drift::AvFramePtr aframe;
+    drift::AvPacketPtr pkt;
+    drift::AvBufferRefPtr hwDeviceCtx;
+    drift::SwsContextPtr sws;
     bool ok = false;
     bool cancelled = false;
     bool headerWritten = false;
     bool outputOpened = false;
-    QString error;
 
     // Encoded straight into the chosen path: a file handed over by the documents portal cannot be
     // renamed or replaced, so writing a sibling ".part" and moving it into place would strand the
     // result next to the file the user picked.
     const QByteArray outUtf8 = outputPath.toUtf8();
 
-    if (!sink)
-        avformat_alloc_output_context2(&fmt, nullptr, nullptr, outUtf8.constData());
+    AVFormatContext *rawFmt = nullptr;
+    if (!sink) {
+        avformat_alloc_output_context2(&rawFmt, nullptr, nullptr, outUtf8.constData());
+        fmt.reset(rawFmt);
+    }
     if (!fmt && !sink) {
         // Portal pickers hand back whatever name the user typed, extension or not; when there is
         // nothing to guess from, fall back to the container this codec pair asks for.
@@ -2240,7 +2292,8 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         const QByteArray muxer = container == QLatin1String("mkv")
                                      ? QByteArrayLiteral("matroska")
                                      : container.toUtf8();
-        avformat_alloc_output_context2(&fmt, nullptr, muxer.constData(), outUtf8.constData());
+        avformat_alloc_output_context2(&rawFmt, nullptr, muxer.constData(), outUtf8.constData());
+        fmt.reset(rawFmt);
     }
     if (!fmt && !sink) {
         error = QStringLiteral("Could not determine output format");
@@ -2255,16 +2308,16 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
 
     {
         if (!sink) {
-            vstream = avformat_new_stream(fmt, nullptr);
-            astream = avformat_new_stream(fmt, nullptr);
+            vstream = avformat_new_stream(fmt.get(), nullptr);
+            astream = avformat_new_stream(fmt.get(), nullptr);
             if (!vstream || !astream) {
                 error = QStringLiteral("Could not create output streams");
                 goto cleanup;
             }
         }
 
-        vctx = avcodec_alloc_context3(vcodec);
-        actx = sink ? nullptr : avcodec_alloc_context3(acodec);
+        vctx.reset(avcodec_alloc_context3(vcodec));
+        actx.reset(sink ? nullptr : avcodec_alloc_context3(acodec));
         if (!vctx || (!sink && !actx)) {
             error = QStringLiteral("Could not allocate encoders");
             goto cleanup;
@@ -2308,7 +2361,7 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                 goto cleanup;
             }
         } else {
-            applySdrBt709Tags(vctx);
+            applySdrBt709Tags(vctx.get());
         }
         if (sink || (fmt->oformat->flags & AVFMT_GLOBALHEADER))
             vctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
@@ -2322,23 +2375,29 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
             // that survives a host with no libva, where FFmpeg's stub asserts instead.
             // A codec id restored from settings can name an encoder this machine cannot run.
             const QByteArray hwDevice = encoderDeviceString(vdef->hw);
-            if (!drift::hwaccel::deviceAvailable(type, hwDevice)
-                || av_hwdevice_ctx_create(&hwDeviceCtx, type,
+            AVBufferRef *rawDevice = nullptr;
+            const bool deviceOk = drift::hwaccel::deviceAvailable(type, hwDevice)
+                && av_hwdevice_ctx_create(&rawDevice, type,
                                           hwDevice.isEmpty() ? nullptr : hwDevice.constData(),
                                           nullptr, 0)
-                    < 0) {
+                    >= 0;
+            hwDeviceCtx.reset(rawDevice);
+            if (!deviceOk) {
                 error = QStringLiteral("Could not create the %1 encoder device.")
                             .arg(QLatin1String(hwVendorName(vdef->hw)));
                 goto cleanup;
             }
-            vctx->hw_device_ctx = av_buffer_ref(hwDeviceCtx);
-            if (isHardwarePixelFormat(vctx->pix_fmt)
-                && !setupHwFrames(vctx, hwDeviceCtx, vctx->pix_fmt, outW, outH, &error))
-                goto cleanup;
+            vctx->hw_device_ctx = av_buffer_ref(hwDeviceCtx.get());
+            if (isHardwarePixelFormat(vctx->pix_fmt)) {
+                if (auto r = setupHwFrames(vctx.get(), hwDeviceCtx.get(), vctx->pix_fmt, outW, outH); !r) {
+                    error = r.error();
+                    goto cleanup;
+                }
+            }
         }
 
-        applyVideoRateControl(vctx, *vdef, settings);
-        applyVideoPreset(vctx, *vdef, settings);
+        applyVideoRateControl(vctx.get(), *vdef, settings);
+        applyVideoPreset(vctx.get(), *vdef, settings);
 
         // The regular MP4 H.264 preset must be playable by common Windows/media
         // decoders. Explicitly constrain x264 to 8-bit 4:2:0 High profile: relying
@@ -2357,7 +2416,7 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         }
 
         const AVSampleFormat audioFmt = sink ? AV_SAMPLE_FMT_NONE : pickSampleFmt(acodec);
-        if (actx) {
+        if (actx.get()) {
             actx->sample_fmt = audioFmt;
             actx->sample_rate = sampleRate;
             av_channel_layout_default(&actx->ch_layout, 2);
@@ -2368,7 +2427,7 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                 actx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         }
 
-        if (const int rc = avcodec_open2(vctx, vcodec, nullptr); rc < 0) {
+        if (const int rc = avcodec_open2(vctx.get(), vcodec, nullptr); rc < 0) {
             const QString details = QStringLiteral("%1: %2 (%3x%4, %5, %6 fps)")
                                         .arg(QString::fromUtf8(vcodec->name), avErrorText(rc))
                                         .arg(outW)
@@ -2383,6 +2442,10 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                 error = QStringLiteral("Could not open the %1 encoder. This device may not support "
                                        "this resolution, or another app is using the encoder.")
                             .arg(hwEncoderLabel(*vdef));
+            } else if (vdef->hw == HwBackend::Nvenc && !nvencEncoderOpens(vcodec)) {
+                error = QStringLiteral("Could not open the %1 encoder. The NVIDIA driver is too old, "
+                                       "or this GPU cannot encode this format.")
+                            .arg(hwEncoderLabel(*vdef));
             } else if (vdef->hw != HwBackend::None) {
                 error = QStringLiteral(
                             "Could not open the %1 encoder. Check that the GPU driver supports this "
@@ -2394,15 +2457,15 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
             error += QStringLiteral(" [%1]").arg(details);
             goto cleanup;
         }
-        if (actx) {
-            if (const int rc = avcodec_open2(actx, acodec, nullptr); rc < 0) {
+        if (actx.get()) {
+            if (const int rc = avcodec_open2(actx.get(), acodec, nullptr); rc < 0) {
                 error = QStringLiteral("Could not open the audio encoder [%1: %2]")
                             .arg(QString::fromUtf8(acodec->name), avErrorText(rc));
                 goto cleanup;
             }
 
-            if (avcodec_parameters_from_context(vstream->codecpar, vctx) < 0
-                || avcodec_parameters_from_context(astream->codecpar, actx) < 0) {
+            if (avcodec_parameters_from_context(vstream->codecpar, vctx.get()) < 0
+                || avcodec_parameters_from_context(astream->codecpar, actx.get()) < 0) {
                 error = QStringLiteral("Could not copy encoder stream parameters");
                 goto cleanup;
             }
@@ -2439,9 +2502,11 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         }
 
         if (fmt) {
+            if (settings.embedChapters)
+                attachChapters(fmt.get(), project, rangeStartUs, rangeEndUs);
             AVDictionary *muxOpts = nullptr;
             if (hdr) av_dict_set(&muxOpts, "movflags", "+write_colr", 0);
-            const int headerRc = avformat_write_header(fmt, &muxOpts);
+            const int headerRc = avformat_write_header(fmt.get(), &muxOpts);
             av_dict_free(&muxOpts);
             if (headerRc < 0) {
                 error = QStringLiteral("Could not write the file header");
@@ -2459,23 +2524,23 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         if (!hdr && !useGpuNv12) {
             // Lanczos when down/upscaling; bicubic is enough for a pure format convert.
             const int swsFlags = (canvasW != outW || canvasH != outH) ? SWS_LANCZOS : SWS_BICUBIC;
-            sws = sws_getContext(canvasW, canvasH, AV_PIX_FMT_RGBA, outW, outH, swPixFmt, swsFlags,
-                                 nullptr, nullptr, nullptr);
+            sws.reset(sws_getContext(canvasW, canvasH, AV_PIX_FMT_RGBA, outW, outH, swPixFmt, swsFlags,
+                                     nullptr, nullptr, nullptr));
             if (!sws) {
                 error = QStringLiteral("Could not create the scaler");
                 goto cleanup;
             }
-            if (!configureExportSws(sws)) {
+            if (!configureExportSws(sws.get())) {
                 error = QStringLiteral("Could not configure export colour conversion");
                 goto cleanup;
             }
         }
 
-        pkt = av_packet_alloc();
-        vframe = av_frame_alloc();
-        aframe = sink ? nullptr : av_frame_alloc();
+        pkt.reset(av_packet_alloc());
+        vframe.reset(av_frame_alloc());
+        aframe.reset(sink ? nullptr : av_frame_alloc());
         if (hwUpload)
-            hwframe = av_frame_alloc();
+            hwframe.reset(av_frame_alloc());
         if (!pkt || !vframe || (!sink && !aframe) || (hwUpload && !hwframe)) {
             error = QStringLiteral("Out of memory");
             goto cleanup;
@@ -2484,17 +2549,17 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         vframe->format = swPixFmt;
         vframe->width = outW;
         vframe->height = outH;
-        if (av_frame_get_buffer(vframe, 32) < 0) {
+        if (av_frame_get_buffer(vframe.get(), 32) < 0) {
             error = QStringLiteral("Could not allocate the video frame");
             goto cleanup;
         }
 
-        if (aframe) {
+        if (aframe.get()) {
             aframe->format = audioFmt;
             aframe->sample_rate = sampleRate;
             av_channel_layout_copy(&aframe->ch_layout, &actx->ch_layout);
             aframe->nb_samples = frameSize;
-            if (av_frame_get_buffer(aframe, 0) < 0) {
+            if (av_frame_get_buffer(aframe.get(), 0) < 0) {
                 error = QStringLiteral("Could not allocate the audio frame");
                 goto cleanup;
             }
@@ -2532,30 +2597,34 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
 
         auto flushAudioFrames = [&](bool drainAll) -> bool {
             while (static_cast<int64_t>(audioBuffer.size()) >= static_cast<int64_t>(frameSize) * 2) {
-                if (av_frame_make_writable(aframe) < 0) {
+                if (av_frame_make_writable(aframe.get()) < 0) {
                     error = QStringLiteral("Audio frame not writable");
                     return false;
                 }
                 aframe->nb_samples = frameSize;
-                fillAudioFrame(aframe, audioFmt, audioBuffer.data(), frameSize);
+                fillAudioFrame(aframe.get(), audioFmt, audioBuffer.data(), frameSize);
                 aframe->pts = audioPts;
                 audioPts += frameSize;
-                if (!encodeWriteFrame(fmt, actx, astream, aframe, pkt, &error))
+                if (auto r = encodeWriteFrame(fmt.get(), actx.get(), astream, aframe.get(), pkt.get()); !r) {
+                    error = r.error();
                     return false;
+                }
                 audioBuffer.erase(audioBuffer.begin(), audioBuffer.begin() + frameSize * 2);
             }
             if (drainAll && !audioBuffer.empty()) {
                 const int remaining = static_cast<int>(audioBuffer.size() / 2);
-                if (av_frame_make_writable(aframe) < 0) {
+                if (av_frame_make_writable(aframe.get()) < 0) {
                     error = QStringLiteral("Audio frame not writable");
                     return false;
                 }
                 aframe->nb_samples = remaining;
-                fillAudioFrame(aframe, audioFmt, audioBuffer.data(), remaining);
+                fillAudioFrame(aframe.get(), audioFmt, audioBuffer.data(), remaining);
                 aframe->pts = audioPts;
                 audioPts += remaining;
-                if (!encodeWriteFrame(fmt, actx, astream, aframe, pkt, &error))
+                if (auto r = encodeWriteFrame(fmt.get(), actx.get(), astream, aframe.get(), pkt.get()); !r) {
+                    error = r.error();
                     return false;
+                }
                 audioBuffer.clear();
             }
             return true;
@@ -2567,27 +2636,29 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
         auto sendVideoAndAudio = [&](int64_t pts, AVFrame *ready = nullptr) -> bool {
             AVFrame *encodeFrame = ready;
             if (!encodeFrame) {
-                if (!hdr) applySdrBt709Tags(vframe);
+                if (!hdr) applySdrBt709Tags(vframe.get());
                 vframe->pts = pts;
                 if (hdr) vframe->duration = 1;
-                encodeFrame = vframe;
+                encodeFrame = vframe.get();
                 if (hwUpload) {
-                    av_frame_unref(hwframe);
-                    if (av_hwframe_get_buffer(vctx->hw_frames_ctx, hwframe, 0) < 0) {
+                    av_frame_unref(hwframe.get());
+                    if (av_hwframe_get_buffer(vctx->hw_frames_ctx, hwframe.get(), 0) < 0) {
                         error = QStringLiteral("Could not allocate a hardware frame");
                         return false;
                     }
-                    if (av_hwframe_transfer_data(hwframe, vframe, 0) < 0) {
+                    if (av_hwframe_transfer_data(hwframe.get(), vframe.get(), 0) < 0) {
                         error = QStringLiteral("Could not upload a frame to the encoder");
                         return false;
                     }
-                    applySdrBt709Tags(hwframe);
+                    applySdrBt709Tags(hwframe.get());
                     hwframe->pts = pts;
-                    encodeFrame = hwframe;
+                    encodeFrame = hwframe.get();
                 }
             }
-            if (!encodeWriteFrame(fmt, vctx, vstream, encodeFrame, pkt, &error, sink))
+            if (auto r = encodeWriteFrame(fmt.get(), vctx.get(), vstream, encodeFrame, pkt.get(), sink); !r) {
+                error = r.error();
                 return false;
+            }
             if (sink)
                 return true;
 
@@ -2619,6 +2690,8 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
             std::llround(2.0 * 1e6 * frameRate.den / frameRate.num));
         composeOptions.useBakes = !hdr && settings.useBakes;
         composeOptions.exporting = true;
+        composeOptions.frameDurationUs = static_cast<drift::TimeUs>(
+            std::llround(1e6 * frameRate.den / frameRate.num));
 
         std::vector<uint8_t> nv12Y;
         std::vector<uint8_t> nv12Uv;
@@ -2657,20 +2730,20 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
 
             bool packed = job.packed;
             if (cudaExport && packed) {
-                av_frame_unref(hwframe);
-                if (av_hwframe_get_buffer(vctx->hw_frames_ctx, hwframe, 0) < 0) {
+                av_frame_unref(hwframe.get());
+                if (av_hwframe_get_buffer(vctx->hw_frames_ctx, hwframe.get(), 0) < 0) {
                     error = QStringLiteral("Could not allocate a hardware frame");
                     return false;
                 }
-                if (GpuCompositor::finishExportNv12ToCuda(job.slot, hwframe)) {
-                    applySdrBt709Tags(hwframe);
+                if (GpuCompositor::finishExportNv12ToCuda(job.slot, hwframe.get())) {
+                    applySdrBt709Tags(hwframe.get());
                     hwframe->pts = job.pts;
-                    return sendVideoAndAudio(job.pts, hwframe);
+                    return sendVideoAndAudio(job.pts, hwframe.get());
                 }
                 // The planes were never packed for readback, so this frame has to be composed
                 // again the ordinary way rather than salvaged out of the PBO. Every frame after
                 // it is packed for readback from the start.
-                av_frame_unref(hwframe);
+                av_frame_unref(hwframe.get());
                 cudaExport = false;
                 GpuScene retry;
                 if (!compositor.buildSceneAt(job.timeUs, composeOptions, &retry)) {
@@ -2681,7 +2754,7 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                 packed = GpuCompositor::beginExportNv12(retry, outW, outH, job.slot);
             }
 
-            if (av_frame_make_writable(vframe) < 0) {
+            if (av_frame_make_writable(vframe.get()) < 0) {
                 error = QStringLiteral("Video frame not writable");
                 return false;
             }
@@ -2696,21 +2769,21 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                     mapped = GpuCompositor::finishExportNv12(job.slot, nv12Y.data(), outW,
                                                              nv12Uv.data(), outW, outW, outH);
                     if (mapped)
-                        nv12ToYuv420p(nv12Y.data(), outW, nv12Uv.data(), outW, vframe);
+                        nv12ToYuv420p(nv12Y.data(), outW, nv12Uv.data(), outW, vframe.get());
                 }
             }
             if (!mapped) {
                 if (vdef->hasAlpha)
-                    fillTransparentFrame(vframe);
+                    fillTransparentFrame(vframe.get());
                 else
-                    fillLimitedBlackFrame(vframe);
+                    fillLimitedBlackFrame(vframe.get());
             }
 
             return sendVideoAndAudio(job.pts);
         };
 
         for (int64_t i = 0; i < totalFrames; ++i) {
-            if (onProgress && !onProgress(static_cast<double>(i) / totalFrames)) {
+            if (onProgress && !onProgress(static_cast<double>(i) / static_cast<double>(totalFrames))) {
                 cancelled = true;
                 break;
             }
@@ -2722,11 +2795,11 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
                 drift::hdr::LinearRec2020Frame linear;
                 if (!compositor.compositeLinearRec2020At(t, composeOptions, linear, &error))
                     goto cleanup;
-                if (av_frame_make_writable(vframe) < 0) {
+                if (av_frame_make_writable(vframe.get()) < 0) {
                     error = QStringLiteral("HDR video frame not writable");
                     goto cleanup;
                 }
-                if (!drift::hdr::linearRec2020ToHdr420(linear, vframe, &error)
+                if (!drift::hdr::linearRec2020ToHdr420(linear, vframe.get(), &error)
                     || !sendVideoAndAudio(i))
                     goto cleanup;
                 continue;
@@ -2763,14 +2836,14 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
             if (img.width() != canvasW || img.height() != canvasH)
                 img = img.scaled(canvasW, canvasH, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
 
-            if (av_frame_make_writable(vframe) < 0) {
+            if (av_frame_make_writable(vframe.get()) < 0) {
                 error = QStringLiteral("Video frame not writable");
                 goto cleanup;
             }
             {
                 const uint8_t *srcData[4] = {img.constBits(), nullptr, nullptr, nullptr};
                 const int srcStride[4] = {static_cast<int>(img.bytesPerLine()), 0, 0, 0};
-                sws_scale(sws, srcData, srcStride, 0, canvasH, vframe->data, vframe->linesize);
+                sws_scale(sws.get(), srcData, srcStride, 0, canvasH, vframe->data, vframe->linesize);
             }
             if (!sendVideoAndAudio(i))
                 goto cleanup;
@@ -2798,52 +2871,47 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
 
         if (!cancelled) {
             if (sink) {
-                if (!encodeWriteFrame(nullptr, vctx, nullptr, nullptr, pkt, &error, sink))
+                if (auto r = encodeWriteFrame(nullptr, vctx.get(), nullptr, nullptr, pkt.get(), sink); !r) {
+                    error = r.error();
                     goto cleanup;
+                }
                 ok = true;
                 goto cleanup;
             }
             if (!flushAudioFrames(true))
                 goto cleanup;
-            if (!encodeWriteFrame(fmt, vctx, vstream, nullptr, pkt, &error))
+            if (auto r = encodeWriteFrame(fmt.get(), vctx.get(), vstream, nullptr, pkt.get()); !r) {
+                error = r.error();
                 goto cleanup;
-            if (!encodeWriteFrame(fmt, actx, astream, nullptr, pkt, &error))
+            }
+            if (auto r = encodeWriteFrame(fmt.get(), actx.get(), astream, nullptr, pkt.get()); !r) {
+                error = r.error();
                 goto cleanup;
-            if (av_write_trailer(fmt) < 0) {
+            }
+            if (av_write_trailer(fmt.get()) < 0) {
                 error = QStringLiteral("Could not finalize the file");
                 goto cleanup;
             }
             ok = true;
         } else if (sink) {
             // Frames the encoder already holds are still valid bake content.
-            encodeWriteFrame(nullptr, vctx, nullptr, nullptr, pkt, &error, sink);
+            if (auto r = encodeWriteFrame(nullptr, vctx.get(), nullptr, nullptr, pkt.get(), sink); !r)
+                error = r.error();
         }
     }
 
 cleanup:
-    if (sws)
-        sws_freeContext(sws);
-    if (hwframe)
-        av_frame_free(&hwframe);
-    if (vframe)
-        av_frame_free(&vframe);
-    if (aframe)
-        av_frame_free(&aframe);
-    if (pkt)
-        av_packet_free(&pkt);
-    if (vctx)
-        avcodec_free_context(&vctx);
-    if (actx)
-        avcodec_free_context(&actx);
-    if (hwDeviceCtx)
-        av_buffer_unref(&hwDeviceCtx);
-    if (fmt) {
-        if (headerWritten && !ok && fmt->pb)
-            av_write_trailer(fmt);
-        if (fmt->pb && !(fmt->oformat->flags & AVFMT_NOFILE))
-            avio_closep(&fmt->pb);
-        avformat_free_context(fmt);
-    }
+    sws.reset();
+    hwframe.reset();
+    vframe.reset();
+    aframe.reset();
+    pkt.reset();
+    vctx.reset();
+    actx.reset();
+    hwDeviceCtx.reset();
+    if (fmt && headerWritten && !ok && fmt->pb)
+        av_write_trailer(fmt.get());
+    fmt.reset();
 
     // A failed or cancelled run leaves a partial file at the destination. Best effort: the portal
     // may refuse the unlink, in which case the half-written file stays and the caller reports the
@@ -2851,31 +2919,24 @@ cleanup:
     if (!ok && outputOpened && QFile::exists(outputPath))
         QFile::remove(outputPath);
 
-    if (!ok && errorOut) {
-        *errorOut = cancelled ? QStringLiteral("Export cancelled")
-                              : (error.isEmpty() ? QStringLiteral("Export failed") : error);
-    }
-    return ok;
+    if (!ok)
+        return std::unexpected(cancelled ? QStringLiteral("Export cancelled")
+                                         : (error.isEmpty() ? QStringLiteral("Export failed") : error));
+    return {};
 }
 
-QUrl Exporter::publishToGallery(const QUrl &source, const QString &displayName, QString *errorOut)
+Expected<QUrl> Exporter::publishToGallery(const QUrl &source, const QString &displayName)
 {
 #ifdef Q_OS_ANDROID
     // The scoped insert below (RELATIVE_PATH + IS_PENDING) is API 29. Publishing on 28 would mean
     // WRITE_EXTERNAL_STORAGE and a raw path into the shared volume — a permission this app
     // deliberately never asks for, for one release of Android.
-    if (QNativeInterface::QAndroidApplication::sdkVersion() < 29) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Saving to the gallery needs Android 10 or newer");
-        return {};
-    }
+    if (QNativeInterface::QAndroidApplication::sdkVersion() < 29)
+        return std::unexpected(QStringLiteral("Saving to the gallery needs Android 10 or newer"));
 
     std::unique_ptr<QFile> encoded = AndroidUri::openForRead(source);
-    if (!encoded) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Could not read the exported file");
-        return {};
-    }
+    if (!encoded)
+        return std::unexpected(QStringLiteral("Could not read the exported file"));
 
     const QString mimeType =
         QMimeDatabase().mimeTypeForFile(displayName, QMimeDatabase::MatchExtension).name();
@@ -2892,11 +2953,8 @@ QUrl Exporter::publishToGallery(const QUrl &source, const QString &displayName, 
               : image ? "android/provider/MediaStore$Images$Media"
                       : "android/provider/MediaStore$Video$Media",
         "EXTERNAL_CONTENT_URI", "Landroid/net/Uri;");
-    if (!resolver.isValid() || !collection.isValid()) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Could not reach the media library");
-        return {};
-    }
+    if (!resolver.isValid() || !collection.isValid())
+        return std::unexpected(QStringLiteral("Could not reach the media library"));
 
     const auto putString = [](QJniObject &values, const char *key, const QString &value) {
         values.callMethod<void>("put", "(Ljava/lang/String;Ljava/lang/String;)V",
@@ -2926,11 +2984,8 @@ QUrl Exporter::publishToGallery(const QUrl &source, const QString &displayName, 
         collection.object(), values.object());
     QJniEnvironment env;
     env.checkAndClearExceptions();
-    if (!item.isValid()) {
-        if (errorOut)
-            *errorOut = QStringLiteral("Could not add the export to the media library");
-        return {};
-    }
+    if (!item.isValid())
+        return std::unexpected(QStringLiteral("Could not add the export to the media library"));
 
     // Written through the resolver's own stream rather than QFile: Qt's content file engine gates
     // on Context.checkUriPermission, which reports nothing for a MediaStore row this app owns
@@ -2981,13 +3036,10 @@ QUrl Exporter::publishToGallery(const QUrl &source, const QString &displayName, 
                               item.object(), static_cast<jstring>(nullptr),
                               static_cast<jobjectArray>(nullptr));
     env.checkAndClearExceptions();
-    if (errorOut)
-        *errorOut = QStringLiteral("Could not write the export to the media library");
-    return {};
+    return std::unexpected(QStringLiteral("Could not write the export to the media library"));
 #else
     Q_UNUSED(source);
     Q_UNUSED(displayName);
-    Q_UNUSED(errorOut);
-    return {};
+    return QUrl();
 #endif
 }

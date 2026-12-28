@@ -39,12 +39,13 @@ Popup {
             : []
         const out = []
         let lastCategory = ""
-        for (const e of entries) {
+        for (let i = 0; i < entries.length; ++i) {
+            const e = entries[i]
             if (q.length === 0 && e.category !== lastCategory) {
                 out.push({ header: true, label: e.category })
                 lastCategory = e.category
             }
-            out.push(e)
+            out.push(Object.assign({ header: false }, e))
         }
         rows = out
         highlighted = -1
@@ -172,7 +173,7 @@ Popup {
                     id: title
                     x: Theme.spacingLg + 8
                     y: row.modelData.header ? (parent.height - height) / 2 : Theme.spacingXs
-                    width: parent.width - 2 * Theme.spacingLg - 8 - categoryLabel.width - Theme.spacingSm
+                    width: parent.width - 2 * Theme.spacingLg - 8 - (categoryLabel.visible ? categoryLabel.width : 0) - Theme.spacingSm
                     text: row.modelData.label
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
@@ -188,7 +189,6 @@ Popup {
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.spacingLg
                     visible: !row.modelData.header
-                    width: visible ? implicitWidth : 0
                     text: row.modelData.category || ""
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeXs

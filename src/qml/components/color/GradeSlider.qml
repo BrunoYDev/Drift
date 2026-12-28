@@ -14,6 +14,8 @@ Item {
     property bool bipolar: true
     property var gradient: []
     property bool animated: false
+    // Control-surface target while learn mode is on, e.g. "color.exposure".
+    property string learnId: ""
     property int dragMoves: 0
     // Handle travel is warped by |p|^curvePower around defaultValue; only for symmetric ranges.
     property real curvePower: 1
@@ -53,7 +55,7 @@ Item {
 
     Timer {
         id: commitTimer
-        interval: Qt.styleHints.mouseDoubleClickInterval + 50
+        interval: Application.styleHints.mouseDoubleClickInterval + 50
         onTriggered: root.ended()
     }
 
@@ -98,7 +100,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.animated
             animated: true
-            tooltip: qsTr("Animated. Editing sets keyframes (needs Auto keyframes on).")
+            tooltip: qsTr("Animated. Editing sets a keyframe at the playhead.")
         }
 
         ThemedNumberField {
@@ -129,6 +131,12 @@ Item {
         stepSize: root.stepSize
         showValueTooltip: false
         lockWhilePlaying: root.animated
+
+        SurfaceLearnArea {
+            targetId: root.learnId
+            label: root.label
+            visible: root.learnId !== "" && EditorState.surfaces.learnMode
+        }
         valueFormatter: v => Number(v).toFixed(root.decimals)
 
         Binding on value {

@@ -91,7 +91,7 @@ PanelFrame {
         // (resolution/orientation) — same flow as dragging onto the timeline (see
         // TimelinePanel.qml/AndroidTimeline.qml). For a multi-selection, offer it from the
         // first asset that actually needs it, not always assetIds[0].
-        if (!ShellBridge.main || !ShellBridge.main.configureAndAddAsset) {
+        if (!ShellBridge.main) {
             runAdd()
             return
         }
@@ -181,7 +181,7 @@ PanelFrame {
 
     function requestRenameAsset(assetIndex) {
         const asset = AssetLibrary.assetAt(assetIndex)
-        if (!asset || Object.keys(asset).length === 0)
+        if (asset.id === "")
             return
         root.pendingRenameIndex = assetIndex
         assetRenameField.text = asset.name || ""
@@ -340,7 +340,7 @@ PanelFrame {
                 return true
             visited.add(id)
             const folder = BinFolderModel.folderById(id)
-            if (!folder || Object.keys(folder).length === 0)
+            if (folder.id === "")
                 break
             id = folder.parentId
         }
@@ -364,7 +364,7 @@ PanelFrame {
         while (id !== "" && !visited.has(id)) {
             visited.add(id)
             const folder = BinFolderModel.folderById(id)
-            if (!folder || Object.keys(folder).length === 0)
+            if (folder.id === "")
                 break
             names.unshift(folder.name)
             id = folder.parentId
@@ -387,7 +387,7 @@ PanelFrame {
         // change either). Reading undoAvailable is a cheap way to add that dependency: its
         // NOTIFY is undoStackChanged, which fires after every project edit including a rename.
         readonly property var folderOptions: {
-            void EditorState.undoAvailable
+            Reactive.dependsOn(EditorState.undoAvailable)
             const movingFolderId = root.pendingMoveFolderId
             const out = []
             if (movingFolderId !== "") {
@@ -620,7 +620,7 @@ PanelFrame {
     // leaves the project. The format follows the name the user picks, not the filter.
     function requestExportAsset(assetIndex) {
         const asset = AssetLibrary.assetAt(assetIndex)
-        if (!asset || asset.kind !== "image")
+        if (asset.id === "" || asset.kind !== "image")
             return
         var url = FileDialogs.saveFile(qsTr("Export Image"), [
             qsTr("PNG image (*.png)"),
@@ -637,7 +637,7 @@ PanelFrame {
     // Copies the file behind a bin row out to disk as is, no transcode.
     function requestSaveAssetAs(assetIndex) {
         const asset = AssetLibrary.assetAt(assetIndex)
-        if (!asset || !asset.path)
+        if (asset.id === "" || asset.path === "")
             return
         const fileName = asset.path.substring(asset.path.lastIndexOf("/") + 1)
         const dot = fileName.lastIndexOf(".")
@@ -736,6 +736,44 @@ PanelFrame {
             Toasts.error(qsTr("Couldn’t import that folder."))
     }
 
+    // The default microphone, or empty when there is none. A screen recording with no sound is
+    // almost never what someone recording a tutorial wanted, so one is chosen rather than asked
+    // for; which device, and whether to record at all, is a Settings matter.
+    function defaultAudioInputId() {
+        const inputs = EditorState.capture.audioInputs()
+        for (let i = 0; i < inputs.length; i++) {
+            if (inputs[i].isDefault)
+                return inputs[i].id
+        }
+        return inputs.length > 0 ? inputs[0].id : ""
+    }
+
+    function recordScreen(systemAudio) {
+        // No screen picker of our own: on Wayland the compositor shows its share dialog and
+        // ignores anything we nominated, so asking first would make the user choose twice.
+        const mic = systemAudio ? "" : root.defaultAudioInputId()
+        if (!EditorState.capture.recordScreen(mic, 30, systemAudio === true))
+            return
+        if (EditorState.capture.platformChoosesScreen())
+            Toasts.info(qsTr("Choose what to share in the dialog your desktop shows."))
+    }
+
+    function recordCamera() {
+        EditorState.capture.recordCamera("", root.defaultAudioInputId(), 30)
+    }
+
+    readonly property string recordingClock: {
+        const total = Math.floor(EditorState.capture.recordedSeconds)
+        const minutes = Math.floor(total / 60)
+        const seconds = total % 60
+        return qsTr("%1:%2").arg(minutes).arg(seconds < 10 ? "0" + seconds : "" + seconds)
+    }
+
+    Connections {
+        target: EditorState.capture
+        function onFailed(message) { Toasts.error(message) }
+    }
+
     function collectMedia() {
         var url = FileDialogs.openDirectory(qsTr("Collect Media to Folder"))
         if (!url || url.toString() === "")
@@ -780,7 +818,8 @@ PanelFrame {
 
     function assetVisible(kind) {
         const tabId = tabsModel.get(activeTab).tabId
-        if (tabId === "text" || tabId === "subtitles" || tabId === "speech" || tabId === "stickers" || tabId === "shapes"
+        if (tabId === "text" || tabId === "subtitles" || tabId === "captions" || tabId === "speech" || tabId === "stickers" || tabId === "shapes"
+                || tabId === "generators" || tabId === "scenes3d"
                 || tabId === "effects" || tabId === "templates" || tabId === "adjustment"
                 || tabId === "sounds" || tabId === "transitions" || tabId === "masks"
                 || tabId === "scenes")
@@ -795,9 +834,12 @@ PanelFrame {
         "media": qsTr("Media"),
         "text": qsTr("Text"),
         "subtitles": qsTr("Subtitles"),
+        "captions": qsTr("Captions"),
         "speech": qsTr("Speech"),
         "stickers": qsTr("Stickers"),
         "shapes": qsTr("Shapes"),
+        "generators": qsTr("Generators"),
+        "scenes3d": qsTr("3D scenes"),
         "scenes": qsTr("Scenes"),
         "masks": qsTr("Masks"),
         "effects": qsTr("Effects"),
@@ -810,9 +852,12 @@ PanelFrame {
         "media": qsTr("Your imported video, audio and images. Drag them onto the timeline."),
         "text": qsTr("Titles and captions with ready-made styles."),
         "subtitles": qsTr("Generate captions from speech, or import a subtitle file."),
+        "captions": qsTr("Animated caption styles for the selected subtitle clip."),
         "speech": qsTr("Turn text into a voiceover, or clone a voice."),
         "stickers": qsTr("Emoji and stickers to place over your video."),
         "shapes": qsTr("Shapes and arrows for callouts and backgrounds."),
+        "generators": qsTr("Solid colours, gradients, noise, test patterns, countdowns and particle effects."),
+        "scenes3d": qsTr("Animated 3D backgrounds and shapes, ready to adjust."),
         "scenes": qsTr("Find the cuts in a long clip so you can jump to each scene."),
         "masks": qsTr("Show only part of a clip, or cut a subject out of its background."),
         "effects": qsTr("Looks, glitches, blurs and more. Click one to apply it."),
@@ -829,9 +874,12 @@ PanelFrame {
         ListElement { tabId: "media"; icon: 0; separatorAfter: true }
         ListElement { tabId: "text"; icon: 1; separatorAfter: false }
         ListElement { tabId: "subtitles"; icon: 2; separatorAfter: false }
+        ListElement { tabId: "captions"; icon: 15; separatorAfter: false }
         ListElement { tabId: "speech"; icon: 13; separatorAfter: false }
         ListElement { tabId: "stickers"; icon: 3; separatorAfter: false }
         ListElement { tabId: "shapes"; icon: 4; separatorAfter: false }
+        ListElement { tabId: "generators"; icon: 14; separatorAfter: false }
+        ListElement { tabId: "scenes3d"; icon: 16; separatorAfter: false }
         ListElement { tabId: "masks"; icon: 11; separatorAfter: true }
         ListElement { tabId: "scenes"; icon: 10; separatorAfter: true }
         ListElement { tabId: "effects"; icon: 5; separatorAfter: false }
@@ -853,7 +901,10 @@ PanelFrame {
         Theme.icons.listVideo,
         Theme.icons.mask,
         Theme.icons.store,
-        Theme.icons.micVocal
+        Theme.icons.micVocal,
+        Theme.icons.asterism,
+        Theme.icons.sparkles,
+        Theme.icons.box
     ]
     property int activeTab: locked ? tabIndexOf(lockedTab) : tabIndexOf(LayoutMemory.layoutString("assets/tab", "media"))
     readonly property string currentTabId: tabsModel.get(activeTab).tabId
@@ -988,7 +1039,7 @@ PanelFrame {
                 id: assetsHeader
                 readonly property string tabId: tabsModel.get(root.activeTab).tabId
                 readonly property bool hasActions: kindsForTab(tabId).length > 0
-                readonly property bool searchBarTab: ["text", "stickers", "shapes", "effects", "templates",
+                readonly property bool searchBarTab: ["text", "stickers", "shapes", "generators", "scenes3d", "effects", "templates",
                                                       "transitions", "sounds"].indexOf(tabId) >= 0
                 width: parent.width
                 height: (searchBarTab && !root.locked) || (root.sheetMode && (!hasActions || Theme.phone)) ? 0 : Theme.panelHeaderHeight
@@ -1002,6 +1053,78 @@ PanelFrame {
                 onImportFilesRequested: root.importMedia()
                 onImportFolderRequested: root.importFolder()
                 onCollectMediaRequested: root.collectMedia()
+                onRecordScreenRequested: root.recordScreen(false)
+                onRecordScreenWithSystemAudioRequested: root.recordScreen(true)
+                onRecordCameraRequested: root.recordCamera()
+            }
+
+            // While a recording runs there is nothing else on screen to say so — the window can be
+            // behind whatever is being recorded — so this is also the only place to stop it from.
+            Rectangle {
+                id: recordingBar
+                width: parent.width
+                height: EditorState.capture.recording ? Theme.controlHeight + Theme.spacingSm * 2 : 0
+                visible: height > 0
+                clip: true
+                color: Theme.c.captureBar.background
+
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: Theme.c.captureBar.borderWidth
+                    color: Theme.c.captureBar.border
+                }
+
+                Row {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: Theme.pagePadding
+                    anchors.rightMargin: Theme.pagePadding
+                    spacing: Theme.spacingSm
+
+                    IconGlyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        glyph: Theme.icons.circle
+                        iconSize: Theme.iconSizeSm
+                        iconColor: Theme.c.captureBar.indicator
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(0, parent.width - Theme.iconSizeSm - stopRecording.width
+                                           - discardRecording.width - Theme.spacingSm * 3)
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        // The status carries the portal's "waiting for you to choose" as well as
+                        // plain recording, so it is shown rather than a fixed label.
+                        text: EditorState.capture.status.length > 0
+                              ? qsTr("%1 — %2").arg(EditorState.capture.status)
+                                               .arg(root.recordingClock)
+                              : root.recordingClock
+                        color: Theme.c.captureBar.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeXs
+                    }
+
+                    ThemedButton {
+                        id: stopRecording
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Stop")
+                        variant: "secondary"
+                        glyph: Theme.icons.square
+                        onClicked: EditorState.capture.stop()
+                    }
+
+                    ThemedButton {
+                        id: discardRecording
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Discard")
+                        variant: "ghost"
+                        glyph: Theme.icons.trash
+                        onClicked: EditorState.capture.cancel()
+                    }
+                }
             }
 
             EmojiPicker {
@@ -1047,6 +1170,18 @@ PanelFrame {
                     SubtitlesTab {
                         onAdded: root.addCompleted()
                     }
+                }
+            }
+
+            Loader {
+                active: root.currentTabId === "captions"
+                visible: active
+                width: parent.width
+                height: parent.height - assetsHeader.height
+                clip: true
+                opacity: root.tabOpacity
+                sourceComponent: Component {
+                    CaptionStyleGallery { }
                 }
             }
 
@@ -1110,6 +1245,40 @@ PanelFrame {
                         Component.onCompleted: root.restoreBrowserTab(this, "shapes")
                         onSearchTextChanged: root.rememberTab("shapes", "search", searchText)
                         onActiveCategoryChanged: root.rememberTab("shapes", "category", activeCategory)
+                    }
+                }
+            }
+
+            Loader {
+                active: root.currentTabId === "generators"
+                visible: active
+                width: parent.width
+                height: parent.height - assetsHeader.height
+                clip: true
+                opacity: root.tabOpacity
+                sourceComponent: Component {
+                    GeneratorsTab {
+                        onAdded: root.addCompleted()
+                        Component.onCompleted: root.restoreBrowserTab(this, "generators")
+                        onSearchTextChanged: root.rememberTab("generators", "search", searchText)
+                        onActiveCategoryChanged: root.rememberTab("generators", "category", activeCategory)
+                    }
+                }
+            }
+
+            Loader {
+                active: root.currentTabId === "scenes3d"
+                visible: active
+                width: parent.width
+                height: parent.height - assetsHeader.height
+                clip: true
+                opacity: root.tabOpacity
+                sourceComponent: Component {
+                    SceneTemplatesTab {
+                        onAdded: root.addCompleted()
+                        Component.onCompleted: root.restoreBrowserTab(this, "scenes3d")
+                        onSearchTextChanged: root.rememberTab("scenes3d", "search", searchText)
+                        onActiveCategoryChanged: root.rememberTab("scenes3d", "category", activeCategory)
                     }
                 }
             }
@@ -1212,7 +1381,7 @@ PanelFrame {
                         importing: root.importing
                         assetVisibleFn: function(kind) { return root.assetVisible(kind) }
                         onPreviewRequested: (assetIndex) => {
-                            if (ShellBridge.main && ShellBridge.main.openMediaPreview)
+                            if (ShellBridge.main)
                                 ShellBridge.main.openMediaPreview(assetIndex)
                         }
                         onAddToTimelineRequested: (assetIds) => root.requestAddToTimeline(assetIds)

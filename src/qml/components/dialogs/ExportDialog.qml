@@ -38,7 +38,14 @@ ThemedDialog {
     property bool exportWorkAreaOnly: false
     property bool useBakes: true
     readonly property bool hdrProject: { void EditorState.tracksRevision; return EditorState.projectFile.projectIsHdr() }
+    property bool embedChapters: true
     property var staleBakes: []
+    // The timeline to render: "" is the main one. The open timeline's work area and the main
+    // timeline's bakes only apply to those timelines.
+    property string sequenceId: ""
+    property var timelineChoices: []
+    readonly property bool exportsOpenTimeline: sequenceId === EditorState.activeSequenceId
+    readonly property bool exportsMainTimeline: sequenceId === ""
 
     // Export frame rate. fpsNum 0 means "follow the project fps". Rational so the
     // NTSC rates (30000/1001 and friends) survive the round-trip.
@@ -124,7 +131,7 @@ ThemedDialog {
         if (entry.id === "custom") {
             // Keep whatever rate was showing; only fall back when following the project.
             if (!(fpsNum > 0)) {
-                fpsNum = EditorState.projectFile.projectFps()
+                fpsNum = EditorState.projectFile.projectFps
                 fpsDen = 1
             }
         } else {
@@ -167,8 +174,7 @@ ThemedDialog {
     function applyVideoCodecDefaults(codec) {
         if (!codec)
             return
-        if (codec.defaultCrf !== undefined)
-            crf = codec.defaultCrf
+        crf = codec.defaultCrf
         if (codec.defaultPreset)
             videoPreset = codec.defaultPreset
         if (codec.lossless)
@@ -214,12 +220,12 @@ ThemedDialog {
         }
         scaleOptions = EditorState.exportScaleOptions()
         frameRateOptions = EditorState.exportFrameRateOptions()
+        timelineChoices = EditorState.exportTimelineChoices()
+        sequenceId = EditorState.activeSequenceId
 
         var defaults = EditorState.exportDefaultSettings()
         var remembered = EditorState.lastExportSettings()
-        var hasRemembered = !!(remembered
-                               && (remembered.scaleId || remembered.videoCodecId
-                                   || remembered.audioCodecId || remembered.gifExport))
+        var hasRemembered = EditorState.hasLastExportSettings()
         var src = hasRemembered ? remembered : defaults
 
         // Always open on Video unless the last export was audio-only or GIF.
@@ -252,8 +258,8 @@ ThemedDialog {
         }
         syncAudioBitrateChoice()
 
-        var restoredNum = (src.fpsNum !== undefined && src.fpsNum !== null) ? src.fpsNum : 0
-        var restoredDen = (src.fpsDen !== undefined && src.fpsDen !== null) ? src.fpsDen : 1
+        var restoredNum = src.fpsNum
+        var restoredDen = src.fpsDen
         if (!(restoredNum > 0) || !(restoredDen > 0)) {
             restoredNum = 0
             restoredDen = 1
@@ -267,8 +273,9 @@ ThemedDialog {
         advancedOpen = false
         exportWorkAreaOnly = EditorState.workAreaActive
                 && (remembered.exportWorkAreaOnly === true)
+        embedChapters = remembered.embedChapters
 
-        var meta = EditorState.projectFile.projectMetadata || {}
+        var meta = EditorState.projectFile.projectMetadata
         tagTitleField.text = meta.title || EditorState.projectFile.projectName || ""
         tagArtistField.text = meta.author || ""
         tagAlbumField.text = ""
@@ -280,10 +287,6 @@ ThemedDialog {
                 if (scaleOptions[i].id === src.scaleId) {
                     scaleId = scaleOptions[i].id
                     targetHeight = scaleOptions[i].targetHeight
-                    // Keep the remembered bitrate when Advanced was customized; otherwise use
-                    // the chip's suggested bitrate for that scale.
-                    if (src.videoBitrateKbps === undefined || src.videoBitrateKbps === null)
-                        videoBitrateKbps = scaleOptions[i].videoBitrateKbps || videoBitrateKbps
                     restoredScale = true
                     break
                 }
@@ -316,6 +319,7 @@ ThemedDialog {
     }
 
     function syncComboIndices() {
+        timelineCombo.currentIndex = Math.max(0, timelineCombo.indexOfValue(sequenceId))
         if (frameRateCombo)
             frameRateCombo.currentIndex = Math.max(0, frameRateCombo.indexOfValue(frameRateId))
         if (gifFrameRateCombo)
@@ -354,8 +358,10 @@ ThemedDialog {
             "audioBitrateKbps": audioBitrateKbps,
             "audioOnly": isAudioOnly,
             "gifExport": isGifExport,
-            "exportWorkAreaOnly": exportWorkAreaOnly && EditorState.workAreaActive,
-            "bakes": useBakes ? "all" : "none"
+            "exportWorkAreaOnly": exportWorkAreaOnly && EditorState.workAreaActive && exportsOpenTimeline,
+            "bakes": useBakes ? "all" : "none",
+            "embedChapters": embedChapters && !isGifExport,
+            "sequenceId": sequenceId
         }
         if (s.exportWorkAreaOnly) {
             s.startUs = Math.round(EditorState.workAreaInSeconds * 1000000)
@@ -374,13 +380,28 @@ ThemedDialog {
         return s
     }
 
+    // `next` runs once the 3D scene code the export needs may run; "Not now" drops it.
+    property var sceneCodeNext: null
+    function withSceneCode(next) {
+        if (EditorState.exportNeedsSceneCode(buildSettings())) {
+            sceneCodeNext = next
+            sceneCodeDialog.open()
+            return
+        }
+        next()
+    }
+
     onAccepted: {
         if (hdrProject && !isAudioOnly && (!currentVideoCodec.available || isGifExport)) {
             Toasts.info(qsTr("Select an available HEVC Main 10 encoder for HDR10."))
             return
         }
-        if (useBakes && !isAudioOnly && !isGifExport) {
-            const wholeRange = !(exportWorkAreaOnly && EditorState.workAreaActive)
+        withSceneCode(checkBakes)
+    }
+
+    function checkBakes() {
+        if (useBakes && exportsMainTimeline && !isAudioOnly && !isGifExport) {
+            const wholeRange = !(exportWorkAreaOnly && EditorState.workAreaActive && exportsOpenTimeline)
             staleBakes = EditorState.bakes.staleBakesIn(
                 wholeRange ? 0 : EditorState.workAreaInSeconds,
                 wholeRange ? EditorState.durationSeconds : EditorState.workAreaOutSeconds)
@@ -392,7 +413,7 @@ ThemedDialog {
         startExport("all")
     }
 
-    function startExport(bakeMode) {
+    function pickOutput() {
         var container = isGifExport ? "gif"
                 : isAudioOnly
                   ? EditorState.exportPreferredAudioOnlyContainer(audioCodecId)
@@ -405,9 +426,13 @@ ThemedDialog {
         var suggestedName = Qt.platform.os === "android"
                 ? EditorState.projectFile.projectName + " " + Qt.formatDateTime(new Date(), "yyyyMMdd_HHmmss")
                 : EditorState.projectFile.projectName
-        var url = FileDialogs.saveFile(dialogTitle, filters,
-                                       suggestedName, suffix,
-                                       EditorState.lastExportFolder())
+        return FileDialogs.saveFile(dialogTitle, filters,
+                                    suggestedName, suffix,
+                                    EditorState.lastExportFolder())
+    }
+
+    function startExport(bakeMode) {
+        var url = pickOutput()
         if (url != "") {
             const settings = buildSettings()
             settings.bakes = useBakes ? bakeMode : "none"
@@ -415,6 +440,92 @@ ThemedDialog {
             Toasts.info(qsTr("Export started…"))
         } else {
             Toasts.info(qsTr("Export cancelled."))
+        }
+    }
+
+    // Queued renders use the editor's frozen copy of the project, so the dialog can close at once.
+    function queueExport(target) {
+        var url = pickOutput()
+        if (url == "")
+            return
+        const jobId = RenderQueue.addCurrent(url, buildSettings(), target)
+        if (jobId === "")
+            return
+        Toasts.info(target === "farm" ? qsTr("Sent to the render farm")
+                    : RenderQueue.autoStart ? qsTr("Added to the render queue")
+                    : qsTr("Added to the render queue. Press Start there to render it."))
+        root.close()
+    }
+
+    function queueChapters(target) {
+        const dirUrl = FileDialogs.openDirectory(qsTr("Choose folder for chapter clips"),
+                                                 EditorState.lastExportFolder())
+        if (!dirUrl || dirUrl.toString().length === 0)
+            return
+        const res = RenderQueue.addChapterBatch(dirUrl, buildSettings(), target)
+        if (res.error && res.error.length > 0) {
+            Toasts.warning(res.error)
+            return
+        }
+        Toasts.info(qsTr("Queued %n chapter(s) to the render queue", "", res.queued))
+        root.close()
+    }
+
+    readonly property bool queueAvailable: Qt.platform.os !== "android" && Qt.platform.os !== "wasm"
+    extraButtons: {
+        if (!queueAvailable)
+            return []
+        const buttons = [{ id: "queue", text: qsTr("Add to queue") }]
+        if (EditorState.bookmarks.length > 0)
+            buttons.push({ id: "queue_chapters", text: qsTr("Queue chapters…") })
+        if (RenderFarm.running)
+            buttons.push({ id: "farm", text: qsTr("Send to farm") })
+        return buttons
+    }
+    onExtraClicked: (id) => {
+        if (id === "queue_chapters")
+            withSceneCode(() => queueChapters("local"))
+        else
+            withSceneCode(() => queueExport(id === "farm" ? "farm" : "local"))
+    }
+
+    ThemedDialog {
+        id: sceneCodeDialog
+        title: qsTr("3D scenes are waiting for permission")
+        preferredWidth: Theme.dialogWidthSm
+        showFooter: false
+        acceptOnReturn: false
+
+        contentItem: Column {
+            width: parent ? parent.width : Theme.dialogWidthSm
+            spacing: Theme.spacingXl
+
+            ThemedLabel {
+                width: parent.width
+                size: "sm"
+                tone: "default"
+                text: qsTr("This project contains 3D scene code that hasn’t run on this device, and the export would miss those scenes. Run it only if you trust where the project came from.")
+            }
+
+            Flow {
+                width: parent.width
+                spacing: Theme.spacingMd
+
+                ThemedButton {
+                    variant: "primary"
+                    text: qsTr("Run scene code")
+                    onClicked: {
+                        sceneCodeDialog.close()
+                        EditorState.projectFile.acceptSceneCode()
+                        root.sceneCodeNext()
+                    }
+                }
+                ThemedButton {
+                    variant: "ghost"
+                    text: qsTr("Not now")
+                    onClicked: sceneCodeDialog.close()
+                }
+            }
         }
     }
 
@@ -500,11 +611,45 @@ ThemedDialog {
 
             ExportDialogModeBar { dialog: root }
 
-            ExportDialogWorkAreaCheck { dialog: root }
+            Column {
+                width: parent.width
+                spacing: Theme.spacingSm
+                visible: root.timelineChoices.length > 1
+
+                ThemedLabel {
+                    text: qsTr("Timeline")
+                }
+
+                ThemedComboBox {
+                    id: timelineCombo
+                    width: parent.width
+                    textRole: "name"
+                    valueRole: "id"
+                    model: root.timelineChoices
+                    onActivated: function (index) {
+                        root.sequenceId = root.timelineChoices[index].id
+                    }
+                }
+            }
+
+            ExportDialogWorkAreaCheck {
+                dialog: root
+                enabled: root.exportsOpenTimeline
+            }
+
+            ThemedCheckBox {
+                width: parent.width
+                visible: !root.isGifExport && EditorState.bookmarks.length > 0
+                text: qsTr("Embed %n bookmark(s) as chapters", "", EditorState.bookmarks.length)
+                checked: root.embedChapters
+                tooltip: qsTr("Write timeline bookmarks into the exported file as container chapters")
+                onToggled: root.embedChapters = checked
+            }
 
             ThemedCheckBox {
                 width: parent.width
                 visible: !root.hdrProject && root.exportMode === "video" && EditorState.bakes.bakes.length > 0
+                enabled: root.exportsMainTimeline
                 text: qsTr("Use pre-rendered sections")
                 checked: root.useBakes
                 tooltip: qsTr("Read pre-rendered ranges instead of compositing them again")

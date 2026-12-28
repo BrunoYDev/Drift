@@ -23,7 +23,9 @@ TrackType trackTypeFromString(const QString &type);
 // seen through. Unlike AllBelow it never snapshots or flattens the canvas — it contributes a
 // matrix and nothing else — and unlike Range it covers no span, because a scene has one viewer.
 // There is at most one of these per sequence; normalizeCameraLayers enforces that.
-enum class AdjustmentScope { AllBelow, ParentTrack, Range, Camera };
+// Light holds the scene's Light and Environment clips, which light the 3D content of the whole sequence. Like the
+// camera it covers no span, but lights add up, so a sequence may have several of these tracks.
+enum class AdjustmentScope { AllBelow, ParentTrack, Range, Camera, Light };
 
 QString adjustmentScopeToString(AdjustmentScope scope);
 AdjustmentScope adjustmentScopeFromString(const QString &scope);
@@ -50,6 +52,8 @@ struct Track
     // Shown and heard while editing, but never exported (a review lane: a VO script to read along,
     // notes). Export and composite flattening render Project::exportView, which drops it.
     bool excludeFromExport = false;
+    // Set on a track a project-folder script created; see Clip::generatedBy.
+    QString generatedBy;
     double volume = 1.0;
     double pan = 0.0;
     // view-only, video tracks: how clips draw. Video = filmstrip only, Both = filmstrip with a
@@ -76,8 +80,8 @@ struct Track
 
     bool allowsClipType(ClipType clipType) const;
     // allowsClipType plus the adjustment kind: a Range track holds Transform clips and nothing
-    // else, a Camera track holds Camera clips and nothing else, and neither kind lives anywhere
-    // but on its own sort of track.
+    // else, a Camera track holds Camera clips and nothing else, a Light track the same for Light
+    // and Environment clips, and none of these kinds lives anywhere but on its own sort of track.
     bool acceptsClip(const Clip &clip) const;
 
     bool isAdjustment() const { return type == TrackType::Adjustment; }
@@ -95,13 +99,17 @@ struct Track
     {
         return type == TrackType::Adjustment && adjustmentScope == AdjustmentScope::Camera;
     }
+    bool isLightLayer() const
+    {
+        return type == TrackType::Adjustment && adjustmentScope == AdjustmentScope::Light;
+    }
 };
 
-// What a track's number counts among: its type, with transform layers counted apart from other
-// adjustment tracks. Empty for nested lanes and the camera layer, whose labels have no number.
+// What a track's number counts among: its type, with transform and light layers each counted apart
+// from other adjustment tracks. Empty for nested lanes and the camera layer, whose labels have no number.
 QString trackNumberKind(const Track &track);
 
-// The track's name, else its default label in English ("Video 2", "Transform 1", "Camera", or a
+// The track's name, else its default label in English ("Video 2", "Transform 1", "Light 1", "Camera", or a
 // nested lane's "Effects" / "Audio FX" / "Mask"), as the timeline shows it. For replies to agents; the UI builds the same label translated.
 QString trackDefaultLabel(const Track &track);
 

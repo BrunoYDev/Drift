@@ -486,11 +486,10 @@ void TestHdrMetadata::exporterRejectsHdrProjectWithoutSilentSdrFallback()
     hdrProject.setColorMode(ProjectColorMode::Hdr10Pq);
 
     ExportSettings settings = Exporter::defaultSettings();
-    QString error;
-    const bool ok = Exporter::run(hdrProject, settings, outPath, &error);
-    QVERIFY(!ok);
-    QVERIFY(!error.isEmpty());
-    QVERIFY(error.contains(QStringLiteral("HDR10"), Qt::CaseInsensitive));
+    const auto result = Exporter::run(hdrProject, settings, outPath);
+    QVERIFY(!result);
+    QVERIFY(!result.error().isEmpty());
+    QVERIFY(result.error().contains(QStringLiteral("HDR10"), Qt::CaseInsensitive));
     QVERIFY(!QFile::exists(outPath));
 }
 

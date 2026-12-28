@@ -108,12 +108,12 @@ void TestHdrExport::rejectsUnsupported()
     Project p=makeProject(QStringLiteral("not-opened.mkv"),320,256);
     ExportSettings s; s.videoCodecId=QStringLiteral("h264");
     const QString path=d.filePath(QStringLiteral("blocked.mp4"));
-    QString err; QVERIFY(!Exporter::run(p,s,path,&err)); QVERIFY(err.contains("HEVC Main 10"));
+    const auto rejected = Exporter::run(p,s,path); QVERIFY(!rejected); QVERIFY(rejected.error().contains("HEVC Main 10"));
     QVERIFY(!QFileInfo::exists(path));
     s.videoCodecId=QStringLiteral("h265"); s.gifExport=true;
-    QVERIFY(!Exporter::run(p,s,path,&err)); QVERIFY(!QFileInfo::exists(path));
+    QVERIFY(!Exporter::run(p,s,path)); QVERIFY(!QFileInfo::exists(path));
     s.gifExport=false; s.packetSink=std::make_shared<ExportSettings::PacketSink>();
-    QVERIFY(!Exporter::run(p,s,path,&err));
+    QVERIFY(!Exporter::run(p,s,path));
 }
 void TestHdrExport::fileExport_data()
 {
@@ -151,7 +151,7 @@ void TestHdrExport::fileExport()
         source},frames,out,err),qPrintable(err));
     Project p=makeProject(source,w,h);
     ExportSettings s; s.videoCodecId=codec; s.videoPreset=nv?"p4":"ultrafast"; s.crf=8; s.useBakes=false;
-    QVERIFY2(Exporter::run(p,s,exported,&err),qPrintable(err));
+    const auto result = Exporter::run(p,s,exported); QVERIFY2(result.has_value(), qPrintable(result ? QString() : result.error()));
     QVERIFY2(runProc(ffprobe,{"-v","error","-show_streams","-of","json",exported},{},out,err),qPrintable(err));
     const auto streams=QJsonDocument::fromJson(out).object().value("streams").toArray();
     QCOMPARE(streams.size(),2);

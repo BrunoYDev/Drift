@@ -37,6 +37,7 @@ constexpr int kMaxFrames = 64;
 char g_dir[PATH_MAX];
 char g_json[PATH_MAX];
 char g_stack[PATH_MAX];
+char g_appVersion[64];
 int g_logFd = -1;
 volatile sig_atomic_t g_crashing = 0;
 timespec g_start;
@@ -82,6 +83,7 @@ void appendJsonString(char *out, size_t capacity, const char *text)
 
 const void *faultingPc(const ucontext_t *context, const siginfo_t *info)
 {
+    Q_UNUSED(info); // only the fallback branch below reads it
 #if defined(Q_OS_LINUX) && defined(__x86_64__)
     return reinterpret_cast<const void *>(context->uc_mcontext.gregs[REG_RIP]);
 #elif defined(Q_OS_LINUX) && defined(__aarch64__)
@@ -186,9 +188,11 @@ void writeCrashJson(int signal, const ModuleInfo &module)
     char json[4096 + 2 * PATH_MAX * 2];
     snprintf(json, sizeof(json),
              "{\"code\":\"0x%X\",\"module\":\"%s\",\"modulePath\":\"%s\",\"moduleVersion\":\"\","
-             "\"offset\":\"0x%llX\",\"crashedAt\":\"%04d-%02d-%02dT%02d:%02d:%02dZ\",\"uptimeSeconds\":%lld}",
+             "\"offset\":\"0x%llX\",\"crashedAt\":\"%04d-%02d-%02dT%02d:%02d:%02dZ\",\"uptimeSeconds\":%lld,"
+             "\"appVersion\":\"%s\"}",
              unsigned(signal), name, path, module.offset, utc.tm_year + 1900, utc.tm_mon + 1, utc.tm_mday,
-             utc.tm_hour, utc.tm_min, utc.tm_sec, static_cast<long long>(monotonic.tv_sec - g_start.tv_sec));
+             utc.tm_hour, utc.tm_min, utc.tm_sec, static_cast<long long>(monotonic.tv_sec - g_start.tv_sec),
+             g_appVersion);
 
     mkdir(g_dir, 0755);
     const int fd = open(g_json, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -241,8 +245,9 @@ void setCrashLogFd(int fd)
     g_logFd = fd;
 }
 
-void installCrashHandler(const QString &crashesDir)
+void installCrashHandler(const QString &crashesDir, const QString &appVersion)
 {
+    appendJsonString(g_appVersion, sizeof(g_appVersion), appVersion.toUtf8().constData());
     QDir().mkpath(crashesDir);
     const QString dir = crashesDir + QLatin1Char('/') + QUuid::createUuid().toString(QUuid::WithoutBraces);
     setPath(g_dir, dir);
@@ -255,7 +260,7 @@ void installCrashHandler(const QString &crashesDir)
     backtrace(warmup, 4);
 
     stack_t alternate;
-    alternate.ss_sp = malloc(kAltStackSize);
+    alternate.ss_sp = malloc(kAltStackSize); // NOLINT(cppcoreguidelines-no-malloc): the signal stack lives for the whole process
     alternate.ss_size = kAltStackSize;
     alternate.ss_flags = 0;
     sigaltstack(&alternate, nullptr);

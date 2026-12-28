@@ -4,12 +4,11 @@ import Drift
 Row {
     id: aspect
 
-    required property var item
+    required property guideItem item
     signal widthEdited(real value)
     signal heightEdited(real value)
 
     spacing: Theme.spacingSm
-    visible: aspect.item.kind === "aspect"
 
     ThemedNumberField {
         id: aspectW

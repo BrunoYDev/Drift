@@ -3,8 +3,13 @@
 #include <QMediaDevices>
 
 #include "playback/AudioOutputChannel.h"
+#include "playback/AudioScrubGrain.h"
 #include "playback/PlaybackClock.h"
 #include "playback/preview/FrameGrid.h"
+
+#include <algorithm>
+#include <cmath>
+#include <vector>
 
 class PlaybackTest : public QObject
 {
@@ -14,7 +19,11 @@ private slots:
     void clockPausedPosition();
     void clockHoldsStartUntilSinkSyncs();
     void clockWallFallbackWhileRunning();
+    void clockGraceBoundary();
+    void clockGraceScalesWithRate();
+    void clockLateSyncAnchorsToSink();
     void clockNeverRunsBackwardOnLateFirstSync();
+    void clockHoldsUntilQueuedAudioDrains();
     void produceAdvancesWithRenderedSamples();
     void playbackTracksSinkPosition();
     void seekWhileRunningKeepsClockAlive();
@@ -31,7 +40,47 @@ private slots:
     void frameGridHandlesFractionalRates();
     void frameGridClampsToLastFrame();
     void shuttleEscalates();
+    void scrubGrainPlaysOnceThenSilence();
+    void scrubGrainFadesFromAndToZero();
+    void scrubGrainFinishesBeforeTheNewestTarget();
+    void scrubGrainChainsWithinOneFill();
+    void scrubGrainStopsOnCancel();
+    void scrubGrainKeepsARequestMadeAfterCancel();
 };
+
+namespace {
+
+constexpr int kGrainRate = 48000;
+constexpr int kGrainFrames = kGrainRate * AudioScrubGrain::kGrainMs / 1000;
+
+// Drives a grain with a constant full-scale mix and records where each block was read from.
+struct GrainRig
+{
+    AudioScrubGrain grain;
+    std::vector<drift::TimeUs> blocks;
+    std::vector<drift::TimeUs> starts;
+
+    std::vector<float> fill(int frames)
+    {
+        // Garbage in, so silence has to be written rather than left over.
+        std::vector<float> out(size_t(frames) * 2, 9.0f);
+        grain.render(out.data(), frames, kGrainRate,
+                     [this](drift::TimeUs startUs, int count, bool first, float *stereo) {
+                         blocks.push_back(startUs);
+                         if (first)
+                             starts.push_back(startUs);
+                         std::fill(stereo, stereo + size_t(count) * 2, 1.0f);
+                     });
+        return out;
+    }
+};
+
+bool isSilent(const std::vector<float> &samples)
+{
+    return std::all_of(samples.begin(), samples.end(), [](float v) { return v == 0.0f; });
+}
+
+} // namespace
 
 void PlaybackTest::clockPausedPosition()
 {
@@ -46,40 +95,128 @@ void PlaybackTest::clockPausedPosition()
 // position snapped the playhead back to the start of playback.
 void PlaybackTest::clockHoldsStartUntilSinkSyncs()
 {
+    constexpr qint64 t0 = 1'000'000'000;
     PlaybackClock clock;
     clock.reset(drift::secondsToUs(2.5), 48000);
-    clock.start();
-    QTest::qWait(50);
-    QCOMPARE(clock.currentTimeUs(), drift::secondsToUs(2.5));
+    clock.startAt(t0);
+    // Supplied timestamps: a loaded runner can stretch a real 50 ms wait past the grace period.
+    QCOMPARE(clock.currentTimeUsAt(t0 + 50'000'000), drift::secondsToUs(2.5));
 }
 
 // With no sink reporting progress at all (no audio device), the playhead still has
 // to advance once the grace period is over, or video-only playback would freeze.
 void PlaybackTest::clockWallFallbackWhileRunning()
 {
+    // Real-clock smoke test; the grace maths is covered deterministically below.
     PlaybackClock clock;
     clock.reset(0, 48000);
     clock.start();
-    QTest::qWait(650);
+    QTest::qWait(700);
     QVERIFY(clock.currentTimeUs() > 0);
     clock.pause();
     QVERIFY(clock.pausedAt() > 0);
+}
+
+void PlaybackTest::clockGraceBoundary()
+{
+    constexpr qint64 t0 = 1'000'000'000;
+    constexpr qint64 graceNs = 500'000'000;
+    PlaybackClock clock;
+    clock.reset(drift::secondsToUs(2.0), 48000);
+    clock.startAt(t0);
+
+    QCOMPARE(clock.currentTimeUsAt(t0), drift::secondsToUs(2.0));
+    QCOMPARE(clock.currentTimeUsAt(t0 + graceNs - 1), drift::secondsToUs(2.0));
+    QCOMPARE(clock.currentTimeUsAt(t0 + graceNs), drift::secondsToUs(2.0));
+    QCOMPARE(clock.currentTimeUsAt(t0 + graceNs + 1'000), drift::secondsToUs(2.0) + 1);
+    QCOMPARE(clock.currentTimeUsAt(t0 + graceNs + 250'000'000), drift::secondsToUs(2.25));
+}
+
+void PlaybackTest::clockGraceScalesWithRate()
+{
+    constexpr qint64 t0 = 1'000'000'000;
+    constexpr qint64 graceNs = 500'000'000;
+    const double rates[] = {0.5, 2.0, 4.0};
+    for (const double rate : rates) {
+        PlaybackClock clock;
+        clock.reset(0, 48000);
+        clock.setRate(rate);
+        clock.startAt(t0);
+        // The grace period is real time, so it does not stretch with the rate.
+        QCOMPARE(clock.currentTimeUsAt(t0 + graceNs), drift::TimeUs{0});
+        QCOMPARE(clock.currentTimeUsAt(t0 + graceNs + 1'000'000'000),
+                 drift::secondsToUs(rate));
+    }
+}
+
+void PlaybackTest::clockLateSyncAnchorsToSink()
+{
+    constexpr qint64 t0 = 1'000'000'000;
+    PlaybackClock clock;
+    clock.reset(0, 48000);
+    clock.startAt(t0);
+
+    // Wall fallback has run 1 s past the grace period.
+    const drift::TimeUs fallbackUs = clock.currentTimeUsAt(t0 + 1'500'000'000);
+    QCOMPARE(fallbackUs, drift::secondsToUs(1.0));
+
+    // A late sync reporting less than that must not move the playhead backward...
+    clock.syncPlaybackUsAt(0, t0 + 1'500'000'000);
+    QCOMPARE(clock.currentTimeUsAt(t0 + 1'500'000'000), fallbackUs);
+    QCOMPARE(clock.currentTimeUsAt(t0 + 1'900'000'000), fallbackUs);
+
+    // ...and once the sink-anchored position passes it, it interpolates from the anchor.
+    QCOMPARE(clock.currentTimeUsAt(t0 + 2'750'000'000), drift::secondsToUs(1.25));
+
+    // With a non-unit rate the anchor is scaled into timeline time.
+    PlaybackClock fast;
+    fast.reset(0, 48000);
+    fast.setRate(2.0);
+    fast.startAt(t0);
+    fast.syncPlaybackUsAt(drift::secondsToUs(0.1), t0 + 100'000'000);
+    QCOMPARE(fast.currentTimeUsAt(t0 + 600'000'000), drift::secondsToUs(1.2));
 }
 
 void PlaybackTest::clockNeverRunsBackwardOnLateFirstSync()
 {
     PlaybackClock clock;
     clock.reset(0, 48000);
-    clock.start();
+    clock.startAt(1'000'000'000);
 
     // Let the wall-clock fallback get going, then have the sink report that it has
     // barely played anything — exactly what the first sync looks like in practice.
-    QTest::qWait(650);
-    const drift::TimeUs before = clock.currentTimeUs();
+    const qint64 syncNs = 1'000'000'000 + 650'000'000;
+    const drift::TimeUs before = clock.currentTimeUsAt(syncNs);
     QVERIFY(before > 0);
 
-    clock.syncPlaybackUs(0);
-    QVERIFY(clock.currentTimeUs() >= before);
+    clock.syncPlaybackUsAt(0, syncNs);
+    QVERIFY(clock.currentTimeUsAt(syncNs) >= before);
+}
+
+void PlaybackTest::clockHoldsUntilQueuedAudioDrains()
+{
+    constexpr qint64 t0 = 1'000'000'000;
+    const drift::TimeUs start = drift::secondsToUs(2.0);
+    for (const double rate : {1.0, 2.0}) {
+        PlaybackClock clock;
+        clock.reset(start, 48000);
+        clock.setRate(rate);
+        clock.startAt(t0);
+
+        // 100 ms of older audio is still queued when this stream's first samples go in, and the
+        // sink pulls every 20 ms. The playhead must not creep forward between those fills.
+        for (int ms = 0; ms < 100; ms += 20) {
+            const qint64 fillNs = t0 + ms * 1'000'000LL;
+            clock.syncPlaybackUsAt((ms - 100) * 1'000LL, fillNs);
+            QCOMPARE(clock.currentTimeUsAt(fillNs), start);
+            QCOMPARE(clock.currentTimeUsAt(fillNs + 19'000'000), start);
+        }
+
+        // From there it moves without a stall.
+        QCOMPARE(clock.currentTimeUsAt(t0 + 100'000'000), start);
+        QCOMPARE(clock.currentTimeUsAt(t0 + 110'000'000),
+                 start + static_cast<drift::TimeUs>(rate * 10'000));
+    }
 }
 
 void PlaybackTest::produceAdvancesWithRenderedSamples()
@@ -332,6 +469,97 @@ void PlaybackTest::shuttleEscalates()
         QVERIFY(drift::isShuttleRate(ok));
     for (int bad : {-3, 3, 5, 16, -16})
         QVERIFY(!drift::isShuttleRate(bad));
+}
+
+void PlaybackTest::scrubGrainPlaysOnceThenSilence()
+{
+    GrainRig rig;
+    // Nothing asked for, as with the option off.
+    QVERIFY(isSilent(rig.fill(1024)));
+    QVERIFY(rig.blocks.empty());
+
+    rig.grain.request(1'000'000);
+    std::vector<float> all;
+    for (int i = 0; i < 6; ++i) {
+        const std::vector<float> part = rig.fill(1024);
+        all.insert(all.end(), part.begin(), part.end());
+    }
+    QCOMPARE(all.at(size_t(kGrainFrames)), 1.0f); // half way through, in interleaved samples
+    QVERIFY(isSilent(std::vector<float>(all.begin() + kGrainFrames * 2, all.end())));
+    QCOMPARE(rig.starts, (std::vector<drift::TimeUs>{1'000'000}));
+    // The blocks of one grain read on from each other.
+    QCOMPARE(rig.blocks.size(), size_t(4));
+    QCOMPARE(rig.blocks.at(1), drift::TimeUs(1'000'000 + 1024LL * drift::kUsPerSecond / kGrainRate));
+    QVERIFY(isSilent(rig.fill(1024)));
+}
+
+void PlaybackTest::scrubGrainFadesFromAndToZero()
+{
+    GrainRig rig;
+    rig.grain.request(0);
+    const std::vector<float> out = rig.fill(kGrainFrames);
+    QCOMPARE(out.front(), 0.0f);
+    QCOMPARE(out.at(1), 0.0f);
+    QCOMPARE(out.at(out.size() - 2), 0.0f);
+    QCOMPARE(out.back(), 0.0f);
+    // No step big enough to click, on either edge.
+    for (size_t i = 2; i < out.size(); ++i)
+        QVERIFY(std::fabs(out.at(i) - out.at(i - 2)) < 0.01f);
+    QCOMPARE(*std::max_element(out.begin(), out.end()), 1.0f);
+}
+
+void PlaybackTest::scrubGrainFinishesBeforeTheNewestTarget()
+{
+    GrainRig rig;
+    rig.grain.request(1'000'000);
+    int filled = 0;
+    for (int i = 1; filled + 480 <= kGrainFrames; ++i) {
+        rig.fill(480);
+        filled += 480;
+        rig.grain.request(1'000'000 + i * 10'000);
+        QCOMPARE(rig.starts.size(), size_t(1));
+    }
+    QCOMPARE(filled, kGrainFrames);
+    rig.fill(kGrainFrames);
+    QVERIFY(isSilent(rig.fill(480)));
+    QCOMPARE(rig.starts, (std::vector<drift::TimeUs>{1'000'000, 1'000'000 + kGrainFrames / 480 * 10'000}));
+}
+
+void PlaybackTest::scrubGrainChainsWithinOneFill()
+{
+    GrainRig rig;
+    rig.grain.request(1'000'000);
+    rig.fill(kGrainFrames - 100);
+    rig.grain.request(2'000'000);
+    // The tail of the first, all of the second, then silence.
+    const std::vector<float> out = rig.fill(100 + kGrainFrames + 100);
+    QCOMPARE(rig.starts, (std::vector<drift::TimeUs>{1'000'000, 2'000'000}));
+    QCOMPARE(out.at(size_t(100) * 2), 0.0f);
+    QCOMPARE(out.at(size_t(100 + kGrainFrames / 2) * 2), 1.0f);
+    QVERIFY(isSilent(std::vector<float>(out.end() - 200, out.end())));
+}
+
+// What play(), turning the option off, a reopened sink and a project switch do.
+void PlaybackTest::scrubGrainStopsOnCancel()
+{
+    GrainRig rig;
+    rig.grain.request(1'000'000);
+    QVERIFY(!isSilent(rig.fill(1024)));
+    rig.grain.request(2'000'000);
+    rig.grain.cancel();
+    QVERIFY(isSilent(rig.fill(kGrainFrames * 2)));
+    QCOMPARE(rig.starts.size(), size_t(1));
+}
+
+void PlaybackTest::scrubGrainKeepsARequestMadeAfterCancel()
+{
+    GrainRig rig;
+    rig.grain.request(1'000'000);
+    rig.fill(1024);
+    rig.grain.cancel();
+    rig.grain.request(3'000'000);
+    QVERIFY(!isSilent(rig.fill(1024)));
+    QCOMPARE(rig.starts, (std::vector<drift::TimeUs>{1'000'000, 3'000'000}));
 }
 
 QTEST_MAIN(PlaybackTest)

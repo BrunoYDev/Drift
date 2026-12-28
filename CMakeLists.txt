@@ -6,20 +6,65 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.9.4 LANGUAGES CXX C)
+project(Drift VERSION 1.0.0 LANGUAGES CXX C)
 
-set(CMAKE_CXX_STANDARD 20)
+# ccache 4.14 rejects clang-cl's `-clang:` prefix as an unsupported compiler option, which makes
+# every Windows clang-cl compile uncacheable. Switch CMake's C++23 flag and Ninja depfiles back
+# to the MSVC spellings that clang-cl and ccache both accept.
+if(MSVC AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19.0)
+        set(CMAKE_CXX23_STANDARD_COMPILE_OPTION "/std:c++23preview")
+        set(CMAKE_CXX23_EXTENSION_COMPILE_OPTION "/std:c++23preview")
+    endif()
+    if(CMAKE_CL_SHOWINCLUDES_PREFIX)
+        set(CMAKE_DEPFILE_FLAGS_CXX "/showIncludes")
+        set(CMAKE_CXX_DEPFILE_FORMAT msvc)
+        if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
+            set(CMAKE_DEPFILE_FLAGS_C "/showIncludes")
+            set(CMAKE_C_DEPFILE_FORMAT msvc)
+        endif()
+    endif()
+endif()
+
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
+# Internal targets do not generate headers that downstream target moc passes read; turning off
+# AUTOGEN_ORIGIN_DEPENDS lets moc run in parallel across driftcore/driftengine/driftapp/drift
+# instead of serialising every target's moc behind compiling its upstream static libraries.
+set(CMAKE_AUTOGEN_ORIGIN_DEPENDS OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 include(DriftBuildSpeed)
+include(DriftPinned)
+include(DriftSanitizers)
+include(DriftLint)
+include(DriftWarnings)
 
 option(DRIFT_PCH "Use a precompiled header for the core, engine and app targets" ON)
 option(DRIFT_QML_CACHEGEN "Compile QML to bytecode/C++ (slow); OFF for fast dev builds" ON)
 option(DRIFT_BUILD_TESTS "Build the test suite" ON)
 option(DRIFT_BUILD_TOOLS "Build the CLI tools" ON)
+# Unix dev and test builds link 80+ test executables against driftcore/driftengine/driftapp.
+# Building those internal libraries SHARED avoids duplicating hundreds of MB of static archives
+# into every test binary and makes linking and CI artifact transfer much faster. Packaging builds
+# keep STATIC so bundles carry no extra internal shared libraries.
+option(DRIFT_SHARED_LIBS "Build internal Drift libraries as shared libraries (Unix dev/test builds)" OFF)
+if(DRIFT_SHARED_LIBS AND UNIX AND NOT ANDROID AND NOT EMSCRIPTEN)
+    set(DRIFT_LIB_TYPE SHARED)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    if(NOT APPLE)
+        set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
+        # driftapp and drifttesttheme leave symbols for a library the executable links after them
+        # (AddonManager in drifttestapp, ZipArchive in drifttestzip). Ubuntu's GCC passes
+        # --as-needed, so the executable dropped those libraries from DT_NEEDED because it does
+        # not reference them itself, and the tests failed with "undefined symbol" at load time.
+        add_link_options(LINKER:--no-as-needed)
+    endif()
+else()
+    set(DRIFT_LIB_TYPE STATIC)
+endif()
 
 option(WITH_BGREMOVAL "Enable OpenCV-based background removal" OFF)
 # Skia (Ganesh/GL) draws text, shapes and Lottie/SVG clips on the GPU; see
@@ -244,6 +289,8 @@ if(ANDROID)
     add_library(FFmpeg::FFmpeg INTERFACE IMPORTED)
     target_include_directories(FFmpeg::FFmpeg INTERFACE "${DRIFT_PREBUILT}/include")
     target_link_libraries(FFmpeg::FFmpeg INTERFACE
+        # Webcam capture through the android_camera input device, the only one built.
+        "${DRIFT_PREBUILT}/lib/libavdevice.a"
         "${DRIFT_PREBUILT}/lib/libavfilter.a"
         "${DRIFT_PREBUILT}/lib/libavformat.a"
         "${DRIFT_PREBUILT}/lib/libavcodec.a"
@@ -256,9 +303,10 @@ if(ANDROID)
         # vidstabdetect/vidstabtransform, which clip stabilization runs through libavfilter.
         "${DRIFT_PREBUILT}/lib/libvidstab.a"
         # mediandk resolves the AMediaCodec_*/AMediaFormat_* the --enable-mediacodec decoders call,
-        # plus the AImageReader_*/AImage_* the zero-copy preview surface is built on. android is
-        # for AHardwareBuffer_*, which lives in libandroid rather than libmediandk.
-        m z mediandk android)
+        # plus the AImageReader_*/AImage_* the zero-copy preview surface and android_camera are
+        # built on. android is for AHardwareBuffer_*, which lives in libandroid rather than
+        # libmediandk. camera2ndk is the ACameraManager_* android_camera and the camera list use.
+        m z mediandk android camera2ndk)
 
     add_library(drift_zstd INTERFACE IMPORTED)
     target_include_directories(drift_zstd INTERFACE "${DRIFT_PREBUILT}/include")
@@ -352,6 +400,7 @@ set(DRIFT_CORE_TRANSITIONS crossfade dip dip_white)
 set(DRIFT_CORE_ANIMATIONS "")
 set(DRIFT_CORE_AUDIO_EFFECTS "")
 set(DRIFT_CORE_EFFECT_TEMPLATES "")
+set(DRIFT_CORE_SCENE_TEMPLATES stage kinetic_grid neon_ring toon_float retro_grid)
 find_package(OnnxRuntime QUIET)
 if(DRIFT_BUNDLE_ONNXRUNTIME AND OnnxRuntime_FOUND AND NOT ONNXRUNTIME_RUNTIME_LIBS
    AND DRIFT_FETCH_ONNXRUNTIME)
@@ -491,7 +540,7 @@ option(DRIFT_FETCH_JUCE "Download JUCE when DRIFT_JUCE_DIR is not set" ON)
 # the source tree, which is what a relative path here can only sensibly mean.
 set(DRIFT_JUCE_DIR "" CACHE STRING
     "JUCE source tree — absolute, or relative to this file; overrides DRIFT_FETCH_JUCE")
-set(DRIFT_JUCE_TAG "8.0.15" CACHE STRING "JUCE release tag to fetch when DRIFT_JUCE_DIR is unset")
+set(DRIFT_JUCE_TAG "8.0.15" CACHE STRING "JUCE release tag to fetch when DRIFT_JUCE_DIR is unset (pinned in third_party/sources.lock)")
 
 if(DRIFT_JUCE_DIR)
     if(IS_ABSOLUTE "${DRIFT_JUCE_DIR}")
@@ -533,12 +582,8 @@ elseif(DRIFT_FETCH_JUCE)
             -DDRIFT_JUCE_MODULES_DIR=<SOURCE_DIR>/modules
             -P "${CMAKE_SOURCE_DIR}/cmake/PatchJuceWasm.cmake")
     endif()
-    FetchContent_Declare(JUCE
-        GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-        GIT_TAG ${DRIFT_JUCE_TAG}
-        GIT_SHALLOW TRUE
-        GIT_PROGRESS TRUE
-        ${_drift_juce_patch})
+    drift_pinned_fetch_args(_drift_juce_fetch "juce@${DRIFT_JUCE_TAG}")
+    FetchContent_Declare(JUCE ${_drift_juce_fetch} ${_drift_juce_patch})
     FetchContent_MakeAvailable(JUCE)
 else()
     message(FATAL_ERROR
@@ -550,7 +595,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 qt_policy(SET QTP0004 NEW)
 
 # --- core: domain model, no GUI ---------------------------------------------
-add_library(driftcore STATIC
+add_library(driftcore ${DRIFT_LIB_TYPE}
     src/core/color/ColorSignalMetadata.h
     src/core/color/ColorSignalMetadata.cpp
     src/core/color/ProjectColorConfig.h
@@ -573,12 +618,23 @@ add_library(driftcore STATIC
     src/core/project/clip/Stabilize.cpp
     src/core/base/Bezier.h
     src/core/base/CameraEuler.h
+    src/core/base/Expected.h
+    src/core/base/Json.h
+    src/core/base/Json.cpp
+    src/core/storage/StorageManager.h
+    src/core/storage/StorageManager.cpp
     src/core/animation/SpeedCurve.h
     src/core/animation/SpeedCurve.cpp
     src/core/animation/FadeShape.h
     src/core/animation/FadeShape.cpp
     src/core/animation/Easing.h
     src/core/animation/Easing.cpp
+    src/core/animation/AutoZoom.h
+    src/core/animation/AutoZoom.cpp
+    src/core/input/InputLog.h
+    src/core/input/InputLog.cpp
+    src/core/input/CursorDwell.h
+    src/core/input/CursorDwell.cpp
     src/core/animation/EasingPresetStore.h
     src/core/animation/EasingPresetStore.cpp
     src/core/animation/ClipAnimation.h
@@ -587,9 +643,32 @@ add_library(driftcore STATIC
     src/core/project/SubtitleCue.cpp
     src/core/project/SubtitleTiming.h
     src/core/project/SubtitleTiming.cpp
+    src/core/project/RhythmMap.h
+    src/core/project/RhythmMap.cpp
+    src/core/project/RhythmJson.h
     src/core/project/Transcript.h
     src/core/project/Transcript.cpp
     src/core/project/GuideSet.h
+    src/core/project/folder/ProjectFolder.h
+    src/core/project/folder/ProjectFolder.cpp
+    src/core/project/folder/OldFolderLayout.h
+    src/core/project/folder/OldFolderLayout.cpp
+    src/core/project/folder/ProjectSchema.h
+    src/core/project/folder/ProjectSchema.cpp
+    src/core/project/folder/ProjectLint.h
+    src/core/project/folder/ProjectLint.cpp
+    src/core/project/folder/ProjectData.h
+    src/core/project/folder/ProjectData.cpp
+    src/core/project/parts/PartTypes.h
+    src/core/project/parts/PartTypes.cpp
+    src/core/project/parts/PartValues.h
+    src/core/project/parts/PartValues.cpp
+    src/core/project/parts/PartDocument.h
+    src/core/project/parts/PartDocument.cpp
+    src/core/project/parts/SaveParts.h
+    src/core/project/parts/SaveParts.cpp
+    src/core/project/parts/Manifest.h
+    src/core/project/parts/Manifest.cpp
     src/core/project/GuideSet.cpp
     src/core/interchange/subtitles/SubtitleParse.h
     src/core/interchange/subtitles/SrtIO.h
@@ -599,6 +678,7 @@ add_library(driftcore STATIC
     src/core/effects/Mask.h
     src/core/effects/Mask.cpp
     src/core/tracking/MotionTracker.h
+    src/core/tracking/TrackingJson.cpp
     src/core/project/Transition.h
     src/core/project/Transition.cpp
     src/core/text/animation/TextParamSpec.h
@@ -609,12 +689,18 @@ add_library(driftcore STATIC
     src/core/text/TextLook.cpp
     src/core/text/TextShading.h
     src/core/text/TextShading.cpp
+    src/core/text/TextSolid.h
+    src/core/text/TextSolid.cpp
     src/core/text/animation/TextAnimationPreset.h
     src/core/text/animation/TextAnimationPreset.cpp
     src/core/text/animation/TextAnimator.h
     src/core/text/animation/TextAnimator.cpp
     src/core/text/TextStyle.h
     src/core/text/TextStyle.cpp
+    src/core/text/CaptionPages.h
+    src/core/text/CaptionPages.cpp
+    src/core/text/CaptionEmphasis.h
+    src/core/text/CaptionEmphasis.cpp
     src/core/text/TextPresetStore.h
     src/core/text/TextPresetStore.cpp
     src/core/effects/EffectStackStore.h
@@ -632,6 +718,13 @@ add_library(driftcore STATIC
     src/core/project/sources/Model3dSource.cpp
     src/core/project/sources/ProceduralSource.h
     src/core/project/sources/ProceduralSource.cpp
+    src/core/project/sources/CameraLens.h
+    src/core/project/sources/LightSource.h
+    src/core/project/sources/LightSource.cpp
+    src/core/project/sources/GeneratorKinds.h
+    src/core/project/sources/GeneratorKinds.cpp
+    src/core/text/TextScriptPresets.h
+    src/core/text/TextScriptPresets.cpp
     src/core/project/sources/PdfSource.h
     src/core/project/sources/PdfSource.cpp
     src/core/base/ZipArchive.h
@@ -642,6 +735,8 @@ add_library(driftcore STATIC
     src/core/project/Track.cpp
     src/core/project/Project.h
     src/core/project/Project.cpp
+    src/core/project/ProjectMigrateJson.h
+    src/core/project/ProjectMigrateJson.cpp
     src/core/interchange/premiere/PrprojReader.h
     src/core/interchange/premiere/PrprojReader.cpp
     src/core/interchange/premiere/MogrtReader.h
@@ -654,6 +749,16 @@ add_library(driftcore STATIC
     src/core/interchange/EdlReader.cpp
     src/core/interchange/OtioReader.h
     src/core/interchange/OtioReader.cpp
+    src/core/interchange/InterchangeReport.h
+    src/core/interchange/InterchangeReport.cpp
+    src/core/interchange/InterchangeFormats.h
+    src/core/interchange/InterchangeFormats.cpp
+    src/core/interchange/ZipEntries.h
+    src/core/interchange/ZipEntries.cpp
+    src/core/interchange/TimelineExporter.h
+    src/core/interchange/TimelineExporter.cpp
+    src/core/interchange/VegasReader.h
+    src/core/interchange/VegasReader.cpp
     src/core/edit/TimelineOps.h
     src/core/edit/TimelineOps.cpp
     src/core/project/ProjectDiff.h
@@ -662,11 +767,23 @@ add_library(driftcore STATIC
     src/core/edit/MaskSpace.cpp
     src/core/edit/CutOps.h
     src/core/edit/CutOps.cpp
+    src/core/edit/BeatCut.cpp
+    src/core/text/TitleTemplate.h
+    src/core/text/TitleTemplate.cpp
     src/core/edit/commands/ProjectCommands.h
     src/core/edit/commands/ProjectCommands.cpp
 )
 target_include_directories(driftcore PUBLIC src)
 target_link_libraries(driftcore PUBLIC Qt6::Core Qt6::Gui Qt6::Xml ZLIB::ZLIB)
+# Glaze is PUBLIC: core/base/Json.h exposes its types, and every target serialises through it.
+target_include_directories(driftcore SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third_party/glaze/include)
+# Glaze's own CMake sets these for real MSVC only (not clang-cl): it needs a conforming preprocessor.
+# Glaze instantiations also push sources that serialise through it (and AUTOMOC's
+# mocs_compilation.cpp) past MSVC's 65,535-section COFF limit (C1128), hence /bigobj.
+target_compile_options(driftcore PUBLIC
+    $<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/Zc:preprocessor>
+    $<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/Zc:lambda>
+    $<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/bigobj>)
 
 file(GLOB DRIFT_TEXT_ANIMATION_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/presets/text-animations/*.json")
 qt_add_resources(driftcore "drift_text_animations"
@@ -675,11 +792,32 @@ qt_add_resources(driftcore "drift_text_animations"
     FILES ${DRIFT_TEXT_ANIMATION_FILES}
 )
 
+file(GLOB DRIFT_TEXT_STYLE_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/presets/text-styles/*.json")
+qt_add_resources(driftcore "drift_text_styles"
+    PREFIX "/text-styles"
+    BASE "${CMAKE_SOURCE_DIR}/presets/text-styles"
+    FILES ${DRIFT_TEXT_STYLE_FILES}
+)
+
+file(GLOB DRIFT_CAPTION_EMOJI_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/presets/caption-emoji/*.json")
+qt_add_resources(driftcore "drift_caption_emoji"
+    PREFIX "/caption-emoji"
+    BASE "${CMAKE_SOURCE_DIR}/presets/caption-emoji"
+    FILES ${DRIFT_CAPTION_EMOJI_FILES}
+)
+
+file(GLOB DRIFT_TITLE_TEMPLATE_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/presets/title-templates/*.json")
+qt_add_resources(driftcore "drift_title_templates"
+    PREFIX "/title-templates"
+    BASE "${CMAKE_SOURCE_DIR}/presets/title-templates"
+    FILES ${DRIFT_TITLE_TEMPLATE_FILES}
+)
+
 # Audio effect DSP. JUCE modules compile into whatever target links them, so keeping them in a
 # library of their own is what stops JUCE's headers, its compile definitions and its build time
 # from spreading across driftengine. AudioEffectRack.h is the only header that leaves here and it
 # mentions no JUCE type, so driftengine stays JUCE-free at the source level.
-add_library(driftaudiodsp STATIC
+add_library(driftaudiodsp ${DRIFT_LIB_TYPE}
     src/engine/audio/dsp/AudioStage.h
     src/engine/audio/dsp/AudioEffectProcessor.h
     src/engine/audio/dsp/AudioEffectProcessor.cpp
@@ -736,8 +874,14 @@ if(EMSCRIPTEN)
 endif()
 # The same sources are built to WebAssembly for Drift Forge's preview (wasm/). Fused multiply-adds
 # would round differently from the wasm build, and on ARM the compiler contracts by default.
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(driftaudiodsp PRIVATE -ffp-contract=off)
+# clang-cl only warns about and ignores the driver spelling, so it gets the cc1 flag through -Xclang.
+if(MSVC AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    set(DRIFT_NO_FP_CONTRACT "SHELL:-Xclang -ffp-contract=off")
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set(DRIFT_NO_FP_CONTRACT -ffp-contract=off)
+endif()
+if(DRIFT_NO_FP_CONTRACT)
+    target_compile_options(driftaudiodsp PRIVATE "${DRIFT_NO_FP_CONTRACT}")
 endif()
 
 # --- Lua + procedural geometry (Qt-free) ------------------------------------
@@ -770,29 +914,61 @@ else()
     endif()
     # Lua seeds string hashing from the clock and ASLR, which makes pairs() order differ run to run.
     target_compile_options(drift_lua PRIVATE
-        "$<IF:$<C_COMPILER_ID:MSVC>,/FI${CMAKE_SOURCE_DIR}/cmake/lua_seed.h,SHELL:-include ${CMAKE_SOURCE_DIR}/cmake/lua_seed.h>")
+        "$<IF:$<BOOL:${MSVC}>,/FI${CMAKE_SOURCE_DIR}/cmake/lua_seed.h,SHELL:-include ${CMAKE_SOURCE_DIR}/cmake/lua_seed.h>")
 endif()
 
-add_library(driftprocedural STATIC
+add_library(driftprocedural ${DRIFT_LIB_TYPE}
     src/engine/procedural/LuaInclude.h
     src/engine/procedural/LuaSandbox.h
     src/engine/procedural/LuaSandbox.cpp
     src/engine/procedural/ProceduralMesh.h
     src/engine/procedural/ProceduralGeometry.h
     src/engine/procedural/ProceduralGeometry.cpp
+    src/engine/procedural/ProceduralClones.h
+    src/engine/procedural/ProceduralClones.cpp
+    src/engine/procedural/ProceduralAssetSet.h
     src/engine/procedural/ProceduralScene.h
     src/engine/procedural/ProceduralEvaluator.h
     src/engine/procedural/ProceduralEvaluator.cpp
     src/engine/procedural/ProceduralCamera.h
+    src/engine/procedural/ProceduralMaterials.h
+    src/engine/procedural/ProceduralMaterials.cpp
     src/engine/procedural/ProceduralSceneCache.h
     src/engine/procedural/ProceduralSceneCache.cpp
     src/engine/procedural/ProceduralDiagnostics.h
     src/engine/procedural/ProceduralDiagnostics.cpp
+    src/engine/procedural/TextScript.h
+    src/engine/procedural/TextScript.cpp
 )
 target_include_directories(driftprocedural PUBLIC src)
 target_link_libraries(driftprocedural PUBLIC drift_lua)
+# A scene must come out the same on every machine, and ARM compilers fuse multiply-adds by default.
+if(DRIFT_NO_FP_CONTRACT)
+    target_compile_options(driftprocedural PRIVATE "${DRIFT_NO_FP_CONTRACT}")
+endif()
 
-add_library(driftforge STATIC
+# The document, node registry, edit operations and Lua compiler behind the 3D scene graph. Static so
+# that driftapp and the graph UI in drift can both link it.
+add_library(driftscenegraph STATIC
+    src/app/scenegraph/SceneNodeDef.h
+    src/app/scenegraph/SceneDoc.h
+    src/app/scenegraph/SceneDoc.cpp
+    src/app/scenegraph/SceneRegistry.h
+    src/app/scenegraph/SceneRegistry.cpp
+    src/app/scenegraph/SceneOps.h
+    src/app/scenegraph/SceneOps.cpp
+    src/app/scenegraph/SceneEmit.h
+    src/app/scenegraph/SceneEmit.cpp
+    src/app/scenegraph/SceneEmitClones.cpp
+    src/app/scenegraph/SceneEmitText.cpp
+    src/app/scenegraph/SceneCompiler.h
+    src/app/scenegraph/SceneCompiler.cpp
+)
+set_target_properties(driftscenegraph PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(driftscenegraph PUBLIC src)
+target_link_libraries(driftscenegraph PUBLIC Qt6::Core driftcore driftprocedural)
+
+add_library(driftforge ${DRIFT_LIB_TYPE}
     src/app/forge/doc/ForgeDoc.cpp
     src/app/forge/doc/Kinds.cpp
     src/app/forge/doc/Naming.cpp
@@ -842,7 +1018,7 @@ qt_add_resources(driftforge "drift_forge_ir"
 )
 
 # --- engine: FFmpeg-facing code, no QML deps -------------------------------
-add_library(driftengine STATIC
+add_library(driftengine ${DRIFT_LIB_TYPE}
     src/engine/addons/AddonPackage.h
     src/engine/addons/AddonPackage.cpp
     src/engine/addons/AddonRegistry.h
@@ -871,8 +1047,8 @@ add_library(driftengine STATIC
     src/engine/audio/analysis/LoudnessMeter.cpp
     src/engine/media/waveforms/WaveformBlockCache.h
     src/engine/media/waveforms/WaveformBlockCache.cpp
-    src/engine/audio/analysis/AudioOnsets.h
-    src/engine/audio/analysis/AudioOnsets.cpp
+    src/engine/audio/analysis/RhythmAnalysis.h
+    src/engine/audio/analysis/RhythmAnalysis.cpp
     src/engine/audio/analysis/AudioEvents.h
     src/engine/audio/analysis/AudioEvents.cpp
     src/engine/audio/analysis/AudioSync.h
@@ -882,6 +1058,10 @@ add_library(driftengine STATIC
     src/engine/audio/analysis/AudioDucking.h
     src/engine/audio/analysis/AudioDucking.cpp
     src/engine/audio/analysis/RealFft.h
+    src/engine/audio/analysis/Stft.h
+    src/engine/audio/analysis/Stft.cpp
+    src/engine/ml/audio/StemMask.h
+    src/engine/ml/audio/StemMask.cpp
     src/engine/audio/analysis/AudioFrameAnalysis.h
     src/engine/audio/analysis/AudioFrameAnalysis.cpp
     src/engine/ml/vision/detection/SceneDetect.h
@@ -927,6 +1107,8 @@ add_library(driftengine STATIC
     src/engine/packages/assets/EmojiTable.cpp
     src/engine/render2d/text/TextLayout.h
     src/engine/render2d/text/TextLayout.cpp
+    src/engine/render2d/generators/ParticleSim.h
+    src/engine/render2d/generators/ParticleSim.cpp
     src/engine/render2d/vector/VectorClipRenderer.h
     src/engine/render2d/vector/VectorClipRenderer.cpp
     src/engine/render2d/vector/VectorInspect.h
@@ -935,8 +1117,22 @@ add_library(driftengine STATIC
     src/engine/packages/effects/EffectPackageLoader.cpp
     src/engine/packages/procedurals/ProceduralPackageLoader.h
     src/engine/packages/procedurals/ProceduralPackageLoader.cpp
+    src/engine/packages/procedurals/ProceduralIncludes.h
+    src/engine/packages/procedurals/ProceduralIncludes.cpp
+    src/engine/packages/procedurals/ProceduralMaterialShaders.h
+    src/engine/packages/procedurals/ProceduralMaterialShaders.cpp
+    src/engine/packages/procedurals/ProceduralAssets.h
+    src/engine/packages/procedurals/ProceduralAssets.cpp
     src/engine/packages/procedurals/ProceduralCatalog.h
     src/engine/packages/procedurals/ProceduralCatalog.cpp
+    src/engine/packages/procedurals/SceneTemplateCatalog.h
+    src/engine/packages/procedurals/SceneTemplateCatalog.cpp
+    src/engine/packages/procedurals/ProceduralPackageStore.h
+    src/engine/packages/procedurals/ProceduralPackageStore.cpp
+    src/engine/packages/procedurals/ProceduralSceneFile.h
+    src/engine/packages/procedurals/ProceduralSceneFile.cpp
+    src/engine/packages/procedurals/ProceduralTrust.h
+    src/engine/packages/procedurals/ProceduralTrust.cpp
     src/engine/packages/animations/AnimationCatalog.h
     src/engine/packages/animations/AnimationCatalog.cpp
     src/engine/packages/animations/AnimationPackageLoader.h
@@ -952,6 +1148,8 @@ add_library(driftengine STATIC
     src/engine/gpu/effects/GpuEffectDefinition.h
     src/engine/compositor/GpuCompositor.h
     src/engine/compositor/GpuCompositor.cpp
+    src/engine/compositor/LensPass.h
+    src/engine/compositor/LensPass.cpp
     src/engine/EngineTuning.h
     src/engine/gpu/GlRuntime.h
     src/engine/gpu/GlRuntime.cpp
@@ -976,6 +1174,8 @@ add_library(driftengine STATIC
     src/engine/color/ScopeAnalysis.h
     src/engine/color/ScopeAnalysis.cpp
     src/engine/compositor/FrameCompositor.h
+    src/engine/compositor/ScriptedText.h
+    src/engine/compositor/ScriptedText.cpp
     src/engine/compositor/FrameCompositor.cpp
     src/engine/compositor/SourceFrameCrop.h
     src/engine/compositor/SourceFrameCrop.cpp
@@ -1030,6 +1230,8 @@ add_library(driftengine STATIC
     src/engine/face/tracking/FaceLandmarker.cpp
     src/engine/face/tracking/FaceTrack.h
     src/engine/face/tracking/FaceTrack.cpp
+    src/engine/face/tracking/FaceMask.h
+    src/engine/face/tracking/FaceMask.cpp
     src/engine/face/props/FaceModelTransform.h
     src/engine/face/props/FaceModelTransform.cpp
     src/engine/render3d/models/ModelAnimation.h
@@ -1038,6 +1240,16 @@ add_library(driftengine STATIC
     src/engine/render3d/scene/ClipTransform3d.cpp
     src/engine/render3d/scene/SceneCamera3d.h
     src/engine/render3d/scene/SceneCamera3d.cpp
+    src/engine/render3d/scene/SceneLights.h
+    src/engine/render3d/scene/SceneLights.cpp
+    src/engine/render3d/scene/EnvironmentMap.h
+    src/engine/render3d/scene/EnvironmentMap.cpp
+    src/engine/render3d/scene/GlSceneLights.h
+    src/engine/render3d/scene/GlSceneLights.cpp
+    src/engine/render3d/scene/ShadowMaps.h
+    src/engine/render3d/scene/ShadowMaps.cpp
+    src/engine/render3d/scene/SceneShadowAtlas.h
+    src/engine/render3d/scene/SceneShadowAtlas.cpp
     src/engine/compositor/PreviewSnap.h
     src/engine/render3d/scene/EditorView3d.h
     src/engine/render3d/scene/EditorView3d.cpp
@@ -1071,8 +1283,12 @@ add_library(driftengine STATIC
     src/engine/render3d/procedural/ProceduralRequest.h
     src/engine/render3d/procedural/ProceduralClipRenderer.h
     src/engine/render3d/procedural/ProceduralClipRenderer.cpp
+    src/engine/render3d/procedural/ProceduralTrace.h
+    src/engine/render3d/procedural/ProceduralTrace.cpp
     src/engine/render3d/procedural/GlProceduralRenderer.h
     src/engine/render3d/procedural/GlProceduralRenderer.cpp
+    src/engine/render3d/procedural/GlProceduralTargets.h
+    src/engine/render3d/procedural/GlProceduralTargets.cpp
     src/engine/render3d/splats/GlSplatRenderer.h
     src/engine/render3d/splats/GlSplatRenderer.cpp
     src/engine/face/swap/FaceSwapSource.h
@@ -1085,16 +1301,37 @@ add_library(driftengine STATIC
     src/engine/ml/speech/DeepFilterDenoiser.cpp
     src/engine/ml/audio/AstClassifier.h
     src/engine/ml/audio/AstClassifier.cpp
+    src/engine/ml/audio/BeatThis.h
+    src/engine/ml/audio/BeatThis.cpp
     src/engine/ml/audio/AudioTagging.h
     src/engine/ml/audio/AudioTagging.cpp
     src/engine/ml/audio/ClapTagger.h
     src/engine/ml/audio/ClapTagger.cpp
+    src/engine/ml/audio/StemSeparator.h
+    src/engine/ml/audio/StemSeparator.cpp
+    src/engine/ml/audio/SeparateStems.h
+    src/engine/ml/audio/SeparateStems.cpp
     src/engine/ml/speech/DenoiseAudio.h
     src/engine/ml/speech/DenoiseAudio.cpp
     src/engine/encode/writers/MatteWriter.h
     src/engine/encode/writers/MatteWriter.cpp
     src/engine/encode/proxies/ProxyNaming.h
     src/engine/encode/proxies/ProxyNaming.cpp
+    src/engine/capture/SystemAudioSource.h
+    src/engine/capture/SystemAudioSource.cpp
+    src/engine/capture/CaptureDevices.h
+    src/engine/capture/CaptureDevices.cpp
+    src/engine/capture/CameraCaptureSource.h
+    src/engine/capture/CameraCaptureSource.cpp
+    src/engine/capture/CameraInput.h
+    src/engine/capture/ScreenCaptureSource.h
+    src/engine/capture/ScreenCaptureSource.cpp
+    src/engine/capture/CaptureWriter.h
+    src/engine/capture/CaptureWriter.cpp
+    src/engine/capture/CaptureRequest.h
+    src/engine/capture/CaptureRequest.cpp
+    src/engine/capture/RecordingLocation.h
+    src/engine/capture/RecordingLocation.cpp
     src/engine/encode/proxies/ProxyLocation.h
     src/engine/encode/proxies/ProxyLocation.cpp
     src/engine/encode/proxies/ReverseProxyCache.h
@@ -1107,6 +1344,25 @@ add_library(driftengine STATIC
     src/engine/encode/proxies/PreviewProxyRenderer.cpp
     src/engine/encode/MediaEditor.h
     src/engine/encode/MediaEditor.cpp
+    src/engine/repair/RepairTypes.h
+    src/engine/repair/RepairFile.h
+    src/engine/repair/RepairFile.cpp
+    src/engine/repair/IsoBmffWalker.h
+    src/engine/repair/IsoBmffWalker.cpp
+    src/engine/repair/QuickHealth.h
+    src/engine/repair/QuickHealth.cpp
+    src/engine/repair/NalCarver.h
+    src/engine/repair/NalCarver.cpp
+    src/engine/repair/ParameterSets.h
+    src/engine/repair/ParameterSets.cpp
+    src/engine/repair/CarvedDecoder.h
+    src/engine/repair/CarvedDecoder.cpp
+    src/engine/repair/DecodeScan.h
+    src/engine/repair/DecodeScan.cpp
+    src/engine/repair/RepairScan.h
+    src/engine/repair/RepairScan.cpp
+    src/engine/repair/RepairExport.h
+    src/engine/repair/RepairExport.cpp
     src/engine/encode/writers/AudioFileWriter.h
     src/engine/encode/writers/AudioFileWriter.cpp
     src/engine/audio/AudioRecorder.h
@@ -1127,6 +1383,16 @@ add_library(driftengine STATIC
     src/engine/project/ProjectBundle.cpp
     src/engine/project/ProjectDependencies.h
     src/engine/project/ProjectDependencies.cpp
+    src/engine/projdir/ProjectLsp.h
+    src/engine/projdir/ProjectLsp.cpp
+    src/engine/projdir/ProjectScripts.h
+    src/engine/projdir/ProjectScripts.cpp
+    src/engine/projdir/ProjectTemplate.h
+    src/engine/projdir/ProjectTemplate.cpp
+    src/engine/projdir/ProjectFolderLint.h
+    src/engine/projdir/ProjectFolderLint.cpp
+    src/engine/projdir/ProjectGuide.h
+    src/engine/projdir/ProjectGuide.cpp
     src/engine/gpu/device/GpuPreference.h
     src/engine/gpu/device/GpuPreference.cpp
     src/engine/gpu/device/GpuDevice.h
@@ -1135,12 +1401,48 @@ add_library(driftengine STATIC
 target_include_directories(driftengine PUBLIC src)
 # cgltf is PRIVATE: ModelAsset.h exposes no cgltf type, so nothing outside ModelAsset.cpp includes it.
 target_include_directories(driftengine SYSTEM PRIVATE ${CMAKE_SOURCE_DIR}/third_party/cgltf)
+# earcut is PRIVATE for the same reason: TextMesh.h exposes no earcut type.
+target_include_directories(driftengine SYSTEM PRIVATE ${CMAKE_SOURCE_DIR}/third_party/earcut)
 target_link_libraries(driftengine PUBLIC Qt6::Core Qt6::Gui Qt6::OpenGL Qt6::Multimedia FFmpeg::FFmpeg driftcore
     driftaudiodsp driftprocedural onnxruntime::headers)
 target_link_libraries(driftengine PRIVATE ${DRIFT_ZSTD_TARGET} OpenSSL::Crypto ${CMAKE_DL_LIBS})
 # LlamaServer talks HTTP to its own child process on loopback; nothing else in the engine needs it.
 find_package(Qt6 REQUIRED COMPONENTS Network)
 target_link_libraries(driftengine PRIVATE Qt6::Network)
+
+# Linux screen recording goes through xdg-desktop-portal's ScreenCast interface (D-Bus) and reads
+# the frames from PipeWire. There is no alternative on a Wayland session: Qt's own QScreenCapture
+# has no Wayland path and silently delivers nothing there. Optional, because a build without
+# PipeWire development files is still a working editor — it just cannot record the screen, which
+# makeScreenCaptureSource reports by returning null.
+option(DRIFT_WITH_PORTAL_CAPTURE "Linux screen recording via xdg-desktop-portal and PipeWire" ON)
+if(UNIX AND NOT APPLE AND NOT ANDROID AND DRIFT_WITH_PORTAL_CAPTURE)
+    find_package(Qt6 COMPONENTS DBus QUIET)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(PipeWire QUIET IMPORTED_TARGET libpipewire-0.3)
+    endif()
+    if(Qt6DBus_FOUND AND TARGET PkgConfig::PipeWire)
+        target_sources(driftengine PRIVATE
+            src/engine/capture/PortalScreenCapture.h
+            src/engine/capture/PortalScreenCapture.cpp
+            src/engine/capture/PipeWireAudioSource.h
+            src/engine/capture/PipeWireAudioSource.cpp)
+        target_link_libraries(driftengine PRIVATE Qt6::DBus PkgConfig::PipeWire)
+        target_compile_definitions(driftengine PRIVATE DRIFT_WITH_PORTAL_CAPTURE)
+        message(STATUS "Screen recording: xdg-desktop-portal + PipeWire ${PipeWire_VERSION}")
+    else()
+        message(STATUS "Screen recording: disabled (needs Qt6 DBus and libpipewire-0.3)")
+    endif()
+endif()
+if(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    # avfoundation cannot list cameras, so they are enumerated with AVFoundation itself. OBJCXX is
+    # enabled here as well as for the window backdrop below, because that comes after this target.
+    enable_language(OBJCXX)
+    set_target_properties(driftengine PROPERTIES OBJCXX_STANDARD 23 OBJCXX_STANDARD_REQUIRED ON)
+    target_sources(driftengine PRIVATE src/engine/capture/CameraInput_mac.mm)
+    target_link_libraries(driftengine PRIVATE "-framework AVFoundation" "-framework Foundation")
+endif()
 if(WIN32)
     # Hybrid-graphics laptops: D3D11VA -> OpenGL preview interop, and DXGI adapter enumeration for
     # the GPU preference and for opening D3D11VA on the GPU that renders.
@@ -1169,6 +1471,8 @@ if(DRIFT_WITH_SKIA)
         src/engine/render2d/skia/SkiaShading.cpp
         src/engine/render2d/shapes/SkiaShapePainter.h
         src/engine/render2d/shapes/SkiaShapePainter.cpp
+        src/engine/render2d/generators/SkiaGeneratorPainter.h
+        src/engine/render2d/generators/SkiaGeneratorPainter.cpp
         src/engine/render2d/text/fonts/SkiaFonts.h
         src/engine/render2d/text/fonts/SkiaFonts.cpp
         src/engine/render2d/text/fonts/SkiaFontCollection.h
@@ -1179,6 +1483,11 @@ if(DRIFT_WITH_SKIA)
         src/engine/render2d/vector/SkiaVectorObservers.cpp
         src/engine/render2d/text/SkiaTextPainter.h
         src/engine/render2d/text/SkiaTextPainter.cpp
+        src/engine/render2d/text/TextPieceMatrices.h
+        src/engine/render3d/text/TextMesh.h
+        src/engine/render3d/text/TextMesh.cpp
+        src/engine/render3d/text/TextSolidDraw.h
+        src/engine/render3d/text/TextSolidDraw.cpp
         src/engine/render2d/text/SkiaTextEffects.h
         src/engine/render2d/text/SkiaTextEffects.cpp
     )
@@ -1195,12 +1504,122 @@ if(DRIFT_WITH_SKIA)
     target_compile_definitions(driftengine PRIVATE QT_NO_FOREACH)
 endif()
 
+# --- control surfaces --------------------------------------------------------
+# Bindings, MIDI, OSC and the phone remote. libremidi is the one dependency: MIT, ALSA sequencer on
+# Linux, WinMM on Windows, CoreMIDI on macOS. Android reads MIDI through android.media.midi from
+# Java instead (libremidi's Android backend wants API 31, minSdk here is 28) and wasm has no
+# transports at all. Like JUCE it is fetched unless DRIFT_LIBREMIDI_DIR points at a source tree,
+# which is what an offline build sets.
+option(DRIFT_FETCH_LIBREMIDI "Download libremidi when DRIFT_LIBREMIDI_DIR is not set" ON)
+set(DRIFT_LIBREMIDI_DIR "" CACHE STRING
+    "libremidi source tree, absolute or relative to this file; overrides DRIFT_FETCH_LIBREMIDI")
+set(DRIFT_LIBREMIDI_TAG "1f62921ad06ea7cde180d3dd392d24e6b3e07627" CACHE STRING "libremidi tag or commit to fetch when DRIFT_LIBREMIDI_DIR is unset (pinned in third_party/sources.lock)")
+
+if(NOT EMSCRIPTEN AND NOT ANDROID)
+    set(LIBREMIDI_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(LIBREMIDI_TESTS OFF CACHE BOOL "" FORCE)
+    set(LIBREMIDI_NO_JACK ON CACHE BOOL "" FORCE)
+    set(LIBREMIDI_NO_PIPEWIRE ON CACHE BOOL "" FORCE)
+    set(LIBREMIDI_NO_NETWORK ON CACHE BOOL "" FORCE)
+    set(LIBREMIDI_NO_KEYBOARD ON CACHE BOOL "" FORCE)
+    set(LIBREMIDI_NO_UDEV ON CACHE BOOL "" FORCE)
+    set(LIBREMIDI_NO_WINUWP ON CACHE BOOL "" FORCE)
+    set(LIBREMIDI_NO_WINMIDI ON CACHE BOOL "" FORCE)
+    set(LIBREMIDI_NO_BOOST ON CACHE BOOL "" FORCE)
+    # libremidi installs its own headers and CMake package; Drift installs neither. Skipping its
+    # install rules alone leaves the parent's cmake_install.cmake including a script that was never
+    # written, so the directory is also EXCLUDE_FROM_ALL, which drops that include.
+    set(CMAKE_SKIP_INSTALL_RULES ON)
+    if(DRIFT_LIBREMIDI_DIR)
+        if(IS_ABSOLUTE "${DRIFT_LIBREMIDI_DIR}")
+            set(_drift_libremidi_dir "${DRIFT_LIBREMIDI_DIR}")
+        else()
+            set(_drift_libremidi_dir "${CMAKE_CURRENT_SOURCE_DIR}/${DRIFT_LIBREMIDI_DIR}")
+        endif()
+        if(NOT EXISTS "${_drift_libremidi_dir}/CMakeLists.txt")
+            message(FATAL_ERROR
+                "DRIFT_LIBREMIDI_DIR=${DRIFT_LIBREMIDI_DIR} does not point at a libremidi source tree "
+                "(looked in ${_drift_libremidi_dir}).")
+        endif()
+        message(STATUS "libremidi: using ${_drift_libremidi_dir}")
+        add_subdirectory("${_drift_libremidi_dir}" "${CMAKE_BINARY_DIR}/libremidi-build")
+        set_property(DIRECTORY "${_drift_libremidi_dir}" PROPERTY EXCLUDE_FROM_ALL ON)
+    elseif(DRIFT_FETCH_LIBREMIDI)
+        message(STATUS "libremidi: fetching ${DRIFT_LIBREMIDI_TAG}")
+        include(FetchContent)
+        drift_pinned_fetch_args(_drift_libremidi_fetch "libremidi@${DRIFT_LIBREMIDI_TAG}")
+        FetchContent_Declare(libremidi ${_drift_libremidi_fetch})
+        FetchContent_MakeAvailable(libremidi)
+        set_property(DIRECTORY "${libremidi_SOURCE_DIR}" PROPERTY EXCLUDE_FROM_ALL ON)
+    else()
+        message(FATAL_ERROR
+            "libremidi not available. Point DRIFT_LIBREMIDI_DIR at a libremidi source tree, "
+            "or enable DRIFT_FETCH_LIBREMIDI to download it automatically.")
+    endif()
+    unset(CMAKE_SKIP_INSTALL_RULES)
+endif()
+
+add_library(driftsurfaces ${DRIFT_LIB_TYPE}
+    src/app/surfaces/ControlSurfaceManager.h
+    src/app/surfaces/SurfaceGadgets.h
+    src/app/qmldata/KeyValueEntry.h
+    src/app/surfaces/ControlSurfaceManager.cpp
+    src/app/surfaces/FaderScale.h
+    src/app/surfaces/SurfaceTargets.h
+    src/app/surfaces/SurfaceHub.h
+    src/app/surfaces/SurfaceHub.cpp
+)
+target_include_directories(driftsurfaces PUBLIC src)
+target_link_libraries(driftsurfaces PUBLIC Qt6::Core)
+if(NOT EMSCRIPTEN)
+    target_link_libraries(driftsurfaces PUBLIC Qt6::Network)
+    target_sources(driftsurfaces PRIVATE
+        src/app/surfaces/midi/MidiIo.h
+        src/app/surfaces/midi/MidiProtocols.h
+        src/app/surfaces/midi/MidiProtocols.cpp
+        src/app/surfaces/midi/MidiSurfaceService.h
+        src/app/surfaces/midi/MidiSurfaceService.cpp
+    )
+    target_compile_definitions(driftsurfaces PRIVATE DRIFT_SURFACE_MIDI DRIFT_SURFACE_OSC DRIFT_SURFACE_REMOTE)
+    target_sources(driftsurfaces PRIVATE
+        src/app/surfaces/osc/OscCodec.h
+        src/app/surfaces/osc/OscCodec.cpp
+        src/app/surfaces/osc/OscSurfaceService.h
+        src/app/surfaces/osc/OscSurfaceService.cpp
+        src/app/surfaces/remote/RemoteProtocol.h
+        src/app/surfaces/remote/QrCode.h
+        src/app/surfaces/remote/QrCode.cpp
+        src/app/surfaces/remote/PhoneRemoteServer.h
+        src/app/surfaces/remote/PhoneRemoteServer.cpp
+        src/app/surfaces/remote/PhoneRemoteClient.h
+        src/app/surfaces/remote/PhoneRemoteClient.cpp
+    )
+    if(ANDROID)
+        target_sources(driftsurfaces PRIVATE src/app/surfaces/midi/AndroidMidiIo.cpp)
+    else()
+        target_sources(driftsurfaces PRIVATE src/app/surfaces/midi/LibremidiIo.cpp)
+        target_link_libraries(driftsurfaces PRIVATE libremidi)
+    endif()
+endif()
+
 # --- application ------------------------------------------------------------
-# The app sources tst_editorstate also needs, compiled once. Files that read the endpoint/version
-# defines drift sets (or that carry QML_ELEMENT) stay in drift and are compiled separately by the
-# test with its own defines.
-add_library(driftapp STATIC)
+# The app sources the tests also need, compiled once. Files that read the endpoint/version
+# defines drift sets (or that carry QML_ELEMENT) stay in drift; the tests compile them once more,
+# with their own defines, in drifttestapp (tests/CMakeLists.txt).
+add_library(driftapp ${DRIFT_LIB_TYPE})
+if(DRIFT_LIB_TYPE STREQUAL "SHARED" AND APPLE)
+    # driftapp references AddonManager/MarketTransport/McpProtocol, which live in drift (for the
+    # app) and drifttestapp (for tests). macOS two-level namespace rejects unresolved symbols in a
+    # dylib unless dynamic_lookup is enabled.
+    target_link_options(driftapp PRIVATE "-Wl,-undefined,dynamic_lookup")
+endif()
 target_include_directories(driftapp PUBLIC src)
+# qmltyperegistrar reads the metatypes of linked libraries for the QML_FOREIGN wrappers in
+# src/app/QmlForeignTypes.h, src/app/QmlValueTypes.h and src/ui/qmltypes/CoreValueTypes.h.
+qt_extract_metatypes(driftcore)
+qt_extract_metatypes(driftsurfaces)
+qt_extract_metatypes(driftengine)
+qt_extract_metatypes(driftapp)
 target_link_libraries(driftapp PUBLIC
     Qt6::Quick
     Qt6::Multimedia
@@ -1210,6 +1629,8 @@ target_link_libraries(driftapp PUBLIC
     driftcore
     driftengine
     driftforge
+    driftscenegraph
+    driftsurfaces
 )
 if(ANDROID)
     find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
@@ -1217,18 +1638,26 @@ if(ANDROID)
 endif()
 
 # The ranking has to reproduce rank_bm25's float sums bit for bit; a fused multiply-add would not.
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    set_source_files_properties(src/app/commandbar/CommandRetriever.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+# A source's COMPILE_OPTIONS takes no SHELL: prefix, so the -Xclang pair goes in as a list.
+if(DRIFT_NO_FP_CONTRACT)
+    string(REPLACE "SHELL:-Xclang " "-Xclang;" _drift_no_fp_contract_src "${DRIFT_NO_FP_CONTRACT}")
+    set_source_files_properties(src/app/commandbar/CommandRetriever.cpp PROPERTIES COMPILE_OPTIONS "${_drift_no_fp_contract_src}")
 endif()
 
 qt_add_executable(drift
     src/app/main.cpp
+    src/app/QmlRunCheck.h
+    src/app/QmlRunCheck.cpp
     src/ui/imageproviders/DriftImageProvider.h
     src/ui/imageproviders/DriftImageProvider.cpp
     src/ui/imageproviders/segment/SegmentImageProvider.h
     src/ui/imageproviders/segment/SegmentImageProvider.cpp
     src/ui/imageproviders/clippreview/ClipPreviewImageProvider.h
     src/ui/imageproviders/clippreview/ClipPreviewImageProvider.cpp
+    src/app/bin/MediaRepairImageProvider.h
+    src/app/bin/MediaRepairImageProvider.cpp
+    src/ui/imageproviders/slipframe/SlipFrameImageProvider.h
+    src/ui/imageproviders/slipframe/SlipFrameImageProvider.cpp
     src/ui/imageproviders/TextStylePreviewImageProvider.h
     src/ui/imageproviders/TextStylePreviewImageProvider.cpp
     src/ui/imageproviders/ShapePreviewImageProvider.h
@@ -1236,11 +1665,6 @@ qt_add_executable(drift
     src/app/online/addons/AddonEndpoint.h
     src/app/online/addons/AddonManager.h
     src/app/online/addons/AddonManager.cpp
-    src/app/online/market/MarketEndpoint.h
-    src/app/online/market/MarketIdentity.h
-    src/app/online/market/MarketIdentity.cpp
-    src/app/online/marketplace/MarketTransport.h
-    src/app/online/marketplace/MarketTransport.cpp
     src/app/online/marketplace/MarketServices.h
     src/app/online/marketplace/MarketServices.cpp
     src/app/online/downloads/DownloadBridges.h
@@ -1265,6 +1689,7 @@ qt_add_executable(drift
     src/app/editor/SearchIndex.h
     src/app/editor/SearchIndex.cpp
     src/app/platform/FileDialogs.h
+    src/app/platform/LaunchIntent.h
     src/app/platform/FileDialogs.cpp
     src/app/platform/CrashHandler.h
     src/app/crash/CrashBundle.h
@@ -1283,6 +1708,11 @@ qt_add_executable(drift
     src/app/platform/Haptics.cpp
     src/app/platform/PointerDevices.h
     src/app/platform/PointerDevices.cpp
+    src/app/platform/PointerLock.h
+    src/app/platform/PointerLock.cpp
+    src/app/platform/Gamepad.h
+    src/app/platform/Gamepad.cpp
+    src/app/platform/GamepadSdl.cpp
     src/app/platform/PlatformDrag.h
     src/app/platform/PlatformDrag.cpp
     src/ui/preview/PreviewItem.h
@@ -1309,6 +1739,8 @@ qt_add_executable(drift
     src/ui/preview/TrackerOverlayMath.h
     src/ui/preview/ConfidenceStripItem.h
     src/ui/preview/ConfidenceStripItem.cpp
+    src/ui/repair/BlockMapItem.h
+    src/ui/repair/BlockMapItem.cpp
 )
 target_sources(driftapp PRIVATE
     src/ui/manip/ManipModifiers.h
@@ -1330,6 +1762,8 @@ target_sources(driftapp PRIVATE
     src/ui/imageproviders/segment/SegmentImageStore.cpp
     src/playback/preview/ClipPreviewImageStore.h
     src/playback/preview/ClipPreviewImageStore.cpp
+    src/ui/imageproviders/slipframe/SlipFrameUrl.h
+    src/ui/imageproviders/slipframe/SlipFrameUrl.cpp
     src/ui/imageproviders/multicam/MulticamImageProvider.h
     src/ui/imageproviders/multicam/MulticamImageProvider.cpp
     src/ui/imageproviders/multicam/MulticamImageStore.h
@@ -1351,6 +1785,13 @@ target_sources(driftapp PRIVATE
     src/app/online/CloudProviders.cpp
     src/app/online/marketplace/MarketplaceManifest.h
     src/app/online/marketplace/MarketplaceManifest.cpp
+    src/app/online/marketplace/MarketItem.h
+    src/app/online/marketplace/MarketItem.cpp
+    src/app/online/market/MarketEndpoint.h
+    src/app/online/market/MarketIdentity.h
+    src/app/online/market/MarketIdentity.cpp
+    src/app/online/marketplace/MarketTransport.h
+    src/app/online/marketplace/MarketTransport.cpp
     src/app/online/marketplace/MarketInstall.h
     src/app/online/marketplace/MarketInstall.cpp
     src/app/online/marketplace/StockInstaller.h
@@ -1366,7 +1807,17 @@ target_sources(driftapp PRIVATE
     src/app/online/assets/SfxLibrary.h
     src/app/online/assets/SfxLibrary.cpp
     src/app/editor/AppController.h
+    src/app/editor/GuideViews.h
+    src/app/editor/EffectCatalogViews.h
+    src/app/editor/EffectViews.h
+    src/app/editor/TimelineViews.h
+    src/app/editor/AssetDropViews.h
+    src/app/editor/WaveformChannelPeaks.h
     src/app/editor/AppController.cpp
+    src/app/editor/TextCatalogViews.h
+    src/app/editor/TextStyleViews.h
+    src/app/editor/CameraState.h
+    src/app/editor/LightViews.h
     src/app/editor/appcontroller/AppControllerInternal.h
     src/app/editor/appcontroller/AppControllerClipModel.cpp
     src/app/editor/appcontroller/AppControllerInternal.cpp
@@ -1375,11 +1826,14 @@ target_sources(driftapp PRIVATE
     src/app/editor/appcontroller/AppControllerAdjustments.cpp
     src/app/editor/appcontroller/AppControllerClipProps.cpp
     src/app/editor/appcontroller/AppControllerComposite.cpp
+    src/app/editor/appcontroller/AppControllerLights.cpp
     src/app/editor/appcontroller/AppControllerVector.cpp
     src/app/editor/appcontroller/AppControllerShapeEdit.cpp
     src/app/editor/appcontroller/AppControllerKeyframes.cpp
     src/app/editor/appcontroller/AppControllerEffects.cpp
     src/app/editor/appcontroller/AppControllerTracks.cpp
+    src/app/editor/appcontroller/AppControllerRhythm.cpp
+    src/app/editor/appcontroller/AppControllerTitleTemplates.cpp
     src/app/editor/keymap/Keymap.h
     src/app/editor/keymap/Keymap.cpp
     src/app/editor/keymap/KeymapCatalog.h
@@ -1389,15 +1843,33 @@ target_sources(driftapp PRIVATE
     src/app/editor/appcontroller/AppControllerProject.cpp
     src/app/editor/appcontroller/AppControllerTextLayers.cpp
     src/app/mcp/AgentImageLog.h
+    src/app/mcp/ToolLogEntry.h
+    src/app/mcp/AudioResultViews.h
     src/app/mcp/AgentImageLog.cpp
     src/app/mcp/McpController.h
     src/app/mcp/McpController.cpp
     src/app/editor/PreferencesController.h
+    src/app/editor/LoudnessOutcome.h
     src/app/editor/PreferencesController.cpp
     src/app/GraphicsApiChoice.h
     src/app/GraphicsApiChoice.cpp
+    src/app/editor/InterchangeController.h
+    src/app/editor/InterchangeController.cpp
     src/app/editor/ProjectFileController.h
     src/app/editor/ProjectFileController.cpp
+    src/app/editor/ProjectLiveness.h
+    src/app/editor/ProjectLiveness.cpp
+    src/app/editor/StorageController.h
+    src/app/editor/StorageController.cpp
+    src/app/editor/StorageValues.h
+    src/app/editor/ProjectPackages.h
+    src/app/editor/ProjectPackages.cpp
+    src/app/editor/RecoveryStore.h
+    src/app/editor/RecoveryStore.cpp
+    src/app/editor/BackupStore.h
+    src/app/editor/BackupStore.cpp
+    src/app/editor/ProjectFolderController.h
+    src/app/editor/ProjectFolderController.cpp
     src/app/bin/AssetPreviewController.h
     src/app/bin/AssetPreviewController.cpp
     src/app/editor/sessions/SpeedCurveController.h
@@ -1406,6 +1878,8 @@ target_sources(driftapp PRIVATE
     src/app/editor/sessions/CurveEditorController.cpp
     src/app/editor/sessions/KeyframeController.h
     src/app/editor/sessions/KeyframeController.cpp
+    src/app/editor/sessions/KeyframePointView.h
+    src/app/editor/sessions/KeyframeViews.h
     src/app/editor/sessions/KeyframeRows.h
     src/app/editor/sessions/KeyframeRows.cpp
     src/app/editor/sessions/KeyframeRowsModel.h
@@ -1433,6 +1907,8 @@ target_sources(driftapp PRIVATE
     src/app/editor/sessions/MaskingController.cpp
     src/app/editor/sessions/SubtitleController.h
     src/app/editor/sessions/SubtitleController.cpp
+    src/app/editor/sessions/CaptionStyleController.h
+    src/app/editor/sessions/CaptionStyleController.cpp
     src/app/editor/sessions/TeleprompterController.h
     src/app/editor/sessions/TeleprompterController.cpp
     src/app/editor/sessions/SubtitleCueModel.h
@@ -1443,15 +1919,22 @@ target_sources(driftapp PRIVATE
     src/app/jobs/vision/SegmentationController.cpp
     src/app/jobs/vision/SceneDetectController.h
     src/app/jobs/vision/SceneDetectController.cpp
+    src/app/jobs/vision/SceneValues.h
     src/app/jobs/vision/DepthController.h
     src/app/jobs/vision/DepthController.cpp
     src/app/jobs/render/BakeController.h
     src/app/jobs/render/BakeController.cpp
     src/app/jobs/render/BakeFingerprint.h
+    src/app/jobs/render/BakeValues.h
     src/app/jobs/render/BakeFingerprint.cpp
+    src/app/jobs/capture/CaptureController.h
+    src/app/jobs/capture/CaptureController.cpp
     src/app/jobs/audio/DenoiseController.h
     src/app/jobs/audio/DenoiseController.cpp
+    src/app/jobs/audio/VoiceIsolationController.h
+    src/app/jobs/audio/VoiceIsolationController.cpp
     src/app/jobs/audio/AudioAlignController.h
+    src/app/jobs/audio/DuckValues.h
     src/app/jobs/audio/AudioAlignController.cpp
     src/app/jobs/vision/RestoreController.h
     src/app/jobs/vision/RestoreController.cpp
@@ -1461,18 +1944,31 @@ target_sources(driftapp PRIVATE
     src/app/jobs/vision/StabilizeController.cpp
     src/app/jobs/vision/TrackingController.h
     src/app/jobs/vision/TrackingController.cpp
+    src/app/jobs/vision/TrackingValues.h
     src/app/jobs/vision/TrackerListModel.h
     src/app/jobs/vision/TrackerListModel.cpp
     src/app/bin/MediaBinController.h
     src/app/bin/MediaBinController.cpp
     src/app/bin/SourceLabController.h
     src/app/bin/SourceLabController.cpp
+    src/app/bin/MediaRepairController.h
+    src/app/bin/MediaRepairController.cpp
+    src/app/bin/MediaRepairFileModel.h
+    src/app/bin/MediaRepairFileModel.cpp
+    src/app/bin/MediaRepairFrameStore.h
+    src/app/bin/MediaRepairFrameStore.cpp
+    src/app/bin/MediaRepairViews.h
     src/app/jobs/audio/TtsController.h
     src/app/jobs/audio/TtsController.cpp
     src/app/jobs/audio/VoiceLibrary.h
     src/app/jobs/audio/VoiceLibrary.cpp
+    src/app/bin/AssetKindFilterModel.h
+    src/app/bin/AssetKindFilterModel.cpp
     src/app/bin/AssetLibrary.h
     src/app/bin/AssetLibrary.cpp
+    src/app/bin/AssetView.h
+    src/app/bin/ImageSequenceView.h
+    src/app/bin/MediaBinHealth.h
     src/app/bin/BinFolderListModel.h
     src/app/bin/BinFolderListModel.cpp
     src/app/editor/TimelineClipsModel.h
@@ -1483,8 +1979,19 @@ target_sources(driftapp PRIVATE
     src/playback/PlaybackClock.cpp
     src/playback/AudioOutputChannel.h
     src/playback/AudioOutputChannel.cpp
+    src/playback/AudioScrubGrain.h
+    src/playback/AudioScrubGrain.cpp
     src/playback/preview/ClipPreviewPlayer.h
     src/playback/preview/ClipPreviewPlayer.cpp
+    src/playback/preview/PreviewMediaEngine.h
+    src/playback/preview/PreviewMediaEngine.cpp
+    src/playback/preview/PreviewMediaFetcher.h
+    src/playback/preview/PreviewMediaFetcher.cpp
+    src/playback/preview/PreviewMediaFrame.h
+    src/ui/preview/PreviewMediaPlayer.h
+    src/ui/preview/PreviewMediaPlayer.cpp
+    src/ui/preview/PreviewVideoOutput.h
+    src/ui/preview/PreviewVideoOutput.cpp
     src/playback/preview/CompositorService.h
     src/playback/preview/CompositorService.cpp
     src/playback/stats/PlaybackStats.h
@@ -1495,6 +2002,7 @@ target_sources(driftapp PRIVATE
     src/playback/stats/PerfLog.cpp
     src/ui/preview/Outliner3dModel.h
     src/ui/preview/Outliner3dModel.cpp
+    src/ui/preview/PreviewBox.h
     src/ui/preview/PreviewController.h
     src/ui/preview/PreviewController.cpp
     src/ui/timeline/ClipThumbnailStore.h
@@ -1518,6 +2026,8 @@ target_sources(drift PRIVATE
     src/app/mcp/protocol/McpJson.h
 )
 target_sources(driftapp PRIVATE
+    src/app/surfaces/EditorSurfaceTargets.h
+    src/app/surfaces/EditorSurfaceTargets.cpp
     src/app/commandbar/CommandBarController.h
     src/app/commandbar/CommandBarController.cpp
     src/app/commandbar/CommandCatalog.h
@@ -1537,6 +2047,70 @@ target_sources(driftapp PRIVATE
     src/app/mcp/tools/McpDispatcher.h
     src/app/mcp/tools/McpDispatcher.cpp
     src/app/mcp/tools/McpDispatcherExtended.cpp
+    src/app/mcp/args/McpArgs.h
+    src/app/mcp/args/McpOpRegistry.h
+    src/app/mcp/args/McpOpRegistry.cpp
+    src/app/mcp/args/McpOpThunk.h
+    src/app/mcp/args/AiArgs.h
+    src/app/mcp/args/AiOps.cpp
+    src/app/mcp/args/AudioArgs.h
+    src/app/mcp/args/AudioOps.cpp
+    src/app/mcp/args/CanvasArgs.h
+    src/app/mcp/args/CanvasOps.cpp
+    src/app/mcp/args/EffectsArgs.h
+    src/app/mcp/args/EffectsOps.cpp
+    src/app/mcp/args/GeneratorsArgs.h
+    src/app/mcp/args/GeneratorsOps.cpp
+    src/app/mcp/args/HomepageArgs.h
+    src/app/mcp/args/HomepageOps.cpp
+    src/app/mcp/args/KeyframesArgs.h
+    src/app/mcp/args/KeyframesOps.cpp
+    src/app/mcp/args/MarketArgs.h
+    src/app/mcp/args/MarketOps.cpp
+    src/app/mcp/args/MediaArgs.h
+    src/app/mcp/args/MediaOps.cpp
+    src/app/mcp/args/Model3dArgs.h
+    src/app/mcp/args/Model3dOps.cpp
+    src/app/mcp/args/MotionArgs.h
+    src/app/mcp/args/MotionOps.cpp
+    src/app/mcp/args/MulticamArgs.h
+    src/app/mcp/args/MulticamOps.cpp
+    src/app/mcp/args/PlaybackArgs.h
+    src/app/mcp/args/PlaybackOps.cpp
+    src/app/mcp/args/ProceduralArgs.h
+    src/app/mcp/args/ProceduralOps.cpp
+    src/app/mcp/args/ProjectArgs.h
+    src/app/mcp/args/ProjectOps.cpp
+    src/app/mcp/args/SceneArgs.h
+    src/app/mcp/args/SceneOps.cpp
+    src/app/mcp/args/SegmentationArgs.h
+    src/app/mcp/args/SegmentationOps.cpp
+    src/app/mcp/args/ShapesArgs.h
+    src/app/mcp/args/ShapesOps.cpp
+    src/app/mcp/args/SpeedArgs.h
+    src/app/mcp/args/SpeedOps.cpp
+    src/app/mcp/args/SubtitlesArgs.h
+    src/app/mcp/args/SubtitlesOps.cpp
+    src/app/mcp/args/TextArgs.h
+    src/app/mcp/args/TextOps.cpp
+    src/app/mcp/args/TimelineArgs.h
+    src/app/mcp/args/TimelineOps.cpp
+    src/app/mcp/args/TranscriptArgs.h
+    src/app/mcp/args/TranscriptOps.cpp
+    src/app/mcp/args/UiArgs.h
+    src/app/mcp/args/UiOps.cpp
+    src/app/mcp/args/VoiceArgs.h
+    src/app/mcp/args/VoiceOps.cpp
+    src/app/editor/MaskView.h
+    src/app/mcp/ViewJson.h
+    src/app/qmldata/EasingViews.h
+    src/app/qmldata/KeyframePropDef.h
+    src/app/editor/CatalogViews.h
+    src/app/editor/GraphicClipViews.h
+    src/app/editor/ClipRefView.h
+    src/app/editor/ClipViews.h
+    src/app/editor/ExportGadgets.h
+    src/app/editor/AudioDeviceGadgets.h
     src/app/forge/PackageInstaller.h
     src/app/forge/PackageInstaller.cpp
     src/app/forge/ForgeDraft.h
@@ -1547,14 +2121,25 @@ target_sources(driftapp PRIVATE
     src/app/mcp/tools/McpEffectAuthoring.cpp
     src/app/mcp/tools/McpProceduralAuthoring.h
     src/app/mcp/tools/McpProceduralAuthoring.cpp
+    src/app/mcp/tools/McpSceneGraph.h
+    src/app/mcp/tools/McpSceneGraph.cpp
+    src/app/mcp/tools/McpProjectFolder.h
+    src/app/mcp/tools/McpProjectFolder.cpp
+    src/app/mcp/tools/McpWorkspace.h
+    src/app/mcp/tools/McpWorkspace.cpp
     src/app/procedural/ProceduralAuthoringService.h
     src/app/procedural/ProceduralAuthoringService.cpp
     src/app/procedural/ProceduralEditorController.h
     src/app/procedural/ProceduralEditorController.cpp
     src/app/procedural/ProceduralHighlighter.h
     src/app/procedural/ProceduralHighlighter.cpp
-    src/app/mcp/protocol/McpValidate.h
-    src/app/mcp/protocol/McpValidate.cpp
+    src/app/scenegraph/SceneGraphService.h
+    src/app/scenegraph/SceneGraphService.cpp
+    src/app/scenegraph/SceneGraphSession.h
+    src/app/scenegraph/SceneGraphSession.cpp
+    src/app/scenegraph/SceneTemplateService.h
+    src/app/scenegraph/SceneTemplateService.cpp
+    src/app/scenegraph/SceneTemplateStrings.cpp
     src/app/mcp/tools/McpMarket.cpp
 )
 
@@ -1577,10 +2162,55 @@ if(NOT ANDROID AND NOT EMSCRIPTEN)
     target_sources(drift PRIVATE
         src/app/HeadlessApp.h
         src/app/HeadlessApp.cpp
+        src/app/AddonInstallCli.h
+        src/app/AddonInstallCli.cpp
+        src/app/ProjectDirCli.h
+        src/app/ProjectDirCli.cpp
     )
+    # Render queue and farm: one task runner behind the CLI, the in-process queue, the local
+    # worker process and the LAN workers.
+    target_sources(driftapp PRIVATE
+        src/app/farm/FarmProtocol.h
+        src/app/farm/RenderTask.h
+        src/app/farm/RenderTask.cpp
+        src/app/farm/FarmCli.h
+        src/app/farm/FarmCli.cpp
+        src/app/farm/RenderJob.h
+        src/app/farm/RenderJob.cpp
+        src/app/farm/RenderQueue.h
+        src/app/farm/RenderQueue.cpp
+        src/app/farm/TemplateBatch.h
+        src/app/farm/TemplateBatch.cpp
+        src/app/farm/WorkerProcess.h
+        src/app/farm/WorkerProcess.cpp
+        src/app/farm/FarmHttp.h
+        src/app/farm/FarmHttp.cpp
+        src/app/farm/FarmCoordinator.h
+        src/app/farm/FarmCoordinator.cpp
+        src/app/farm/FarmWorker.h
+        src/app/farm/FarmWorker.cpp
+        src/app/farm/ChunkJoin.h
+        src/app/farm/ChunkJoin.cpp
+    )
+    # The native EGL Qt platform: contexts with no display server. Private QPA headers, so it
+    # needs Qt6::GuiPrivate; without that (or off Linux) --headless keeps using the stock platforms.
+    if(UNIX AND NOT APPLE)
+        find_package(Qt6 COMPONENTS GuiPrivate QUIET)
+        if(TARGET Qt6::GuiPrivate)
+            target_sources(drift PRIVATE
+                src/app/headless/EglPlatform.h
+                src/app/headless/EglPlatform.cpp
+            )
+            target_link_libraries(drift PRIVATE Qt6::GuiPrivate)
+            target_compile_definitions(drift PRIVATE DRIFT_HEADLESS_EGL)
+            set_source_files_properties(src/app/headless/EglPlatform.cpp PROPERTIES
+                COMPILE_DEFINITIONS QT_STATICPLUGIN)
+        endif()
+    endif()
     target_sources(driftapp PRIVATE
         src/app/mcp/transport/McpStdio.h
         src/app/mcp/transport/McpStdio.cpp
+        src/app/mcp/args/BridgeOps.cpp
         src/app/mcp/transport/McpBridge.h
         src/app/mcp/transport/McpBridge.cpp
         src/app/mcp/transport/McpStdioServer.h
@@ -1747,25 +2377,36 @@ qt_add_resources(drift "drift_themes"
 )
 
 # Built-in workspace presets. WorkspaceStore lists this directory, so a new preset is a
-# JSON file plus an entry here.
+# JSON file plus an entry here. tests/ reuses this list for its own resource and inventory test.
+set(DRIFT_WORKSPACE_PRESET_FILES
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/edit.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/edit-portrait.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/source-lab.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/audio.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/record.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/subtitles.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/ai.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/color.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/keyframes.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/masking-tracking.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/3d.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/procedural.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/forge.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/audio-forge.json"
+    "${CMAKE_SOURCE_DIR}/resources/workspaces/media-repair.json"
+)
+
 qt_add_resources(drift "drift_workspaces"
     PREFIX "/workspaces"
     BASE resources/workspaces
-    FILES
-        resources/workspaces/edit.json
-        resources/workspaces/edit-portrait.json
-        resources/workspaces/source-lab.json
-        resources/workspaces/audio.json
-        resources/workspaces/record.json
-        resources/workspaces/subtitles.json
-        resources/workspaces/ai.json
-        resources/workspaces/color.json
-        resources/workspaces/keyframes.json
-        resources/workspaces/masking-tracking.json
-        resources/workspaces/3d.json
-        resources/workspaces/procedural.json
-        resources/workspaces/forge.json
-        resources/workspaces/audio-forge.json
+    FILES ${DRIFT_WORKSPACE_PRESET_FILES}
+)
+
+file(GLOB DRIFT_SCENE_PRESET_PICTURES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/resources/scene-presets/*.png")
+qt_add_resources(drift "drift_scene_presets"
+    PREFIX "/scene-presets"
+    BASE resources/scene-presets
+    FILES ${DRIFT_SCENE_PRESET_PICTURES}
 )
 
 qt_add_resources(drift "drift_marketplace"
@@ -1785,10 +2426,10 @@ qt_add_resources(drift "drift_addon_catalog"
 qt_add_resources(drift "drift_procedural_docs"
     PREFIX "/docs"
     BASE docs
-    FILES docs/procedural.md
+    FILES docs/procedural.md docs/project-folder.md
 )
 # A resource file is a target source, and lupdate parses a source it has no parser for as C++.
-set_property(TARGET drift APPEND PROPERTY QT_EXCLUDE_SOURCES_FROM_TRANSLATION docs/procedural.md)
+set_property(TARGET drift APPEND PROPERTY QT_EXCLUDE_SOURCES_FROM_TRANSLATION docs/procedural.md docs/project-folder.md)
 
 qt_add_resources(drift "drift_search_index"
     PREFIX "/"
@@ -1831,26 +2472,59 @@ if(WIN32)
 elseif(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     # .mm sources are Objective-C++. The project() languages are CXX and C so
     # Linux configure does not ask for a language this host does not have.
-    set(CMAKE_OBJCXX_STANDARD 20)
+    set(CMAKE_OBJCXX_STANDARD 23)
     set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
     enable_language(OBJCXX)
     list(APPEND DRIFT_BACKDROP_PLATFORM_SOURCES src/ui/theme/backdrop/WindowBackdrop_mac.mm)
     list(APPEND DRIFT_BACKDROP_PLATFORM_LIBS "-framework Cocoa")
 endif()
 
-if(DRIFT_QML_CACHEGEN)
-    set(_drift_qml_cachegen_args DISCARD_QML_CONTENTS)
-else()
+if(NOT DRIFT_QML_CACHEGEN)
     set(_drift_qml_cachegen_args NO_CACHEGEN)
+elseif(DRIFT_QML_PREVIEWS AND NOT ANDROID AND NOT EMSCRIPTEN)
+    # The preview files skip cachegen and are read from source, and the discard is module-wide.
+    set(_drift_qml_cachegen_args)
+else()
+    set(_drift_qml_cachegen_args DISCARD_QML_CONTENTS)
 endif()
+
+# Typed theme tokens, written by scripts/gen-theme-tokens.py. The test targets that compile
+# ThemeManager.cpp need them too. The component groups are split so they compile in parallel.
+set(DRIFT_THEME_TOKEN_SOURCES
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeTokens.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeTokens.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponents.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponents.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups0.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups0.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups1.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups1.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups2.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups2.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups3.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups3.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups4.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups4.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups5.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups5.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups6.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups6.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups7.h
+    ${CMAKE_SOURCE_DIR}/src/ui/theme/ThemeComponentGroups7.cpp
+)
 
 qt_add_qml_module(drift
     URI Drift
     VERSION 1.0
     ${_drift_qml_cachegen_args}
     SOURCES
+        src/app/QmlForeignTypes.h
+        src/app/QmlValueTypes.h
+        src/ui/qmltypes/CoreValueTypes.h
         src/ui/theme/ThemeManager.h
         src/ui/theme/ThemeManager.cpp
+        ${DRIFT_THEME_TOKEN_SOURCES}
+        src/ui/qmltypes/Reactive.h
         src/ui/theme/backdrop/WindowBackdrop.h
         src/ui/theme/backdrop/WindowBackdrop.cpp
         src/ui/nodes/NodeGridItem.h
@@ -1861,6 +2535,7 @@ qt_add_qml_module(drift
         src/ui/nodes/EdgeListModel.cpp
         src/ui/nodes/NodeGraphController.h
         src/ui/nodes/NodeGraphController.cpp
+        src/app/forge/ForgeViews.h
         src/app/forge/ForgeGraphMapping.h
         src/app/forge/ForgeGraphMapping.cpp
         src/app/forge/ForgeController.h
@@ -1869,6 +2544,13 @@ qt_add_qml_module(drift
         src/app/forge/audio/RackGraphMapping.cpp
         src/app/forge/AudioForgeController.h
         src/app/forge/AudioForgeController.cpp
+        src/app/scenegraph/SceneViews.h
+        src/app/scenegraph/SceneGraphMapping.h
+        src/app/scenegraph/SceneGraphMapping.cpp
+        src/app/scenegraph/SceneGraphController.h
+        src/app/scenegraph/SceneGraphController.cpp
+        src/app/scenegraph/SceneTemplateController.h
+        src/app/scenegraph/SceneTemplateController.cpp
         src/app/online/marketplace/MarketSourceBrowser.h
         src/app/online/marketplace/MarketSourceBrowser.cpp
         src/app/online/marketplace/MarketItemLoader.h
@@ -1942,6 +2624,7 @@ qt_add_qml_module(drift
         src/qml/components/preview/PreviewToolHost.qml
         src/qml/components/preview/InlineTextEditor.qml
         src/qml/components/preview/PreviewOsd.qml
+        src/qml/components/preview/SlipFramesOverlay.qml
         src/qml/components/preview/PreviewOptionsMenu.qml
         src/qml/components/preview/PreviewTransportBar.qml
         src/qml/components/preview/modes/Preview2DMode.qml
@@ -1993,14 +2676,19 @@ qt_add_qml_module(drift
         src/qml/components/preview/masking/TrackerOverlay.qml
         src/qml/components/preview/DepthEffectOverlay.qml
         src/qml/components/preview/DepthLight3dOverlay.qml
+        src/qml/components/preview/SceneLightOverlay.qml
+        src/qml/components/preview/CameraFocusOverlay.qml
         src/qml/components/preview/Checkerboard.qml
         src/qml/components/android/AndroidCropOverlay.qml
         src/qml/SegmentationWindow.qml
         src/qml/MulticamWindow.qml
         src/qml/DenoiseWindow.qml
+        src/qml/VoiceIsolationWindow.qml
+        src/qml/MediaRepairWindow.qml
         src/qml/RestoreWindow.qml
         src/qml/MarketplaceWindow.qml
         src/qml/ExtrasWindow.qml
+        src/qml/InterchangeWindow.qml
         src/qml/SpeedCurveWindow.qml
         src/qml/FadeCurveWindow.qml
         src/qml/MediaPreviewWindow.qml
@@ -2008,13 +2696,18 @@ qt_add_qml_module(drift
         src/qml/components/properties/GeneralInspector.qml
         src/qml/components/properties/TextInspector.qml
         src/qml/components/properties/TextParamSlots.qml
+        src/qml/components/properties/BinAssetPicker.qml
         src/qml/components/properties/PaintEditor.qml
         src/qml/components/properties/GradientStopEditor.qml
         src/qml/components/properties/ShadingLayerRow.qml
         src/qml/components/properties/TextAnimPresetTile.qml
         src/qml/components/properties/TextLookPicker.qml
         src/qml/components/properties/TransformInspector.qml
+        src/qml/components/properties/AutoZoomSection.qml
         src/qml/components/properties/CameraInspector.qml
+        src/qml/components/properties/LightInspector.qml
+        src/qml/components/properties/EnvironmentInspector.qml
+        src/qml/components/properties/SceneLightingRow.qml
         src/qml/components/properties/TransformLayerCard.qml
         src/qml/components/properties/ShapeCropSection.qml
         src/qml/components/properties/StabilizeInspector.qml
@@ -2032,6 +2725,8 @@ qt_add_qml_module(drift
         src/qml/components/properties/Transform3dInspector.qml
         src/qml/components/properties/PdfInspector.qml
         src/qml/components/properties/ProceduralInspector.qml
+        src/qml/components/properties/GeneratorInspector.qml
+        src/qml/components/properties/TextInspectorScriptSection.qml
         src/qml/components/properties/MasksInspector.qml
         src/qml/components/properties/EffectsInspector.qml
         src/qml/components/properties/FacePropPicker.qml
@@ -2041,8 +2736,11 @@ qt_add_qml_module(drift
         src/qml/components/properties/TextInspectorTextPage.qml
         src/qml/components/properties/TextInspectorTabBar.qml
         src/qml/components/properties/TextInspectorStylePage.qml
+        src/qml/components/properties/SavedTextStyleDialog.qml
         src/qml/components/properties/TextInspectorSpacingSection.qml
+        src/qml/components/properties/TextInspectorScrollSection.qml
         src/qml/components/properties/TextInspectorPresetSection.qml
+        src/qml/components/properties/TextInspectorRolesSection.qml
         src/qml/components/properties/TextInspectorLookSection.qml
         src/qml/components/properties/TextInspectorFontSection.qml
         src/qml/components/properties/TextInspectorDecorations.qml
@@ -2055,6 +2753,7 @@ qt_add_qml_module(drift
         src/qml/components/properties/TextInspectorAnimCategoryStrip.qml
         src/qml/components/properties/TextInspectorAnimAdvanced.qml
         src/qml/components/properties/TextInspectorAccentSection.qml
+        src/qml/components/properties/TextInspectorSolidSection.qml
         src/qml/components/properties/TextContentResizeGrip.qml
         src/qml/components/properties/TextAnimPresetFrame.qml
         src/qml/components/properties/TextAlignDivider.qml
@@ -2118,12 +2817,17 @@ qt_add_qml_module(drift
         src/qml/components/properties/CollapsibleSectionHeader.qml
         src/qml/components/properties/AudioEffectHeader.qml
         src/qml/components/assets/TextAssetsTab.qml
+        src/qml/components/assets/TitleTemplateCard.qml
         src/qml/components/assets/ScenesTab.qml
         src/qml/components/assets/SubtitlesTab.qml
         src/qml/components/assets/SpeechTab.qml
         src/qml/components/assets/SoundEffectDialog.qml
         src/qml/components/assets/StickersTab.qml
         src/qml/components/assets/ShapesTab.qml
+        src/qml/components/assets/GeneratorsTab.qml
+        src/qml/components/assets/GeneratorCard.qml
+        src/qml/components/assets/SceneTemplatesTab.qml
+        src/qml/components/assets/SceneTemplateCard.qml
         src/qml/components/assets/AssetSearchBar.qml
         src/qml/components/assets/AssetDragSource.qml
         src/qml/components/assets/MasksTab.qml
@@ -2158,6 +2862,9 @@ qt_add_qml_module(drift
         src/qml/components/transitions/TransitionPickerPopup.qml
         src/qml/components/assets/TextStyleUserCard.qml
         src/qml/components/assets/TextStylePackCard.qml
+        src/qml/components/assets/CaptionStyleCell.qml
+        src/qml/components/assets/CaptionStyleGallery.qml
+        src/qml/components/assets/CaptionCustomizePanel.qml
         src/qml/components/assets/StockAudioRow.qml
         src/qml/components/assets/StickerPresetCard.qml
         src/qml/components/assets/ShapePresetCard.qml
@@ -2209,6 +2916,7 @@ qt_add_qml_module(drift
         src/qml/components/panels/TeleprompterPanel.qml
         src/qml/components/teleprompter/TeleprompterView.qml
         src/qml/components/panels/DenoisePanel.qml
+        src/qml/components/panels/VoiceIsolationPanel.qml
         src/qml/components/panels/ColorPanel.qml
         src/qml/components/panels/LooksPanel.qml
         src/qml/components/panels/ScopesPanel.qml
@@ -2234,6 +2942,15 @@ qt_add_qml_module(drift
         src/qml/components/panels/AudioForgeGraphPanel.qml
         src/qml/components/panels/AudioForgePalettePanel.qml
         src/qml/components/panels/AudioForgeInspectorPanel.qml
+        src/qml/components/panels/SceneStateBanners.qml
+        src/qml/components/panels/SceneGraphPanel.qml
+        src/qml/components/panels/SceneInspectorPanel.qml
+        src/qml/components/properties/SceneNodeInspector.qml
+        src/qml/components/properties/SceneOptionRow.qml
+        src/qml/components/properties/SceneInputRow.qml
+        src/qml/components/properties/ScenePresetPicker.qml
+        src/qml/components/properties/SceneScriptEditor.qml
+        src/qml/components/properties/SceneExposedList.qml
         src/qml/components/panels/AudioForgeAuditionBar.qml
         src/qml/components/panels/AudioForgeNodeTab.qml
         src/qml/components/panels/SubtitleLanePanel.qml
@@ -2244,6 +2961,7 @@ qt_add_qml_module(drift
         src/qml/components/subtitles/SubtitleLaneView.qml
         src/qml/components/subtitles/SubtitleLaneInteraction.qml
         src/qml/components/subtitles/SubtitleCueGridToolbar.qml
+        src/qml/components/subtitles/SubtitleWordPopover.qml
         src/qml/components/subtitles/SubtitleCueGridHeader.qml
         src/qml/components/subtitles/SubtitleCueGridRow.qml
         src/qml/components/subtitles/SubtitleTime.js
@@ -2312,6 +3030,7 @@ qt_add_qml_module(drift
         src/qml/components/ImageViewer.qml
         src/qml/components/dialogs/ImageViewerDialog.qml
         src/qml/components/dialogs/BakesDialog.qml
+        src/qml/components/dialogs/RenderQueueDialog.qml
         src/qml/components/timeline/TimelineClipItem.qml
         src/qml/components/timeline/PlayheadInterpolator.qml
         src/qml/components/timeline/TimelineTrackArea.qml
@@ -2364,7 +3083,11 @@ qt_add_qml_module(drift
         src/qml/components/timeline/TimelineWorkAreaShade.qml
         src/qml/components/timeline/TimelineWorkAreaOverlay.qml
         src/qml/components/timeline/TimelineWorkAreaEdge.qml
+        src/qml/components/timeline/TimelineRegionBar.qml
+        src/qml/components/timeline/TimelineRegionContextMenu.qml
+        src/qml/components/timeline/TimelineRegionHandle.qml
         src/qml/components/timeline/TimelineTrimHandle.qml
+        src/qml/components/timeline/TimelineSlipGesture.qml
         src/qml/components/timeline/TimelineTrimGrip.qml
         src/qml/components/timeline/TimelineTransitionRegion.qml
         src/qml/components/timeline/TimelineTransitionToffee.qml
@@ -2399,6 +3122,7 @@ qt_add_qml_module(drift
         src/qml/components/timeline/TimelineRulerTick.qml
         src/qml/components/timeline/TimelineRuler.qml
         src/qml/components/timeline/TimelinePlayheadTip.qml
+        src/qml/components/timeline/TimelinePlayheadTimecode.qml
         src/qml/components/timeline/TimelinePlayheadLine.qml
         src/qml/components/timeline/TimelinePlayheadHead.qml
         src/qml/components/timeline/TimelinePlayhead.qml
@@ -2417,6 +3141,7 @@ qt_add_qml_module(drift
         src/qml/components/timeline/TimelineLandingOutline.qml
         src/qml/components/timeline/TimelineGapHover.qml
         src/qml/components/timeline/TimelineFadeHandle.qml
+        src/qml/components/timeline/TimelineVolumeLine.qml
         src/qml/components/timeline/TimelineEmptyState.qml
         src/qml/components/timeline/TimelineCutOverlay.qml
         src/qml/components/timeline/TimelineCursorRequest.qml
@@ -2430,6 +3155,7 @@ qt_add_qml_module(drift
         src/qml/components/timeline/TimelineAutoReframeDialog.qml
         src/qml/components/timeline/TimelineReplaceClipDialog.qml
         src/qml/components/timeline/TimelineBookmarkMarker.qml
+        src/qml/components/timeline/TimelineMarkerNameEditor.qml
         src/qml/components/timeline/TimelineBookmarkLaneHighlight.qml
         src/qml/components/timeline/TimelineBookmarkContextMenu.qml
         src/qml/components/timeline/TimelineAdjustmentLaneStrip.qml
@@ -2511,10 +3237,13 @@ qt_add_qml_module(drift
         src/qml/components/controls/ThemedLabel.qml
         src/qml/components/controls/ThemedDialog.qml
         src/qml/components/shell/ToolWindow.qml
+        src/qml/components/shell/AppWindow.qml
+        src/qml/components/shell/EditorWindow.qml
         src/qml/components/shell/LazyLoader.qml
         src/qml/components/android/AndroidLifecycle.qml
         src/qml/components/dialogs/AccelerationFailedDialog.qml
         src/qml/components/dialogs/MissingAddonsDialog.qml
+        src/qml/components/dialogs/MissingFontsDialog.qml
         src/qml/components/dialogs/AboutDialog.qml
         src/qml/components/dialogs/HelpDialog.qml
         src/qml/components/dialogs/UpdateDialog.qml
@@ -2672,6 +3401,8 @@ qt_add_qml_module(drift
         src/qml/components/android/AndroidToolPage.qml
         src/qml/components/android/AndroidClipRangeBar.qml
         src/qml/components/android/AndroidSubPage.qml
+        src/qml/components/android/AndroidRemotePage.qml
+        src/qml/components/android/RemoteJogWheel.qml
         src/qml/components/android/AndroidHomeTab.qml
         src/qml/components/android/AndroidMyVideosTab.qml
         src/qml/components/android/pages/AndroidAddPage.qml
@@ -2684,12 +3415,16 @@ qt_add_qml_module(drift
         src/qml/components/android/pages/AndroidBlendingPage.qml
         src/qml/components/android/pages/AndroidDetailsPage.qml
         src/qml/components/android/pages/AndroidSubtitlesPage.qml
+        src/qml/components/android/pages/AndroidCaptionsPage.qml
         src/qml/components/android/pages/AndroidShapeStylePage.qml
         src/qml/components/android/pages/AndroidStabilizePage.qml
         src/qml/components/android/pages/AndroidMotionPage.qml
         src/qml/components/android/pages/AndroidModel3dPage.qml
         src/qml/components/android/pages/AndroidPdfPage.qml
         src/qml/components/android/pages/AndroidCameraPage.qml
+        src/qml/components/android/pages/AndroidLightPage.qml
+        src/qml/components/android/pages/AndroidProceduralPage.qml
+        src/qml/components/android/pages/AndroidEnvironmentPage.qml
         src/qml/components/android/pages/AndroidMaskEditPage.qml
         src/qml/components/android/pages/AndroidTransitionPage.qml
         src/qml/components/android/pages/AndroidAudioEffectsPage.qml
@@ -2715,11 +3450,14 @@ qt_add_qml_module(drift
         src/qml/components/dialogs/ExportDialog.qml
         src/qml/components/dialogs/ExportProgressDialog.qml
         src/qml/components/dialogs/CollectMediaDialog.qml
+        src/qml/components/dialogs/BeatCutDialog.qml
         src/qml/components/dialogs/ImageSequenceDialog.qml
         src/qml/components/dialogs/ReverseProgressDialog.qml
         src/qml/components/dialogs/SubtitleProgressDialog.qml
         src/qml/components/shell/CircularProgress.qml
         src/qml/components/dialogs/RecoveryDialog.qml
+        src/qml/components/dialogs/RestoreVersionDialog.qml
+        src/qml/components/dialogs/LoadReportDialog.qml
         src/qml/components/dialogs/UnsavedChangesDialog.qml
         src/qml/components/dialogs/PasteAttributesVideoSection.qml
         src/qml/components/dialogs/PasteAttributesTransitionsSection.qml
@@ -2750,6 +3488,7 @@ qt_add_qml_module(drift
         src/qml/components/shell/TouchDragGhost.qml
         src/qml/components/shell/SkeletonBox.qml
         src/qml/components/controls/ThemedSwitch.qml
+        src/qml/components/controls/SurfaceLearnArea.qml
         src/qml/components/controls/ThemedCheckBox.qml
         src/qml/components/controls/ThemedToggleButton.qml
         src/qml/components/controls/ThemedToolTip.qml
@@ -2776,13 +3515,19 @@ qt_add_qml_module(drift
         src/qml/components/shell/SettingsGroupHeader.qml
         src/qml/components/shell/SettingsKeymapPage.qml
         src/qml/components/shell/SettingsExportPage.qml
+        src/qml/components/shell/SettingsFarmPage.qml
         src/qml/components/shell/SettingsNetworkPage.qml
         src/qml/components/shell/SettingsNotificationsPage.qml
         src/qml/components/shell/SettingsPersonalizePage.qml
         src/qml/components/shell/SettingsStoragePage.qml
+        src/qml/components/shell/StorageUsageView.qml
+        src/qml/components/shell/SettingsSurfacesPage.qml
+        src/qml/components/shell/SurfaceDeviceBindings.qml
         src/qml/components/shell/SettingsPage.qml
         src/qml/components/shell/SettingsPerformancePage.qml
         src/qml/components/shell/SettingsPreviewPage.qml
+        src/qml/components/shell/SettingsControllersPage.qml
+        src/qml/components/shell/ControllerTestView.qml
         src/qml/components/shell/SettingsRow.qml
         src/qml/components/shell/SearchAnchor.qml
         src/qml/components/quicksetup/QuickSetupStepIndicator.qml
@@ -2799,6 +3544,10 @@ qt_add_qml_module(drift
         src/qml/components/quicksetup/QuickSetupDownloads.qml
         src/qml/components/quicksetup/QuickSetupAddonRow.qml
         src/qml/components/quicksetup/QuickSetupMockEditor.qml
+        src/qml/components/interchange/InterchangeFormatList.qml
+        src/qml/components/interchange/InterchangeGapList.qml
+        src/qml/components/interchange/InterchangeReportView.qml
+        src/qml/components/interchange/InterchangeStabilityChip.qml
         src/qml/components/extras/ExtrasIcon.qml
         src/qml/components/extras/ExtrasIconTile.qml
         src/qml/components/extras/ExtrasCard.qml
@@ -2846,6 +3595,9 @@ qt_add_qml_module(drift
         src/qml/components/shell/EditorHeaderSeparator.qml
         src/qml/components/shell/EditorHeaderSearchField.qml
         src/qml/components/shell/EditorHeaderProjectsButton.qml
+        src/qml/components/shell/ProjectFolderBanner.qml
+        src/qml/components/shell/SceneCodeBanner.qml
+        src/qml/components/dialogs/TemplateRenderDialog.qml
         src/qml/components/shell/EditorHeaderNotificationsButton.qml
         src/qml/components/shell/EditorHeaderHairline.qml
         src/qml/components/shell/EditorHeaderExtrasWave.qml
@@ -2855,6 +3607,12 @@ qt_add_qml_module(drift
         src/qml/components/shell/EditorHeaderDownloadsButton.qml
         src/qml/components/shell/DenoiseWaveformLane.qml
         src/qml/components/denoise/DenoiseView.qml
+        src/qml/components/voiceisolation/VoiceIsolationView.qml
+        src/qml/components/repair/MediaRepairFilesPanel.qml
+        src/qml/components/repair/MediaRepairMapPanel.qml
+        src/qml/components/repair/MediaRepairInspectorPanel.qml
+        src/qml/components/repair/MediaRepairReportPanel.qml
+        src/qml/components/repair/MediaRepairOutputPanel.qml
     RESOURCES
         # UI chrome: interface font and Lucide SVG icons (always needed, including before addons).
         # Static instances rather than the variable Inter: on Windows Qt registers application
@@ -2869,14 +3627,28 @@ qt_add_qml_module(drift
         ${DRIFT_LUCIDE_ICONS}
 )
 
+# qmlcachegen 6.12.0 segfaults in its AOT lookup validation (QQmlJSLookupSignaturesRecorder::cantDesync)
+# when a function reads a FINAL QVariantMap property into a local and tests `!x || !x.field`. The
+# validation code is new in 6.12 and the flag does not exist before it, so this keeps 6.11's output.
+if(Qt6Qml_VERSION VERSION_GREATER_EQUAL 6.12)
+    set_property(TARGET drift APPEND PROPERTY QT_QMLCACHEGEN_ARGUMENTS --no-aot-validation)
+endif()
+
 if(DRIFT_QML_PREVIEWS AND NOT ANDROID AND NOT EMSCRIPTEN)
     file(GLOB_RECURSE DRIFT_QML_PREVIEW_FIXTURES CONFIGURE_DEPENDS
         RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" src/qml/*_Preview.qml)
+    # Fixtures are dev-only and loaded at runtime by the preview checks; AOT-compiling ~500 of
+    # them doubled the CI build (qmlcachegen output is not ccache-able) for no runtime benefit.
+    set_source_files_properties(src/qml/PreviewHost.qml src/qml/PreviewMockData.qml ${DRIFT_QML_PREVIEW_FIXTURES}
+        PROPERTIES QT_QML_SKIP_CACHEGEN TRUE)
     qt_target_qml_sources(drift QML_FILES
         src/qml/PreviewHost.qml
         src/qml/PreviewMockData.qml
         ${DRIFT_QML_PREVIEW_FIXTURES}
     )
+    # Previews only build in Debug, so their strings would make the catalogues depend on build type.
+    set_property(TARGET drift APPEND PROPERTY QT_EXCLUDE_SOURCES_FROM_TRANSLATION
+        src/qml/PreviewHost.qml src/qml/PreviewMockData.qml ${DRIFT_QML_PREVIEW_FIXTURES})
     target_compile_definitions(drift PRIVATE DRIFT_QML_PREVIEWS)
     target_compile_definitions(drift PRIVATE
         "DRIFT_PREVIEW_MEDIA_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/data/preview-media\"")
@@ -2895,11 +3667,125 @@ target_link_libraries(drift PRIVATE
     driftapp
     driftcore
     driftengine
+    driftscenegraph
     ${DRIFT_ZSTD_TARGET}
 )
+# Mouse-look for 3D fly mode on Wayland binds zwp_pointer_constraints_v1 and zwp_relative_pointer_v1
+# directly. It needs Qt's Wayland client (for the native window interface), libwayland-client and
+# the scanner plus protocol XML; without any of them the pointer-lock service falls back to the
+# warp-to-centre path or reports itself unsupported.
+if(UNIX AND NOT APPLE AND NOT ANDROID AND NOT EMSCRIPTEN)
+    find_package(Qt6 COMPONENTS WaylandClient GuiPrivate QUIET)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND AND Qt6WaylandClient_FOUND AND TARGET Qt6::GuiPrivate)
+        pkg_check_modules(DRIFT_WAYLAND_CLIENT QUIET IMPORTED_TARGET wayland-client)
+        pkg_get_variable(_drift_wl_protocols wayland-protocols pkgdatadir)
+        find_program(DRIFT_WAYLAND_SCANNER wayland-scanner)
+        set(_drift_wl_constraints "${_drift_wl_protocols}/unstable/pointer-constraints/pointer-constraints-unstable-v1.xml")
+        set(_drift_wl_relative "${_drift_wl_protocols}/unstable/relative-pointer/relative-pointer-unstable-v1.xml")
+        if(DRIFT_WAYLAND_CLIENT_FOUND AND DRIFT_WAYLAND_SCANNER AND EXISTS "${_drift_wl_constraints}"
+           AND EXISTS "${_drift_wl_relative}")
+            set(_drift_wl_dir "${CMAKE_CURRENT_BINARY_DIR}/wayland-protocols")
+            file(MAKE_DIRECTORY "${_drift_wl_dir}")
+            set(_drift_wl_sources "")
+            foreach(_xml IN ITEMS "${_drift_wl_constraints}" "${_drift_wl_relative}")
+                get_filename_component(_name "${_xml}" NAME_WE)
+                add_custom_command(
+                    OUTPUT "${_drift_wl_dir}/${_name}-client-protocol.h" "${_drift_wl_dir}/${_name}-protocol.c"
+                    COMMAND "${DRIFT_WAYLAND_SCANNER}" client-header "${_xml}" "${_drift_wl_dir}/${_name}-client-protocol.h"
+                    COMMAND "${DRIFT_WAYLAND_SCANNER}" private-code "${_xml}" "${_drift_wl_dir}/${_name}-protocol.c"
+                    DEPENDS "${_xml}"
+                    VERBATIM)
+                list(APPEND _drift_wl_sources "${_drift_wl_dir}/${_name}-protocol.c" "${_drift_wl_dir}/${_name}-client-protocol.h")
+            endforeach()
+            target_sources(drift PRIVATE src/app/platform/PointerLock_wayland.cpp ${_drift_wl_sources})
+            target_include_directories(drift PRIVATE "${_drift_wl_dir}")
+            target_link_libraries(drift PRIVATE PkgConfig::DRIFT_WAYLAND_CLIENT Qt6::GuiPrivate)
+            target_compile_definitions(drift PRIVATE DRIFT_HAVE_WAYLAND_LOCK)
+            message(STATUS "Pointer lock: Wayland pointer constraints enabled")
+        endif()
+    endif()
+endif()
+if(APPLE)
+    target_link_libraries(drift PRIVATE "-framework ApplicationServices")
+endif()
+
+# Game controllers on desktop go through SDL3, initialised with the gamepad and sensor subsystems
+# only (no SDL video, window or audio). An installed SDL3 is used as is; otherwise DRIFT_SDL_DIR
+# (a source tree, as JUCE's) or a download gives a trimmed static build. Android reads controllers
+# from the activity's InputDevice events instead, and wasm has none.
+if(NOT ANDROID AND NOT EMSCRIPTEN)
+    option(DRIFT_WITH_SDL "Game controller support through SDL3" ON)
+    option(DRIFT_FETCH_SDL "Download SDL3 when it is not installed and DRIFT_SDL_DIR is not set" ON)
+    set(DRIFT_SDL_DIR "" CACHE STRING "SDL3 source tree - absolute, or relative to this file")
+    set(DRIFT_SDL_TAG "release-3.2.0" CACHE STRING "SDL3 release tag to fetch when SDL3 is not installed (pinned in third_party/sources.lock)")
+    if(DRIFT_WITH_SDL)
+        set(_drift_sdl_target "")
+        if(DRIFT_SDL_DIR)
+            if(IS_ABSOLUTE "${DRIFT_SDL_DIR}")
+                set(_drift_sdl_src "${DRIFT_SDL_DIR}")
+            else()
+                set(_drift_sdl_src "${CMAKE_CURRENT_SOURCE_DIR}/${DRIFT_SDL_DIR}")
+            endif()
+            if(NOT EXISTS "${_drift_sdl_src}/CMakeLists.txt")
+                message(FATAL_ERROR "DRIFT_SDL_DIR=${DRIFT_SDL_DIR} does not point at an SDL3 source tree")
+            endif()
+        else()
+            find_package(SDL3 CONFIG QUIET)
+            if(TARGET SDL3::SDL3)
+                set(_drift_sdl_target SDL3::SDL3)
+                message(STATUS "SDL3: using ${SDL3_DIR}")
+            elseif(DRIFT_FETCH_SDL)
+                include(FetchContent)
+                drift_pinned_fetch_args(_drift_sdl_fetch "sdl3@${DRIFT_SDL_TAG}")
+                FetchContent_Declare(SDL3 ${_drift_sdl_fetch})
+                message(STATUS "SDL3: fetching ${DRIFT_SDL_TAG}")
+            endif()
+        endif()
+        if(NOT _drift_sdl_target AND (_drift_sdl_src OR DRIFT_FETCH_SDL))
+            set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+            set(SDL_STATIC ON CACHE BOOL "" FORCE)
+            set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+            set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+            set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+            set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
+            set(SDL_VIDEO OFF CACHE BOOL "" FORCE)
+            set(SDL_RENDER OFF CACHE BOOL "" FORCE)
+            set(SDL_GPU OFF CACHE BOOL "" FORCE)
+            # Without this, SDL's configure still demands X11 or Wayland dev libraries even
+            # though video is off, which breaks configure on headless CI images.
+            set(SDL_UNIX_CONSOLE_BUILD ON CACHE BOOL "" FORCE)
+            set(SDL_AUDIO OFF CACHE BOOL "" FORCE)
+            set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
+            set(SDL_DIALOG OFF CACHE BOOL "" FORCE)
+            if(_drift_sdl_src)
+                add_subdirectory("${_drift_sdl_src}" "${CMAKE_BINARY_DIR}/_deps/sdl3-build" EXCLUDE_FROM_ALL)
+            else()
+                FetchContent_MakeAvailable(SDL3)
+            endif()
+            if(TARGET SDL3::SDL3-static)
+                set(_drift_sdl_target SDL3::SDL3-static)
+            elseif(TARGET SDL3-static)
+                set(_drift_sdl_target SDL3-static)
+            endif()
+            # Before 3.4 (which adds the SDL_TRAY option), SDL compiles its macOS tray code only when
+            # video is on, and its dummy tray is empty on macOS, so the static library has
+            # undefined tray symbols.
+            if(APPLE AND TARGET SDL3-static AND NOT DEFINED CACHE{SDL_TRAY})
+                target_sources(SDL3-static PRIVATE "${SDL3_SOURCE_DIR}/src/tray/cocoa/SDL_tray.m")
+            endif()
+        endif()
+        if(_drift_sdl_target)
+            target_link_libraries(drift PRIVATE ${_drift_sdl_target})
+            target_compile_definitions(drift PRIVATE DRIFT_HAVE_SDL)
+        endif()
+    endif()
+endif()
 target_include_directories(drift PRIVATE src)
 # qmltyperegistrar emits bare-basename includes (<ThemeManager.h>) for the qml module's headers.
-target_include_directories(drift PRIVATE src/ui/theme src/ui/theme/backdrop src/app/online/marketplace src/ui/nodes)
+target_include_directories(drift PRIVATE src/app src/app/editor/sessions src/app/online/marketplace
+    src/ui/color src/ui/keyframes src/ui/nodes src/ui/preview src/ui/qmltypes src/ui/repair src/ui/theme
+    src/ui/theme/backdrop)
 if(DRIFT_BACKDROP_PLATFORM_LIBS)
     target_link_libraries(drift PRIVATE ${DRIFT_BACKDROP_PLATFORM_LIBS})
 endif()
@@ -2939,6 +3825,11 @@ if(ANDROID)
         endif()
         list(APPEND _drift_android_extra_libs "${_crypto}" "${_ssl}")
     endforeach()
+
+    # androiddeployqt would otherwise bundle Qt's multimedia backend plugins because Qt6::Multimedia
+    # is linked. Drift decodes with its own FFmpeg; Qt Multimedia is only used for audio I/O, which
+    # lives in libQt6Multimedia.
+    qt_import_plugins(drift EXCLUDE_BY_TYPE multimedia)
 
     set(DRIFT_ANDROID_PACKAGE_NAME "org.cutwire.drift" CACHE STRING
         "Android application id (use org.cutwire.drift.ci for side-by-side test builds)")
@@ -2995,11 +3886,14 @@ if(ANDROID OR EMSCRIPTEN)
          "audio-effects/*/thumbnail.png"
          "audio-effects/*/thumbnail.webp"
          "effect-templates/*/template.json"
-         "effect-templates/*/thumbnail.png")
+         "effect-templates/*/thumbnail.png"
+         "scene-templates/*/*.json"
+         "scene-templates/*/*.lua"
+         "scene-templates/*/thumbnail.webp")
     list(REMOVE_DUPLICATES DRIFT_PACKAGE_FILES)
     if(DRIFT_BUNDLE_CORE_PACKAGES_ONLY)
         set(_drift_keep "")
-        foreach(_kind effects transitions animations audio-effects effect-templates)
+        foreach(_kind effects transitions animations audio-effects effect-templates scene-templates)
             string(TOUPPER "${_kind}" _upper)
             string(REPLACE "-" "_" _upper "${_upper}")
             foreach(_id ${DRIFT_CORE_${_upper}})
@@ -3040,13 +3934,17 @@ endif()
 
 if(Qt6LinguistTools_FOUND)
     # Catalogs, project/SRT errors and reverse-proxy messages live on driftengine/driftcore, which
-    # qt_add_translations(drift) does not scan on its own.
+    # qt_add_translations(drift) does not scan on its own. PortalScreenCapture is only compiled on
+    # Linux; listing it with src/ on the include path keeps its drift::PortalScreenCapture context
+    # identical on every platform.
     file(GLOB DRIFT_TS_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/i18n/drift_*.ts")
     qt_add_translations(drift
         TS_FILES
             "${CMAKE_SOURCE_DIR}/i18n/drift.ts"
             ${DRIFT_TS_FILES}
         RESOURCE_PREFIX "/i18n"
+        INCLUDE_DIRECTORIES
+            "${CMAKE_SOURCE_DIR}/src"
         SOURCES
             src/engine/packages/effects/EffectCatalog.cpp
             src/engine/packages/effects/EffectTemplateCatalog.cpp
@@ -3057,10 +3955,13 @@ if(Qt6LinguistTools_FOUND)
             src/engine/encode/proxies/ProxyEncoder.cpp
             src/engine/encode/proxies/PreviewProxyRenderer.cpp
             src/engine/encode/MediaEditor.cpp
+            src/engine/capture/PortalScreenCapture.cpp
             src/engine/project/ProjectBundle.cpp
             src/engine/face/props/FacePropImport.cpp
             src/engine/packages/assets/StickerPackImport.cpp
             src/core/project/Project.cpp
+            src/core/project/parts/Manifest.cpp
+            src/core/project/parts/SaveParts.cpp
             src/core/project/Transcript.cpp
             src/core/project/GuideSet.cpp
             src/core/interchange/subtitles/SrtIO.cpp
@@ -3154,15 +4055,24 @@ target_compile_definitions(drift PRIVATE
     DRIFT_ADDON_INDEX_URL="${DRIFT_ADDON_INDEX_URL}"
     DRIFT_ADDON_CATALOG_URL="${DRIFT_ADDONS_CATALOG_URL}"
     DRIFT_ADDON_CLIENT_TOKEN="${DRIFT_ADDON_CLIENT_TOKEN}"
-    DRIFT_MARKET_API_URL="${DRIFT_MARKET_API_URL}"
-    DRIFT_MARKET_CLIENT_KEY="${DRIFT_MARKET_CLIENT_KEY}"
     DRIFT_UPDATE_FEED_URL="${DRIFT_UPDATE_FEED_URL}"
     DRIFT_VERSION="${DRIFT_VERSION_STRING}"
     DRIFT_DISTRIBUTION="${DRIFT_DISTRIBUTION}"
 )
+# The market clients (MarketTransport, MarketIdentity) compile into driftapp, not drift.
+target_compile_definitions(driftapp PRIVATE
+    DRIFT_MARKET_API_URL="${DRIFT_MARKET_API_URL}"
+    DRIFT_MARKET_CLIENT_KEY="${DRIFT_MARKET_CLIENT_KEY}"
+)
+
+if(DRIFT_LIB_TYPE STREQUAL "SHARED")
+    # drift compiles AddonManager/MarketTransport/McpProtocol directly while libdriftapp.so calls
+    # into them; ENABLE_EXPORTS ensures the executable's dynamic symbol table exposes them.
+    set_target_properties(drift PROPERTIES ENABLE_EXPORTS ON)
+endif()
 
 if(DRIFT_PCH)
-    foreach(_t driftcore driftengine driftapp drift)
+    foreach(_t driftcore driftforge driftengine driftsurfaces driftapp drift)
         target_precompile_headers(${_t} PRIVATE
             "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch/DriftPch.h>")
         if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -3177,6 +4087,10 @@ endif()
 # the copy is registered once per destination and depended on, rather than as a POST_BUILD step per
 # target: two `cmake -E copy_directory` processes writing the same tree concurrently — which is
 # what `cmake --build --parallel` does — fail with "Error copying directory".
+#
+# The destination is cleared first because copy_directory merges: a package deleted from the
+# source tree would otherwise stay in the build tree and keep loading, so the catalog an old
+# build dir reports no longer matches the sources.
 function(drift_stage_packages target assetdir)
     # ONLY <ids...> stages just those package directories (possibly none) instead of the whole tree.
     set(_ids ${ARGN})
@@ -3189,10 +4103,13 @@ function(drift_stage_packages target assetdir)
         set(_dest "$<TARGET_BUNDLE_CONTENT_DIR:${target}>/Resources/${assetdir}")
         if(_only EQUAL -1)
             add_custom_command(TARGET ${target} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E rm -rf "${_dest}"
                 COMMAND ${CMAKE_COMMAND} -E copy_directory
                         "${CMAKE_SOURCE_DIR}/${assetdir}" "${_dest}"
                 COMMENT "Copy ${assetdir} packages into ${target}.app/Contents/Resources")
         else()
+            add_custom_command(TARGET ${target} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E rm -rf "${_dest}")
             foreach(_id ${_ids})
                 add_custom_command(TARGET ${target} POST_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -3218,13 +4135,16 @@ function(drift_stage_packages target assetdir)
     if(NOT TARGET ${_stage})
         if(_only EQUAL -1)
             add_custom_target(${_stage}
+                COMMAND ${CMAKE_COMMAND} -E rm -rf "${_outdir}/${assetdir}"
                 COMMAND ${CMAKE_COMMAND} -E copy_directory
                         "${CMAKE_SOURCE_DIR}/${assetdir}"
                         "${_outdir}/${assetdir}"
                 COMMENT "Copy ${assetdir} packages into ${_outdir}"
             )
         else()
-            add_custom_target(${_stage} COMMENT "Copy core ${assetdir} packages into ${_outdir}")
+            add_custom_target(${_stage}
+                COMMAND ${CMAKE_COMMAND} -E rm -rf "${_outdir}/${assetdir}"
+                COMMENT "Copy core ${assetdir} packages into ${_outdir}")
             foreach(_id ${_ids})
                 add_custom_command(TARGET ${_stage} POST_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -3286,18 +4206,32 @@ if(NOT ANDROID AND NOT EMSCRIPTEN)
     if(DRIFT_BUNDLE_CORE_PACKAGES_ONLY)
         drift_stage_packages(drift effects ONLY ${DRIFT_CORE_EFFECTS})
         drift_stage_packages(drift effect-templates ONLY ${DRIFT_CORE_EFFECT_TEMPLATES})
+        drift_stage_packages(drift scene-templates ONLY ${DRIFT_CORE_SCENE_TEMPLATES})
         drift_stage_packages(drift transitions ONLY ${DRIFT_CORE_TRANSITIONS})
         drift_stage_packages(drift animations ONLY ${DRIFT_CORE_ANIMATIONS})
         drift_stage_packages(drift audio-effects ONLY ${DRIFT_CORE_AUDIO_EFFECTS})
     else()
         drift_copy_effects(drift)
         drift_copy_effect_templates(drift)
+        drift_stage_packages(drift scene-templates)
         drift_copy_transitions(drift)
         drift_copy_animations(drift)
         drift_copy_audio_effects(drift)
     endif()
     drift_bundle_onnxruntime(drift)
 endif()
+
+# Strict warnings and hardening, on the targets this tree owns only (not JUCE, libremidi, SDL3, Lua).
+drift_mark_third_party_system()
+drift_target_warnings(driftcore CONVERSION)
+drift_target_warnings(driftengine CONVERSION)
+drift_target_warnings(driftprocedural CONVERSION)
+drift_target_warnings(driftaudiodsp CONVERSION OWN_SOURCES)
+drift_target_warnings(driftforge)
+drift_target_warnings(driftscenegraph CONVERSION)
+drift_target_warnings(driftsurfaces)
+drift_target_warnings(driftapp)
+drift_target_warnings(drift)
 
 # Desktop packaging, the headless CLI tools and the QTest binaries. None of it applies to an
 # APK or a browser tab, so the Android and wasm configures skip it wholesale.
@@ -3338,7 +4272,7 @@ else()
     # the app searches <appDir>/<subdir> (PackageSearchPaths::defaultSearchPaths). Installing
     # them here (rather than via the DRIFT_*_DIR env vars) keeps installed addons able to
     # supersede the bundled copies.
-    foreach(_assetdir effects transitions animations effect-templates audio-effects)
+    foreach(_assetdir effects transitions animations effect-templates audio-effects scene-templates)
         if(DRIFT_BUNDLE_CORE_PACKAGES_ONLY)
             string(TOUPPER "${_assetdir}" _upper)
             string(REPLACE "-" "_" _upper "${_upper}")

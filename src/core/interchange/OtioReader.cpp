@@ -5,6 +5,7 @@
 #include "core/project/Project.h"
 #include "core/project/Track.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -69,7 +70,10 @@ TimeUs parseRationalTime(const QJsonObject &obj, double fallbackRate)
     double rate = obj.value(QStringLiteral("rate")).toDouble();
     if (rate <= 0.0)
         rate = fallbackRate > 0.0 ? fallbackRate : 24.0;
-    return static_cast<TimeUs>(llround((val / rate) * 1000000.0));
+    // A time beyond ~115 days (the KdenliveReader/VegasReader bound) is garbage; llround would
+    // return INT64_MIN for it and the clip sums after it would overflow.
+    const double us = (val / rate) * 1000000.0;
+    return std::abs(us) <= 1e13 ? static_cast<TimeUs>(llround(us)) : 0;
 }
 
 const QStringList &audioExtensions()
@@ -123,45 +127,44 @@ bool isOtioData(const QByteArray &data)
             || text.contains(QLatin1String("Track"), Qt::CaseInsensitive));
 }
 
-std::optional<Project> readProject(const QString &filePath, QString *error, int *skippedOut)
+Expected<Project> readProject(const QString &filePath, drift::interchange::InterchangeReport *report)
 {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        if (error)
-            *error = QObject::tr("Cannot open file: %1").arg(filePath);
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Cannot open file: %1").arg(filePath));
     }
 
     const QByteArray data = file.readAll();
     const QString sourceDir = QFileInfo(filePath).absolutePath();
-    return readProjectData(data, sourceDir, error, skippedOut);
+    return readProjectData(data, sourceDir, report);
 }
 
-std::optional<Project> readProjectData(const QByteArray &data, const QString &sourceDir, QString *error,
-                                      int *skippedOut)
+Expected<Project> readProjectData(const QByteArray &data, const QString &sourceDir, drift::interchange::InterchangeReport *report)
 {
     if (data.isEmpty()) {
-        if (error)
-            *error = QObject::tr("File is empty");
-        return std::nullopt;
+        return std::unexpected(QObject::tr("File is empty"));
     }
 
     QJsonParseError parseErr;
     const QJsonDocument doc = QJsonDocument::fromJson(data, &parseErr);
     if (doc.isNull() || !doc.isObject()) {
-        if (error)
-            *error = QObject::tr("Failed to parse OpenTimelineIO JSON: %1").arg(parseErr.errorString());
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Failed to parse OpenTimelineIO JSON: %1").arg(parseErr.errorString()));
     }
 
     const QJsonObject root = doc.object();
     const QString schema = root.value(QStringLiteral("OTIO_SCHEMA")).toString();
     if (!schema.startsWith(QLatin1String("Timeline"), Qt::CaseInsensitive)
         && !schema.startsWith(QLatin1String("Stack"), Qt::CaseInsensitive)) {
-        if (error)
-            *error = QObject::tr("Not an OpenTimelineIO Timeline or Stack (schema: %1)").arg(schema);
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Not an OpenTimelineIO Timeline or Stack (schema: %1)").arg(schema));
     }
+
+    using Severity = drift::interchange::InterchangeIssue::Severity;
+    const auto note = [report](Severity severity, const char *category, const QString &message,
+                               const QString &itemName = {}, TimeUs at = -1) {
+        if (report)
+            report->add(severity, QString::fromLatin1(category), message, itemName, at);
+    };
+    const auto tr = [](const char *text) { return QCoreApplication::translate("Interchange", text); };
 
     Project project;
 
@@ -170,12 +173,13 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
     if (!projName.isEmpty())
         project.setName(projName);
 
-    // Frame rate detection
+    // Frame rate detection. Same 1-240 range VegasReader accepts; anything else counts as unstated.
+    const auto usableFps = [](double r) { return r >= 1.0 && r <= 240.0; };
     double projectFps = 24.0;
     const QJsonObject globalStart = root.value(QStringLiteral("global_start_time")).toObject();
     if (globalStart.contains(QStringLiteral("rate"))) {
         const double r = globalStart.value(QStringLiteral("rate")).toDouble();
-        if (r > 0.0)
+        if (usableFps(r))
             projectFps = r;
     }
 
@@ -190,10 +194,24 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
                 width = sub.value(QStringLiteral("width")).toInt();
             if (sub.contains(QStringLiteral("height")) && sub.value(QStringLiteral("height")).toInt() > 0)
                 height = sub.value(QStringLiteral("height")).toInt();
-            if (sub.contains(QStringLiteral("rate")) && sub.value(QStringLiteral("rate")).toDouble() > 0.0)
+            if (sub.contains(QStringLiteral("rate")) && usableFps(sub.value(QStringLiteral("rate")).toDouble()))
                 projectFps = sub.value(QStringLiteral("rate")).toDouble();
         }
     }
+
+    bool fpsFound = usableFps(globalStart.value(QStringLiteral("rate")).toDouble());
+    bool sizeFound = false;
+    for (auto it = meta.constBegin(); it != meta.constEnd(); ++it) {
+        if (!it.value().isObject())
+            continue;
+        const QJsonObject sub = it.value().toObject();
+        sizeFound = sizeFound || sub.value(QStringLiteral("width")).toInt() > 0;
+        fpsFound = fpsFound || usableFps(sub.value(QStringLiteral("rate")).toDouble());
+    }
+    if (!fpsFound)
+        note(Severity::Degraded, "format", tr("The file does not state a frame rate; 24 fps was assumed."));
+    if (!sizeFound)
+        note(Severity::Degraded, "format", tr("The file does not state a resolution; 1920x1080 was assumed."));
 
     project.setResolution(width, height);
     project.setFps(qMax(1, qRound(projectFps)));
@@ -213,6 +231,8 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         Bookmark bm;
         bm.timeUs = mStartUs;
         bm.label = mName.isEmpty() ? QStringLiteral("Marker") : mName;
+        if (!mColor.isEmpty())
+            note(Severity::Degraded, "marker", tr("Marker colours are not kept."), bm.label, mStartUs);
         project.bookmarks().append(bm);
     }
 
@@ -227,8 +247,6 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
 
     QMap<QString, QString> mediaUrlToAssetId;
     QList<Track> builtTracks;
-    int skipped = 0;
-
     for (const QJsonValue &tVal : trackArray) {
         if (!tVal.isObject())
             continue;
@@ -244,7 +262,9 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         track.name = tName;
         track.hidden = !isAudio && !tObj.value(QStringLiteral("enabled")).toBool(true);
         track.muted = isAudio && !tObj.value(QStringLiteral("enabled")).toBool(true);
-        skipped += tObj.value(QStringLiteral("effects")).toArray().size();
+        for (const QJsonValue &eVal : tObj.value(QStringLiteral("effects")).toArray())
+            note(Severity::Dropped, "effect", tr("Track effects are not imported."),
+                 eVal.toObject().value(QStringLiteral("name")).toString());
 
         const QJsonArray children = tObj.value(QStringLiteral("children")).toArray();
         TimeUs currentTimelineUs = 0;
@@ -258,7 +278,8 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
 
             // Transitions overlap their neighbours rather than taking track time.
             if (itemSchema.startsWith(QLatin1String("Transition"), Qt::CaseInsensitive)) {
-                ++skipped;
+                note(Severity::Dropped, "transition", tr("Transitions are not imported."),
+                     cObj.value(QStringLiteral("name")).toString(), currentTimelineUs);
                 continue;
             }
 
@@ -275,7 +296,8 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
 
             // Nested stacks/tracks: keep their time so the rest of the track stays in place.
             if (!itemSchema.startsWith(QLatin1String("Clip"), Qt::CaseInsensitive)) {
-                ++skipped;
+                note(Severity::Dropped, "nested", tr("Nested stacks and tracks are left as a gap."),
+                     cObj.value(QStringLiteral("name")).toString(), currentTimelineUs);
                 currentTimelineUs += durUs;
                 continue;
             }
@@ -298,7 +320,12 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
             const QString targetUrl = mRef.value(QStringLiteral("target_url")).toString();
             // Missing/generator references (solid colours, offline media) have nothing to point at.
             if (targetUrl.isEmpty()) {
-                ++skipped;
+                const QString refSchema = mRef.value(QStringLiteral("OTIO_SCHEMA")).toString();
+                const bool generator = refSchema.startsWith(QLatin1String("GeneratorReference"));
+                note(Severity::Dropped, generator ? "generator" : "media",
+                     generator ? tr("Generated media (such as solid colours) is left as a gap.")
+                               : tr("The clip has no media file and is left as a gap."),
+                     cObj.value(QStringLiteral("name")).toString(), currentTimelineUs);
                 currentTimelineUs += durUs;
                 continue;
             }
@@ -310,7 +337,11 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
                     && eObj.value(QStringLiteral("time_scalar")).toDouble() != 0.0)
                     speed = eObj.value(QStringLiteral("time_scalar")).toDouble();
                 else
-                    ++skipped;
+                    note(Severity::Dropped, "effect", tr("Effects other than a constant speed change are not imported."),
+                         eObj.value(QStringLiteral("name")).toString().isEmpty()
+                             ? eObj.value(QStringLiteral("effect_name")).toString()
+                             : eObj.value(QStringLiteral("name")).toString(),
+                         currentTimelineUs);
             }
 
             const QString clipName = cObj.value(QStringLiteral("name")).toString();
@@ -357,8 +388,6 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
     std::stable_partition(builtTracks.begin(), builtTracks.end(),
                           [](const Track &t) { return t.type != TrackType::Audio; });
     project.tracks() = builtTracks;
-    if (skippedOut)
-        *skippedOut = skipped;
 
     if (project.tracks().isEmpty()) {
         project.resetToDefaultTimeline();

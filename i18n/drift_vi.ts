@@ -55,39 +55,39 @@
     <name>AccentSwatches</name>
     <message>
         <source>Amber</source>
-        <translation type="unfinished"></translation>
+        <translation>Hổ phách</translation>
     </message>
     <message>
         <source>Orange</source>
-        <translation type="unfinished">Cam</translation>
+        <translation>Cam</translation>
     </message>
     <message>
         <source>Red</source>
-        <translation type="unfinished">Đỏ</translation>
+        <translation>Đỏ</translation>
     </message>
     <message>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>Hồng</translation>
     </message>
     <message>
         <source>Purple</source>
-        <translation type="unfinished">Tím</translation>
+        <translation>Tím</translation>
     </message>
     <message>
         <source>Blue</source>
-        <translation type="unfinished">Xanh lam</translation>
+        <translation>Xanh lam</translation>
     </message>
     <message>
         <source>Teal</source>
-        <translation type="unfinished"></translation>
+        <translation>Xanh mòng két</translation>
     </message>
     <message>
         <source>Green</source>
-        <translation type="unfinished">Xanh lá</translation>
+        <translation>Xanh lá</translation>
     </message>
     <message>
         <source>Theme default</source>
-        <translation type="unfinished"></translation>
+        <translation>Mặc định theo giao diện</translation>
     </message>
 </context>
 <context>
@@ -119,6 +119,10 @@
     <message>
         <source>WebGPU (any graphics card)</source>
         <translation>WebGPU (mọi card đồ họa)</translation>
+    </message>
+    <message>
+        <source>%1 is part of this Drift installation and cannot be removed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Could not open that file.</source>
@@ -404,6 +408,14 @@
         <translation>Hộp, vòng tròn và đường kẻ</translation>
     </message>
     <message>
+        <source>3D scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animated 3D backgrounds from templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Effect templates</source>
         <translation>Mẫu hiệu ứng</translation>
     </message>
@@ -514,7 +526,7 @@
     </message>
     <message>
         <source>Curve</source>
-        <translation type="unfinished">Đường cong</translation>
+        <translation>Đường cong</translation>
     </message>
     <message>
         <source>Animation</source>
@@ -540,8 +552,8 @@
         <translation>Chọn hình nền</translation>
     </message>
     <message>
-        <source>Images (*.png *.jpg *.jpeg *.webp *.bmp)</source>
-        <translation>Hình ảnh (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
+        <source>Images (%1)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Fill canvas</source>
@@ -611,6 +623,14 @@
         <translation>Camera</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
+    </message>
+    <message>
+        <source>Environment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Stabilize</source>
         <translation>Ổn định</translation>
     </message>
@@ -623,8 +643,20 @@
         <translation>Chỉnh sửa văn bản</translation>
     </message>
     <message>
+        <source>Captions</source>
+        <translation type="unfinished">Phụ đề</translation>
+    </message>
+    <message>
         <source>Text style</source>
         <translation>Kiểu văn bản</translation>
+    </message>
+    <message>
+        <source>3D scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="unfinished">Thay thế</translation>
     </message>
     <message>
         <source>Subtitles</source>
@@ -793,7 +825,7 @@
     <name>AndroidCropOverlay</name>
     <message>
         <source>Crop canvas</source>
-        <translation type="unfinished">Cắt canvas</translation>
+        <translation>Cắt canvas</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -820,7 +852,7 @@
     </message>
     <message>
         <source>Straighten</source>
-        <translation type="unfinished">Làm thẳng</translation>
+        <translation>Làm thẳng</translation>
     </message>
     <message>
         <source>Rotate</source>
@@ -936,12 +968,24 @@
         <translation>Mô hình 3D</translation>
     </message>
     <message>
+        <source>3D scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>PDF</source>
         <translation>PDF</translation>
     </message>
     <message>
         <source>Camera</source>
         <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
+    </message>
+    <message>
+        <source>Environment</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Mask</source>
@@ -958,6 +1002,10 @@
     <message>
         <source>Subtitles</source>
         <translation>Phụ đề</translation>
+    </message>
+    <message>
+        <source>Captions</source>
+        <translation type="unfinished">Phụ đề</translation>
     </message>
     <message>
         <source>Details</source>
@@ -984,6 +1032,14 @@
         <translation>%1 sao chép</translation>
     </message>
     <message>
+        <source>Save Current Frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PNG image (*.png)</source>
+        <translation type="unfinished">Hình ảnh PNG (*.png)</translation>
+    </message>
+    <message>
         <source>Save Shareable Copy</source>
         <translation>Lưu bản sao có thể chia sẻ</translation>
     </message>
@@ -997,15 +1053,15 @@
     </message>
     <message>
         <source>Clips you add appear here as layers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các clip bạn thêm sẽ hiển thị ở đây dưới dạng các lớp.</translation>
     </message>
     <message>
         <source>Create a new folder here</source>
-        <translation type="unfinished">Tạo một thư mục mới ở đây</translation>
+        <translation>Tạo một thư mục mới ở đây</translation>
     </message>
     <message>
         <source>Create an empty timeline and open it</source>
-        <translation type="unfinished">Tạo một dòng thời gian trống và mở nó</translation>
+        <translation>Tạo một dòng thời gian trống và mở nó</translation>
     </message>
 </context>
 <context>
@@ -1135,7 +1191,7 @@
     <name>AndroidInfoButton</name>
     <message>
         <source>Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Thông tin</translation>
     </message>
 </context>
 <context>
@@ -1179,6 +1235,37 @@
     <message>
         <source>Done</source>
         <translation>Hoàn tất</translation>
+    </message>
+</context>
+<context>
+    <name>AndroidLightPage</name>
+    <message>
+        <source>Light from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished">Trước</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished">Trái</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished">Phải</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished">Trên</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished">Quay lại</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation type="unfinished">Camera</translation>
     </message>
 </context>
 <context>
@@ -1303,6 +1390,20 @@
         <translation>Đã xuất xong.</translation>
     </message>
     <message>
+        <source>This project uses a font that isn&apos;t installed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>This project uses %n font(s) that aren&apos;t installed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation type="unfinished">Chi tiết</translation>
+    </message>
+    <message>
         <source>Couldn&apos;t create the shareable copy: %1</source>
         <translation>Không thể tạo bản sao có thể chia sẻ: %1</translation>
     </message>
@@ -1346,35 +1447,35 @@
     <name>AndroidMaskPage</name>
     <message>
         <source>Rectangle</source>
-        <translation type="unfinished">Hình chữ nhật</translation>
+        <translation>Hình chữ nhật</translation>
     </message>
     <message>
         <source>Ellipse</source>
-        <translation type="unfinished">Hình ê-líp</translation>
+        <translation>Hình ê-líp</translation>
     </message>
     <message>
         <source>Polygon</source>
-        <translation type="unfinished">Đa giác</translation>
+        <translation>Đa giác</translation>
     </message>
     <message>
         <source>Brush</source>
-        <translation type="unfinished">Cọ vẽ</translation>
+        <translation>Cọ vẽ</translation>
     </message>
     <message>
         <source>AI select</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn bằng AI</translation>
     </message>
     <message>
         <source>Track</source>
-        <translation type="unfinished">Theo dõi</translation>
+        <translation>Theo dõi</translation>
     </message>
     <message>
         <source>Edit</source>
-        <translation type="unfinished">Chỉnh sửa</translation>
+        <translation>Chỉnh sửa</translation>
     </message>
     <message>
         <source>Needs AI Engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Cần Công cụ AI</translation>
     </message>
 </context>
 <context>
@@ -1846,22 +1947,22 @@
     </message>
     <message>
         <source>Close gap on all tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng khoảng trống trên tất cả các track</translation>
     </message>
     <message>
         <source>Close the gap after the clip on every free track</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng khoảng trống sau clip trên mọi track trống</translation>
     </message>
 </context>
 <context>
     <name>AndroidMotionPage</name>
     <message>
         <source>Not an animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Không phải hoạt ảnh</translation>
     </message>
     <message>
         <source>Motion settings apply to Lottie and SVG clips.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt chuyển động áp dụng cho clip Lottie và SVG.</translation>
     </message>
 </context>
 <context>
@@ -1898,15 +1999,15 @@
     <name>AndroidPreview</name>
     <message>
         <source>No media yet</source>
-        <translation type="unfinished">Chưa có phương tiện nào</translation>
+        <translation>Chưa có phương tiện nào</translation>
     </message>
     <message>
         <source>Add a video, photo or audio file to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm tệp video, ảnh hoặc âm thanh để bắt đầu.</translation>
     </message>
     <message>
         <source>Add media</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm phương tiện</translation>
     </message>
     <message>
         <source>Seek</source>
@@ -1941,11 +2042,11 @@
     </message>
     <message>
         <source>Hardware</source>
-        <translation type="unfinished"></translation>
+        <translation>Phần cứng</translation>
     </message>
     <message>
         <source>3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>Chế độ xem 3D</translation>
     </message>
     <message>
         <source>Guides</source>
@@ -2014,6 +2115,14 @@
         <translation>Kết xuất video đã hoàn thành</translation>
     </message>
     <message>
+        <source>Save current frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A PNG of the frame at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Save</source>
         <translation>Lưu</translation>
     </message>
@@ -2028,6 +2137,14 @@
     <message>
         <source>Keep the original and carry on in a copy</source>
         <translation>Giữ bản gốc và tiếp tục sao chép</translation>
+    </message>
+    <message>
+        <source>Restore previous version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open an earlier save of this project</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Share a copy</source>
@@ -2051,7 +2168,7 @@
     </message>
     <message>
         <source>Trim the frame to a smaller area</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt khung hình thành vùng nhỏ hơn</translation>
     </message>
     <message>
         <source>Project properties</source>
@@ -2071,11 +2188,11 @@
     </message>
     <message>
         <source>Notifications</source>
-        <translation type="unfinished">Thông báo</translation>
+        <translation>Thông báo</translation>
     </message>
     <message>
         <source>Recent messages and finished jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Tin nhắn gần đây và tác vụ đã hoàn tất</translation>
     </message>
     <message>
         <source>Extras</source>
@@ -2181,6 +2298,93 @@
     </message>
 </context>
 <context>
+    <name>AndroidRemotePage</name>
+    <message>
+        <source>Remote</source>
+        <translation>Điều khiển từ xa</translation>
+    </message>
+    <message>
+        <source>Reconnect to your desktop, or pair again with a new code.</source>
+        <translation>Kết nối lại với máy tính của bạn hoặc ghép nối lại bằng mã mới.</translation>
+    </message>
+    <message>
+        <source>On your desktop open Settings, Control surfaces, then Pair phone. Type the code shown there, in the form 192.168.1.20:47890/ABCD2345.</source>
+        <translation>Trên máy tính của bạn, mở Cài đặt, Bề mặt điều khiển, rồi chọn Ghép nối điện thoại. Nhập mã hiển thị tại đó theo dạng 192.168.1.20:47890/ABCD2345.</translation>
+    </message>
+    <message>
+        <source>Pairing code</source>
+        <translation>Mã ghép nối</translation>
+    </message>
+    <message>
+        <source>Connecting…</source>
+        <translation>Đang kết nối…</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Kết nối</translation>
+    </message>
+    <message>
+        <source>That is not a pairing code.</source>
+        <translation>Đó không phải là mã ghép nối.</translation>
+    </message>
+    <message>
+        <source>Reconnect</source>
+        <translation>Kết nối lại</translation>
+    </message>
+    <message>
+        <source>Forget desktop</source>
+        <translation>Quên máy tính</translation>
+    </message>
+    <message>
+        <source>Connected to %1</source>
+        <translation>Đã kết nối với %1</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>Ngắt kết nối</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Quay lại</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Tạm dừng</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Phát</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Dừng</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Tiếp theo</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Vùng tối</translation>
+    </message>
+    <message>
+        <source>Midtones</source>
+        <translation>Vùng trung tính</translation>
+    </message>
+    <message>
+        <source>Highlights</source>
+        <translation>Vùng sáng</translation>
+    </message>
+    <message>
+        <source>Look pad: drag to turn the 3D view</source>
+        <translation>Bàn xoay góc nhìn: kéo để xoay chế độ xem 3D</translation>
+    </message>
+    <message>
+        <source>Steer with the gyroscope</source>
+        <translation>Điều hướng bằng con quay hồi chuyển</translation>
+    </message>
+</context>
+<context>
     <name>AndroidShareTargetSheet</name>
     <message>
         <source>Add shared media</source>
@@ -2218,7 +2422,7 @@
     <name>AndroidSliderRow</name>
     <message>
         <source>Reset</source>
-        <translation type="unfinished">Đặt lại</translation>
+        <translation>Đặt lại</translation>
     </message>
 </context>
 <context>
@@ -2286,27 +2490,27 @@
     <name>AndroidTextTabs</name>
     <message>
         <source>Font</source>
-        <translation type="unfinished">Phông chữ</translation>
+        <translation>Phông chữ</translation>
     </message>
     <message>
         <source>Style</source>
-        <translation type="unfinished">Kiểu</translation>
+        <translation>Kiểu</translation>
     </message>
     <message>
         <source>Effects</source>
-        <translation type="unfinished">Hiệu ứng</translation>
+        <translation>Hiệu ứng</translation>
     </message>
     <message>
         <source>Animation</source>
-        <translation type="unfinished">Hoạt ảnh</translation>
+        <translation>Hoạt ảnh</translation>
     </message>
     <message>
         <source>Layout</source>
-        <translation type="unfinished">Bố cục</translation>
+        <translation>Bố cục</translation>
     </message>
     <message>
         <source>Tap to type text</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn để nhập văn bản</translation>
     </message>
 </context>
 <context>
@@ -2314,6 +2518,10 @@
     <message>
         <source>Save effect preset</source>
         <translation>Lưu preset hiệu ứng</translation>
+    </message>
+    <message>
+        <source>Save as title template</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Convert to subtitle?</source>
@@ -2360,6 +2568,18 @@
         <translation>Dấu trang</translation>
     </message>
     <message>
+        <source>Create</source>
+        <translation type="unfinished">Tạo</translation>
+    </message>
+    <message>
+        <source>Composite name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>My look</source>
         <translation>Phong cách của tôi</translation>
     </message>
@@ -2385,7 +2605,7 @@
     </message>
     <message>
         <source>Media file not found. Use Replace media… on this item to point it at the file again.</source>
-        <translation type="unfinished">Không tìm thấy tệp phương tiện. Dùng Thay thế phương tiện… trên mục này để trỏ lại vào tệp.</translation>
+        <translation>Không tìm thấy tệp phương tiện. Dùng Thay thế phương tiện… trên mục này để trỏ lại vào tệp.</translation>
     </message>
     <message>
         <source>Transform layer: moves, scales and turns every track its bracket covers</source>
@@ -2417,7 +2637,7 @@
     </message>
     <message>
         <source>Close gap on all tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng khoảng trống trên tất cả các track</translation>
     </message>
 </context>
 <context>
@@ -2471,7 +2691,7 @@
     </message>
     <message>
         <source>Trim start</source>
-        <translation type="unfinished">Cắt phần đầu</translation>
+        <translation>Cắt phần đầu</translation>
     </message>
     <message>
         <source>Out</source>
@@ -2479,15 +2699,15 @@
     </message>
     <message>
         <source>Trim end</source>
-        <translation type="unfinished">Cắt phần cuối</translation>
+        <translation>Cắt phần cuối</translation>
     </message>
     <message>
         <source>%1 one frame earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 sớm hơn một khung hình</translation>
     </message>
     <message>
         <source>%1 one frame later</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 muộn hơn một khung hình</translation>
     </message>
 </context>
 <context>
@@ -2581,11 +2801,11 @@
     </message>
     <message>
         <source>Edit this animation in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa hoạt ảnh này trong Forge</translation>
     </message>
     <message>
         <source>Create a new animation in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo hoạt ảnh mới trong Forge</translation>
     </message>
     <message>
         <source>Fade and motion combine — fade also ramps the volume.</source>
@@ -2728,7 +2948,7 @@
     </message>
     <message>
         <source>Split every track at current time</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách mọi track tại thời điểm hiện tại</translation>
     </message>
     <message>
         <source>Add transition at playhead</source>
@@ -2784,7 +3004,7 @@
     </message>
     <message>
         <source>Add speed point at playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm điểm tốc độ tại đầu phát</translation>
     </message>
     <message>
         <source>Add/remove bookmark at current time</source>
@@ -2801,6 +3021,10 @@
     <message>
         <source>Mark work area in</source>
         <translation>Đánh dấu trong vùng làm việc</translation>
+    </message>
+    <message>
+        <source>Render queue…</source>
+        <translation>Hàng đợi kết xuất…</translation>
     </message>
     <message>
         <source>Mark work area out</source>
@@ -2824,495 +3048,551 @@
     </message>
     <message>
         <source>Rename bookmark at playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi tên dấu trang tại đầu phát</translation>
     </message>
     <message>
         <source>Delete bookmark at playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa dấu trang tại đầu phát</translation>
     </message>
     <message>
         <source>Delete all bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tất cả dấu trang</translation>
     </message>
     <message>
         <source>Move selection left one second</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển vùng chọn sang trái một giây</translation>
     </message>
     <message>
         <source>Move selection right one second</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển vùng chọn sang phải một giây</translation>
     </message>
     <message>
         <source>Trim start tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ cắt đầu</translation>
     </message>
     <message>
         <source>Trim end tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ cắt cuối</translation>
     </message>
     <message>
         <source>Freeze frame at playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng băng khung hình tại đầu phát</translation>
     </message>
     <message>
         <source>Split selected clip on beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách clip đã chọn theo nhịp</translation>
     </message>
     <message>
         <source>Swap with previous clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Hoán đổi với clip trước</translation>
     </message>
     <message>
         <source>Swap with next clip</source>
+        <translation>Hoán đổi với clip tiếp theo</translation>
+    </message>
+    <message>
+        <source>Add light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add environment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Add text at playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm văn bản tại đầu phát</translation>
     </message>
     <message>
         <source>Replace clip with…</source>
-        <translation type="unfinished"></translation>
+        <translation>Thay thế clip bằng…</translation>
     </message>
     <message>
         <source>Move adjustment to its own track</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển lớp điều chỉnh sang track riêng của nó</translation>
     </message>
     <message>
         <source>Make composite from selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo tổ hợp từ vùng chọn</translation>
     </message>
     <message>
         <source>Open composite</source>
-        <translation type="unfinished">Mở tổ hợp</translation>
+        <translation>Mở tổ hợp</translation>
     </message>
     <message>
         <source>Flatten composite</source>
-        <translation type="unfinished">Làm phẳng tổ hợp</translation>
+        <translation>Làm phẳng tổ hợp</translation>
     </message>
     <message>
         <source>Clip speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tốc độ clip</translation>
     </message>
     <message>
         <source>Reverse clip</source>
-        <translation type="unfinished">Đảo ngược clip</translation>
+        <translation>Đảo ngược clip</translation>
     </message>
     <message>
         <source>Crop…</source>
-        <translation type="unfinished">Cắt khung…</translation>
+        <translation>Cắt khung…</translation>
     </message>
     <message>
         <source>Color grade</source>
-        <translation type="unfinished">Chỉnh màu</translation>
+        <translation>Chỉnh màu</translation>
     </message>
     <message>
         <source>Edit keyframes</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa keyframe</translation>
     </message>
     <message>
         <source>Mask &amp; track</source>
-        <translation type="unfinished"></translation>
+        <translation>Mặt nạ &amp; theo dõi</translation>
     </message>
     <message>
         <source>Clip properties</source>
-        <translation type="unfinished"></translation>
+        <translation>Thuộc tính clip</translation>
     </message>
     <message>
         <source>Auto duck</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động giảm âm nền</translation>
     </message>
     <message>
         <source>Sync by audio</source>
-        <translation type="unfinished">Đồng bộ bằng âm thanh</translation>
+        <translation>Đồng bộ bằng âm thanh</translation>
     </message>
     <message>
         <source>Mute/unmute selected clip&apos;s track</source>
-        <translation type="unfinished"></translation>
+        <translation>Tắt/bật tiếng track của clip đã chọn</translation>
     </message>
     <message>
         <source>Solo/unsolo selected clip&apos;s track</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật/tắt độc tấu track của clip đã chọn</translation>
     </message>
     <message>
         <source>Add video track</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm track video</translation>
     </message>
     <message>
         <source>Add audio track</source>
-        <translation type="unfinished">Thêm track âm thanh</translation>
+        <translation>Thêm track âm thanh</translation>
     </message>
     <message>
         <source>Make selected track taller</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm track đã chọn cao hơn</translation>
     </message>
     <message>
         <source>Make selected track shorter</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm track đã chọn thấp hơn</translation>
     </message>
     <message>
         <source>Start/stop voiceover recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt đầu/dừng ghi âm lồng tiếng</translation>
     </message>
     <message>
         <source>Select tool</source>
         <translation>Chọn công cụ</translation>
     </message>
     <message>
-        <source>Zoom timeline to fit project</source>
+        <source>Slip tool</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom timeline to fit project</source>
+        <translation>Thu phóng dòng thời gian cho vừa dự án</translation>
     </message>
     <message>
         <source>Toggle snapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật/tắt bắt dính</translation>
     </message>
     <message>
         <source>Toggle ripple editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật/tắt chỉnh sửa cuộn đẩy</translation>
     </message>
     <message>
         <source>Toggle clip overlap</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật/tắt chồng lấp clip</translation>
     </message>
     <message>
         <source>Toggle auto-select under playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật/tắt tự động chọn dưới đầu phát</translation>
     </message>
     <message>
         <source>Toggle audio mixer strip</source>
-        <translation type="unfinished">Bật tắt dải trộn âm thanh</translation>
+        <translation>Bật tắt dải trộn âm thanh</translation>
     </message>
     <message>
         <source>Toggle keyframe strip</source>
-        <translation type="unfinished">Bật/tắt dải keyframe</translation>
+        <translation>Bật/tắt dải keyframe</translation>
     </message>
     <message>
         <source>Toggle timeline overview</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật/tắt tổng quan dòng thời gian</translation>
     </message>
     <message>
         <source>Toggle preview fullscreen</source>
+        <translation>Bật/tắt xem trước toàn màn hình</translation>
+    </message>
+    <message>
+        <source>Go to previous keyframe of the selected clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go to next keyframe of the selected clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add keyframe at playhead (hovered property or transform)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove keyframe at playhead (hovered property or transform)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toggle record keyframes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Add or remove keyframe at playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm hoặc xóa keyframe tại đầu phát</translation>
     </message>
     <message>
         <source>Fit view to the selected keys, or all</source>
-        <translation type="unfinished"></translation>
+        <translation>Thu vừa khung nhìn theo các key đã chọn, hoặc tất cả</translation>
     </message>
     <message>
         <source>Fit view to the whole clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Thu vừa khung nhìn theo toàn bộ clip</translation>
     </message>
     <message>
         <source>Go to previous keyframe</source>
-        <translation type="unfinished"></translation>
+        <translation>Đi đến keyframe trước</translation>
     </message>
     <message>
         <source>Go to next keyframe</source>
-        <translation type="unfinished"></translation>
+        <translation>Đi đến keyframe tiếp theo</translation>
     </message>
     <message>
         <source>Nudge selected keys one frame earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các key đã chọn sớm hơn một khung hình</translation>
     </message>
     <message>
         <source>Nudge selected keys one frame later</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các key đã chọn muộn hơn một khung hình</translation>
     </message>
     <message>
         <source>Nudge selected keys ten frames earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các key đã chọn sớm hơn mười khung hình</translation>
     </message>
     <message>
         <source>Nudge selected keys ten frames later</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các key đã chọn muộn hơn mười khung hình</translation>
     </message>
     <message>
         <source>Nudge selected keys up in the curves</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các key đã chọn lên trên trong đường cong</translation>
     </message>
     <message>
         <source>Nudge selected keys down in the curves</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các key đã chọn xuống dưới trong đường cong</translation>
     </message>
     <message>
         <source>Nudge selected keys ten steps up in the curves</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các key đã chọn lên mười bước trong đường cong</translation>
     </message>
     <message>
         <source>Nudge selected keys ten steps down in the curves</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các key đã chọn xuống mười bước trong đường cong</translation>
     </message>
     <message>
         <source>Rectangle mask tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ mặt nạ hình chữ nhật</translation>
     </message>
     <message>
         <source>Ellipse mask tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ mặt nạ hình elip</translation>
     </message>
     <message>
         <source>Brush mask tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ mặt nạ cọ vẽ</translation>
     </message>
     <message>
         <source>Lasso mask tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ mặt nạ dây thòng lọng</translation>
     </message>
     <message>
         <source>Intelligent scissors mask tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ mặt nạ kéo thông minh</translation>
     </message>
     <message>
         <source>Magic wand mask tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ mặt nạ đũa thần</translation>
     </message>
     <message>
         <source>Decrease brush hardness</source>
-        <translation type="unfinished"></translation>
+        <translation>Giảm độ cứng của cọ</translation>
     </message>
     <message>
         <source>Increase brush hardness</source>
-        <translation type="unfinished"></translation>
+        <translation>Tăng độ cứng của cọ</translation>
     </message>
     <message>
         <source>Brush: switch between paint and erase</source>
-        <translation type="unfinished"></translation>
+        <translation>Cọ vẽ: chuyển đổi giữa tô và tẩy</translation>
     </message>
     <message>
         <source>Pen tool: add points to a path</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ bút: thêm điểm vào đường dẫn</translation>
     </message>
     <message>
         <source>Convert point between corner and smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển đổi điểm giữa góc nhọn và trơn mượt</translation>
     </message>
     <message>
         <source>Delete point without keeping the curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa điểm mà không giữ đường cong</translation>
     </message>
     <message>
         <source>Nudge selected cues earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các đoạn phụ đề đã chọn sớm hơn</translation>
     </message>
     <message>
         <source>Nudge selected cues later</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các đoạn phụ đề đã chọn muộn hơn</translation>
     </message>
     <message>
         <source>Nudge selected cues 0.1 s earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các đoạn phụ đề đã chọn sớm hơn 0,1 giây</translation>
     </message>
     <message>
         <source>Nudge selected cues 0.1 s later</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các đoạn phụ đề đã chọn muộn hơn 0,1 giây</translation>
     </message>
     <message>
         <source>Find in cues</source>
+        <translation>Tìm trong các đoạn phụ đề</translation>
+    </message>
+    <message>
+        <source>Add a line after the selected cue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge the selected cue with the next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split the selected cue at the playhead word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toggle a line break at the playhead word</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stop shuttle</source>
-        <translation type="unfinished"></translation>
+        <translation>Dừng tua nhanh</translation>
     </message>
     <message>
         <source>Toggle before/after compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật/tắt so sánh trước/sau</translation>
     </message>
     <message>
         <source>Favorite the selected ranges</source>
-        <translation type="unfinished"></translation>
+        <translation>Đánh dấu yêu thích các khoảng đã chọn</translation>
     </message>
     <message>
         <source>Reject the selected ranges</source>
-        <translation type="unfinished"></translation>
+        <translation>Từ chối các khoảng đã chọn</translation>
     </message>
     <message>
         <source>Remove the selected ranges</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa các khoảng đã chọn</translation>
     </message>
     <message>
         <source>Bypass color grade</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ qua chỉnh màu</translation>
     </message>
     <message>
         <source>Gizmo: move</source>
-        <translation type="unfinished"></translation>
+        <translation>Gizmo: di chuyển</translation>
     </message>
     <message>
         <source>Gizmo: rotate</source>
-        <translation type="unfinished"></translation>
+        <translation>Gizmo: xoay</translation>
     </message>
     <message>
         <source>Gizmo: scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Gizmo: tỉ lệ</translation>
     </message>
     <message>
         <source>Gizmo: cycle world/local/view axes</source>
-        <translation type="unfinished"></translation>
+        <translation>Gizmo: xoay vòng trục thế giới/cục bộ/góc nhìn</translation>
     </message>
     <message>
         <source>Frame the selection</source>
-        <translation type="unfinished">Đóng khung vùng chọn</translation>
+        <translation>Đóng khung vùng chọn</translation>
     </message>
     <message>
         <source>Frame everything</source>
-        <translation type="unfinished">Đóng khung mọi thứ</translation>
+        <translation>Đóng khung mọi thứ</translation>
     </message>
     <message>
         <source>Reset the view</source>
-        <translation type="unfinished">Đặt lại khung nhìn</translation>
+        <translation>Đặt lại khung nhìn</translation>
     </message>
     <message>
         <source>Fly mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Chế độ bay</translation>
     </message>
     <message>
         <source>Toggle orthographic projection</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật/tắt phép chiếu trực giao</translation>
+    </message>
+    <message>
+        <source>Record camera or motion on play</source>
+        <translation>Ghi lại camera hoặc chuyển động khi phát</translation>
     </message>
     <message>
         <source>Look through the scene camera</source>
-        <translation type="unfinished">Nhìn qua camera cảnh</translation>
+        <translation>Nhìn qua camera cảnh</translation>
     </message>
     <message>
         <source>Front view</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhìn trước</translation>
     </message>
     <message>
         <source>Back view</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhìn sau</translation>
     </message>
     <message>
         <source>Right view</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhìn phải</translation>
     </message>
     <message>
         <source>Left view</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhìn trái</translation>
     </message>
     <message>
         <source>Top view</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhìn trên</translation>
     </message>
     <message>
         <source>Bottom view</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhìn dưới</translation>
     </message>
     <message>
         <source>Orbit up</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoay quanh lên trên</translation>
     </message>
     <message>
         <source>Orbit down</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoay quanh xuống dưới</translation>
     </message>
     <message>
         <source>Fly forward</source>
-        <translation type="unfinished"></translation>
+        <translation>Bay tới trước</translation>
     </message>
     <message>
         <source>Fly backward</source>
-        <translation type="unfinished"></translation>
+        <translation>Bay lùi lại</translation>
     </message>
     <message>
         <source>Fly left</source>
-        <translation type="unfinished"></translation>
+        <translation>Bay sang trái</translation>
     </message>
     <message>
         <source>Fly right</source>
-        <translation type="unfinished"></translation>
+        <translation>Bay sang phải</translation>
     </message>
     <message>
         <source>Fly down</source>
-        <translation type="unfinished"></translation>
+        <translation>Bay xuống</translation>
     </message>
     <message>
         <source>Fly up</source>
-        <translation type="unfinished"></translation>
+        <translation>Bay lên</translation>
+    </message>
+    <message>
+        <source>Land (finish flying)</source>
+        <translation>Hạ cánh (kết thúc bay)</translation>
     </message>
     <message>
         <source>Redo (alternate)</source>
-        <translation type="unfinished"></translation>
+        <translation>Khôi phục (thay thế)</translation>
     </message>
     <message>
         <source>Select all nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn tất cả các nút</translation>
     </message>
     <message>
         <source>Copy nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Sao chép các nút</translation>
     </message>
     <message>
         <source>Paste nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Dán các nút</translation>
     </message>
     <message>
         <source>Duplicate nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhân đôi các nút</translation>
     </message>
     <message>
         <source>Cancel the pending connection</source>
-        <translation type="unfinished"></translation>
+        <translation>Hủy kết nối đang chờ</translation>
     </message>
     <message>
         <source>Fit all nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Thu vừa tất cả các nút</translation>
     </message>
     <message>
         <source>Zoom in (alternate)</source>
-        <translation type="unfinished"></translation>
+        <translation>Phóng to (thay thế)</translation>
     </message>
     <message>
         <source>Hold to pan, tap for quick add</source>
-        <translation type="unfinished"></translation>
+        <translation>Giữ để lia, chạm để thêm nhanh</translation>
     </message>
     <message>
         <source>Switch to angle 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 1</translation>
     </message>
     <message>
         <source>Switch to angle 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 2</translation>
     </message>
     <message>
         <source>Switch to angle 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 3</translation>
     </message>
     <message>
         <source>Switch to angle 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 4</translation>
     </message>
     <message>
         <source>Switch to angle 5</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 5</translation>
     </message>
     <message>
         <source>Switch to angle 6</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 6</translation>
     </message>
     <message>
         <source>Switch to angle 7</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 7</translation>
     </message>
     <message>
         <source>Switch to angle 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 8</translation>
     </message>
     <message>
         <source>Switch to angle 9</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang góc máy 9</translation>
     </message>
     <message>
         <source>Set in point</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt điểm vào</translation>
     </message>
     <message>
         <source>Set out point</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt điểm ra</translation>
     </message>
     <message>
         <source>Search…</source>
@@ -3320,75 +3600,75 @@
     </message>
     <message>
         <source>Import media to timeline…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập phương tiện vào dòng thời gian…</translation>
     </message>
     <message>
         <source>Export…</source>
-        <translation type="unfinished">Xuất…</translation>
+        <translation>Xuất…</translation>
     </message>
     <message>
         <source>Open settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở cài đặt</translation>
     </message>
     <message>
         <source>Open keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở phím tắt</translation>
     </message>
     <message>
         <source>Ask (editing command)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Hỏi (lệnh chỉnh sửa)…</translation>
     </message>
     <message>
         <source>Deselect all</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ chọn tất cả</translation>
     </message>
     <message>
         <source>Select clip at playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn clip tại đầu phát</translation>
     </message>
     <message>
         <source>Select next clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn clip tiếp theo</translation>
     </message>
     <message>
         <source>Select previous clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn clip trước</translation>
     </message>
     <message>
         <source>Ripple delete selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa cuộn đẩy vùng chọn</translation>
     </message>
     <message>
         <source>Remove all effects from clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tất cả hiệu ứng khỏi clip</translation>
     </message>
     <message>
         <source>Rename clip…</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi tên clip…</translation>
     </message>
     <message>
         <source>Stop and reset speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Dừng và đặt lại tốc độ</translation>
     </message>
     <message>
         <source>Step back five frames</source>
-        <translation type="unfinished"></translation>
+        <translation>Lùi năm khung hình</translation>
     </message>
     <message>
         <source>Step forward five frames</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiến năm khung hình</translation>
     </message>
     <message>
         <source>Mark work area to selected clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Đánh dấu vùng làm việc theo clip đã chọn</translation>
     </message>
     <message>
         <source>Lock selected clip&apos;s track</source>
-        <translation type="unfinished"></translation>
+        <translation>Khóa track của clip đã chọn</translation>
     </message>
     <message>
         <source>Cut tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ cắt</translation>
     </message>
     <message>
         <source>Restore Workspace Windows</source>
@@ -3451,6 +3731,10 @@
         <translation>Chọn một clip để chuẩn hóa</translation>
     </message>
     <message>
+        <source>Microphone access is denied. Allow it in system settings to record audio.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Clip added</source>
         <translation>Đã thêm clip</translation>
     </message>
@@ -3507,67 +3791,109 @@
         <translation>Đã cập nhật phần cắt</translation>
     </message>
     <message>
+        <source>Only video, audio and composite clips can be slipped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reached the start of the media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reached the end of the media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Clip duplicated</source>
         <translation>Clip trùng lặp</translation>
     </message>
     <message>
         <source>Detect beats first</source>
-        <translation type="unfinished"></translation>
+        <translation>Phát hiện nhịp trước</translation>
     </message>
     <message>
         <source>Split on beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách theo nhịp</translation>
     </message>
     <message>
         <source>No beats fall inside the clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có nhịp nào nằm trong clip</translation>
     </message>
     <message numerus="yes">
         <source>Split on %n beat(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Tách theo %n nhịp</numerusform>
         </translation>
     </message>
     <message>
         <source>No cuts were made</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có vết cắt nào được tạo</translation>
     </message>
     <message numerus="yes">
         <source>Snapped %n clip(s) to the beat</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã bắt dính %n clip theo nhịp</numerusform>
         </translation>
     </message>
     <message>
         <source>No clips were close enough to a beat</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có clip nào đủ gần nhịp</translation>
     </message>
     <message>
         <source>Beat</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhịp</translation>
     </message>
     <message numerus="yes">
         <source>Added %n marker(s)</source>
+        <translation>
+            <numerusform>Đã thêm %n điểm đánh dấu</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No new markers to add</source>
+        <translation>Không có điểm đánh dấu mới nào để thêm</translation>
+    </message>
+    <message>
+        <source>Clip has no media file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read chapters from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No embedded chapters found in this clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chapter %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No new chapter markers to add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import chapters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Imported %n chapter(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <source>No new markers to add</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No gaps to close</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có khoảng trống nào để đóng</translation>
     </message>
     <message>
         <source>Gaps are blocked by linked clips</source>
-        <translation type="unfinished"></translation>
+        <translation>Khoảng trống bị chặn bởi các clip đã liên kết</translation>
     </message>
     <message numerus="yes">
         <source>Closed %n gap(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã đóng %n khoảng trống</numerusform>
         </translation>
     </message>
     <message>
@@ -3577,6 +3903,14 @@
     <message>
         <source>Text clip added</source>
         <translation>Đã thêm clip chữ</translation>
+    </message>
+    <message>
+        <source>Edit text script</source>
+        <translation>Chỉnh sửa kịch bản văn bản</translation>
+    </message>
+    <message>
+        <source>Text script updated</source>
+        <translation>Đã cập nhật kịch bản văn bản</translation>
     </message>
     <message>
         <source>Subtitle clip added</source>
@@ -3687,8 +4021,156 @@
         <translation>Đã xóa đường cong tốc độ</translation>
     </message>
     <message>
+        <source>Light added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment rig</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment panorama</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light casts shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light casts no shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aim light at target</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Clip</source>
         <translation>Clip</translation>
+    </message>
+    <message>
+        <source>Aim light</source>
+        <translation type="unfinished">Ánh sáng định hướng</translation>
+    </message>
+    <message>
+        <source>Place light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The 3D scene &quot;%1&quot; is drawn without scene lights: this device could not compile its shader with them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some clips under this light are drawn without scene lights: this device could not compile their shader with them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the top %1 lights shine at the same time. This one gives no light here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This device draws shadows for the top %1 lights. This one shines without a shadow.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This device could not draw the shadows of the scene lights, so this light shines without one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 Plain grey light takes its place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the topmost environment counts. This one does nothing here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) that cast a shadow have &quot;Occlude by depth&quot; off. They are drawn in track order, so a shadow can look wrong where they overlap other clips.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The clips that ignore lights are on locked tracks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) now take the scene lights</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Scene lights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip ignores the scene lights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip takes the scene lights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tone map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tone map changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposure</source>
+        <translation type="unfinished">Độ phơi sáng</translation>
+    </message>
+    <message>
+        <source>Exposure changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Casts shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip casts a shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip casts no shadow</source>
+        <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
         <source>Imported %n subtitles</source>
@@ -3842,7 +4324,7 @@
     </message>
     <message>
         <source>A locked track would be changed or deleted. Unlock it first</source>
-        <translation type="unfinished"></translation>
+        <translation>Một track đang bị khóa sẽ bị thay đổi hoặc xóa. Hãy mở khóa trước</translation>
     </message>
     <message>
         <source>Media rotated</source>
@@ -3858,7 +4340,7 @@
     </message>
     <message>
         <source>Split selection, or every track, at current time</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách vùng chọn, hoặc mọi track, tại thời điểm hiện tại</translation>
     </message>
     <message>
         <source>Go to previous cut point</source>
@@ -3930,7 +4412,7 @@
     </message>
     <message>
         <source>Tracker tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ theo dõi</translation>
     </message>
     <message>
         <source>Track forward</source>
@@ -4038,7 +4520,7 @@
     </message>
     <message>
         <source>Slip clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Trượt clip</translation>
     </message>
     <message>
         <source>Clips swapped</source>
@@ -4078,7 +4560,7 @@
     </message>
     <message>
         <source>Speed point added</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã thêm điểm tốc độ</translation>
     </message>
     <message>
         <source>Transition curve</source>
@@ -4090,17 +4572,17 @@
     </message>
     <message numerus="yes">
         <source>Imported “%1” (%n sticker(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã nhập “%1” (%n nhãn dán)</numerusform>
         </translation>
     </message>
     <message>
         <source>Sticker pack removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã xóa gói nhãn dán</translation>
     </message>
     <message>
         <source>My shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình dạng của tôi</translation>
     </message>
     <message>
         <source>Shape added</source>
@@ -4167,6 +4649,10 @@
         <translation>Cài đặt gói nhãn dán biểu tượng cảm xúc để thêm biểu tượng cảm xúc</translation>
     </message>
     <message>
+        <source>Light layers take no effects or masks.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Aim camera at target</source>
         <translation>Ngắm camera vào mục tiêu</translation>
     </message>
@@ -4183,108 +4669,136 @@
         <translation>Camera sử dụng góc xoay của riêng nó</translation>
     </message>
     <message>
-        <source>Dolly in</source>
+        <source>That is not a camera clip</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The time is outside the camera clip, so no key can be set there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth of field on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth of field off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fog on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fog off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fog colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That clip is not in front of the camera here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Focus on clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharp from %1 px to infinity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharp from %1 to %2 px</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dolly in</source>
+        <translation>Tiến máy (Dolly in)</translation>
     </message>
     <message>
         <source>Dolly out</source>
-        <translation type="unfinished"></translation>
+        <translation>Lùi máy (Dolly out)</translation>
     </message>
     <message>
         <source>Push in (zoom)</source>
-        <translation type="unfinished"></translation>
+        <translation>Đẩy vào (thu phóng)</translation>
     </message>
     <message>
         <source>Pull out (zoom)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo ra (thu phóng)</translation>
     </message>
     <message>
         <source>Pan left</source>
-        <translation type="unfinished"></translation>
+        <translation>Lia trái</translation>
     </message>
     <message>
         <source>Pan right</source>
-        <translation type="unfinished"></translation>
+        <translation>Lia phải</translation>
     </message>
     <message>
         <source>Tilt up</source>
-        <translation type="unfinished"></translation>
+        <translation>Nghiêng lên</translation>
     </message>
     <message>
         <source>Tilt down</source>
-        <translation type="unfinished"></translation>
+        <translation>Nghiêng xuống</translation>
     </message>
     <message>
         <source>Truck left</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch ngang trái</translation>
     </message>
     <message>
         <source>Truck right</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch ngang phải</translation>
     </message>
     <message>
         <source>Crane up</source>
-        <translation type="unfinished"></translation>
+        <translation>Nâng cần cẩu lên</translation>
     </message>
     <message>
         <source>Crane down</source>
-        <translation type="unfinished"></translation>
+        <translation>Hạ cần cẩu xuống</translation>
     </message>
     <message>
         <source>Orbit left</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoay quanh trái</translation>
     </message>
     <message>
         <source>Orbit right</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoay quanh phải</translation>
     </message>
     <message>
         <source>Camera move</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển động camera</translation>
     </message>
     <message>
         <source>That move changes nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển động đó không thay đổi gì</translation>
     </message>
     <message>
         <source>Select a camera clip first</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip camera trước</translation>
     </message>
     <message>
         <source>The camera clip does not cover that span</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip camera không bao phủ khoảng thời gian đó</translation>
     </message>
     <message>
         <source>Edit clip</source>
         <translation>Chỉnh sửa clip</translation>
     </message>
     <message>
-        <source>Turn on Auto keyframes to move this</source>
-        <translation>Bật Keyframe tự động để di chuyển</translation>
-    </message>
-    <message>
         <source>Move clip</source>
         <translation>Di chuyển clip</translation>
-    </message>
-    <message>
-        <source>Turn on Auto keyframes to resize this</source>
-        <translation>Bật Keyframe tự động để thay đổi kích thước</translation>
     </message>
     <message>
         <source>Resize clip</source>
         <translation>Thay đổi kích thước clip</translation>
     </message>
     <message>
-        <source>Turn on Auto keyframes to change this</source>
-        <translation>Bật Keyframe tự động để thay đổi</translation>
-    </message>
-    <message>
         <source>Transform clip</source>
         <translation>Chuyển đổi clip</translation>
-    </message>
-    <message>
-        <source>Turn on Auto keyframes to rotate this</source>
-        <translation>Bật Keyframe tự động để xoay</translation>
     </message>
     <message>
         <source>Rotate clip</source>
@@ -4292,11 +4806,7 @@
     </message>
     <message>
         <source>Move anchor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Turn on Auto keyframes to edit this</source>
-        <translation>Bật Keyframe tự động để chỉnh sửa</translation>
+        <translation>Di chuyển điểm neo</translation>
     </message>
     <message>
         <source>Edit keyframe</source>
@@ -4323,6 +4833,10 @@
         <translation>Điều chỉnh độ mờ</translation>
     </message>
     <message>
+        <source>Adjust volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Mask changed</source>
         <translation>Mặt nạ đã thay đổi</translation>
     </message>
@@ -4337,6 +4851,10 @@
     <message>
         <source>Duration updated</source>
         <translation>Đã cập nhật thời lượng</translation>
+    </message>
+    <message>
+        <source>Word styles updated</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Text updated</source>
@@ -4365,6 +4883,14 @@
     <message>
         <source>Subtitle cue updated</source>
         <translation>Đã cập nhật đoạn phụ đề</translation>
+    </message>
+    <message>
+        <source>Change text box mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text box mode updated</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Edit text style</source>
@@ -4443,12 +4969,48 @@
         <translation>Thay đổi kích thước văn bản</translation>
     </message>
     <message>
+        <source>This is not a saved style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply saved text style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text style applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset to saved text style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update text style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown update scope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No text element selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not update the text style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Blend mode changed</source>
         <translation>Chế độ trộn đã thay đổi</translation>
     </message>
     <message>
         <source>Blend mode updated</source>
         <translation>Đã cập nhật chế độ trộn</translation>
+    </message>
+    <message>
+        <source>Preserve pitch changed</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Clip speed updated</source>
@@ -4501,6 +5063,34 @@
     <message>
         <source>Reversing video…</source>
         <translation>Đang đảo ngược video…</translation>
+    </message>
+    <message>
+        <source>Ignore camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Follow camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip ignores the camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip follows the camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change motion blur</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motion blur on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motion blur off</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Flip changed</source>
@@ -4591,6 +5181,10 @@
         <translation>Tổ hợp</translation>
     </message>
     <message>
+        <source>Main timeline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Timeline %1</source>
         <translation>Dòng thời gian %1</translation>
     </message>
@@ -4679,32 +5273,32 @@
         <translation>Đã thêm mô hình 3D</translation>
     </message>
     <message>
-        <source>unknown procedural package</source>
-        <translation>gói thủ tục không xác định</translation>
-    </message>
-    <message>
         <source>unknown param &quot;%1&quot;</source>
         <translation>tham số không xác định &quot;%1&quot;</translation>
     </message>
     <message>
-        <source>Procedural clip added</source>
-        <translation>Đã thêm clip thủ tục</translation>
+        <source>unknown 3D scene package</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Change procedural</source>
-        <translation>Thay đổi thủ tục</translation>
+        <source>3D scene added</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Procedural changed</source>
-        <translation>Đã thay đổi thủ tục</translation>
+        <source>Change 3D scene package</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Edit procedural</source>
-        <translation>Chỉnh sửa thủ tục</translation>
+        <source>3D scene package changed</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Procedural updated</source>
-        <translation>Đã cập nhật thủ tục</translation>
+        <source>Edit 3D scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D scene updated</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Change seed</source>
@@ -4843,6 +5437,46 @@
         <translation>Không có điểm cắt nào giữa hai clip để thêm chuyển cảnh</translation>
     </message>
     <message>
+        <source>unknown generator &quot;%1&quot;</source>
+        <translation>trình tạo không xác định &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>param &quot;%1&quot; is a point: give [x, y], or %1.x and %1.y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>param &quot;%1&quot; is not a colour: &quot;%2&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Generator added</source>
+        <translation>Đã thêm trình tạo</translation>
+    </message>
+    <message>
+        <source>Backgrounds</source>
+        <translation>Hình nền</translation>
+    </message>
+    <message>
+        <source>Test patterns</source>
+        <translation>Mẫu thử nghiệm</translation>
+    </message>
+    <message>
+        <source>Leaders</source>
+        <translation>Đoạn dẫn đầu</translation>
+    </message>
+    <message>
+        <source>Particles</source>
+        <translation>Hạt hiệu ứng</translation>
+    </message>
+    <message>
+        <source>Edit generator</source>
+        <translation>Chỉnh sửa trình tạo</translation>
+    </message>
+    <message>
+        <source>Generator updated</source>
+        <translation>Đã cập nhật trình tạo</translation>
+    </message>
+    <message>
         <source>Edit curve</source>
         <translation>Chỉnh sửa đường cong</translation>
     </message>
@@ -4947,6 +5581,14 @@
         <translation>Thêm vào track mới</translation>
     </message>
     <message>
+        <source>Move light</source>
+        <translation type="unfinished">Di chuyển ánh sáng</translation>
+    </message>
+    <message>
+        <source>Rotate light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Move clip in 3D</source>
         <translation>Di chuyển clip ở chế độ 3D</translation>
     </message>
@@ -4967,6 +5609,14 @@
         <translation>Căn chỉnh camera theo khung nhìn</translation>
     </message>
     <message>
+        <source>Record camera</source>
+        <translation>Ghi camera</translation>
+    </message>
+    <message>
+        <source>Record motion</source>
+        <translation>Ghi chuyển động</translation>
+    </message>
+    <message>
         <source>Audio effects go on the timeline.</source>
         <translation>Hiệu ứng âm thanh đi theo dòng thời gian.</translation>
     </message>
@@ -4981,6 +5631,14 @@
     <message>
         <source>Add to preview</source>
         <translation>Thêm vào xem trước</translation>
+    </message>
+    <message>
+        <source>Focus distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place light at view</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Enable 3D</source>
@@ -5115,6 +5773,14 @@
         <translation>Đặt keyframe</translation>
     </message>
     <message>
+        <source>Change value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Remove keyframe</source>
         <translation>Xóa keyframe</translation>
     </message>
@@ -5125,6 +5791,14 @@
     <message>
         <source>Move keyframe</source>
         <translation>Di chuyển keyframe</translation>
+    </message>
+    <message>
+        <source>Offset keyframes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyframes offset</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Enable keyframes</source>
@@ -5207,12 +5881,28 @@
         <translation>Đặt keyframe</translation>
     </message>
     <message>
-        <source>Reframed, but the crop enlarges the source %1x</source>
+        <source>Fill frame</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reframed the clip</source>
+        <source>Fit to frame</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip fills the frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip fits the frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reframed, but the crop enlarges the source %1x</source>
+        <translation>Đã đổi khung hình, nhưng vùng cắt phóng đại nguồn %1x</translation>
+    </message>
+    <message>
+        <source>Reframed the clip</source>
+        <translation>Đã đổi khung hình clip</translation>
     </message>
     <message>
         <source>Reset camera</source>
@@ -5249,6 +5939,14 @@
     <message>
         <source>Effect added</source>
         <translation>Đã thêm hiệu ứng</translation>
+    </message>
+    <message>
+        <source>This style uses “%1”, which isn’t installed — it won’t show. Open Extras to install it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This style uses %1 effects that aren’t installed — they won’t show. Open Extras to install them.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Apply effect template</source>
@@ -5565,6 +6263,10 @@
         <translation>Đã mở khóa track</translation>
     </message>
     <message>
+        <source>Light %1</source>
+        <translation type="unfinished">Ánh sáng %1</translation>
+    </message>
+    <message>
         <source>Move track</source>
         <translation>Di chuyển track</translation>
     </message>
@@ -5609,6 +6311,14 @@
         <translation>Đã xóa vùng làm việc</translation>
     </message>
     <message>
+        <source>Set work area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Work area set</source>
+        <translation type="unfinished">Đã đặt vùng làm việc</translation>
+    </message>
+    <message>
         <source>Add bookmark</source>
         <translation>Thêm dấu trang</translation>
     </message>
@@ -5634,10 +6344,14 @@
     </message>
     <message>
         <source>Colour bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>Tô màu dấu trang</translation>
     </message>
     <message>
         <source>Bookmark colour changed</source>
+        <translation>Đã đổi màu dấu trang</translation>
+    </message>
+    <message>
+        <source>Bookmark %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5668,39 +6382,133 @@
     </message>
     <message>
         <source>Not a valid key combination</source>
-        <translation type="unfinished"></translation>
+        <translation>Tổ hợp phím không hợp lệ</translation>
     </message>
     <message>
         <source>Mark work area to clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Đánh dấu vùng làm việc theo clip</translation>
     </message>
     <message>
         <source>Work area set to clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã đặt vùng làm việc theo clip</translation>
     </message>
     <message>
         <source>Clear work area in</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa điểm vào vùng làm việc</translation>
     </message>
     <message>
         <source>Work area in cleared</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã xóa điểm vào vùng làm việc</translation>
     </message>
     <message>
         <source>Clear work area out</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa điểm ra vùng làm việc</translation>
     </message>
     <message>
         <source>Work area out cleared</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã xóa điểm ra vùng làm việc</translation>
     </message>
     <message>
         <source>Remove all bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tất cả dấu trang</translation>
     </message>
     <message>
         <source>Bookmarks removed</source>
+        <translation>Đã xóa tất cả dấu trang</translation>
+    </message>
+    <message>
+        <source>Unknown clip</source>
+        <translation>Clip không xác định</translation>
+    </message>
+    <message>
+        <source>A beat source must be an enabled audio or video clip with sound</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set beat source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A beat analysis is already running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The media file is missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Beats come from an audio or video clip</source>
+        <translation>Nhịp đến từ clip âm thanh hoặc video</translation>
+    </message>
+    <message>
+        <source>The analysis was undone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The tempo scale is 0.5, 1 or 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Beats per bar is 2 to 12, or 0 for the detected meter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no music clip to correct; pass a clip or a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Analyse the file first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correct beats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No steady beat found in that clip</source>
+        <translation>Không tìm thấy nhịp ổn định trong clip đó</translation>
+    </message>
+    <message>
+        <source>Add beat markers</source>
+        <translation>Thêm điểm đánh dấu nhịp</translation>
+    </message>
+    <message>
+        <source>Select the video or image clips to cut together</source>
+        <translation>Chọn các clip video hoặc hình ảnh để cắt ghép cùng nhau</translation>
+    </message>
+    <message>
+        <source>The music clip is gone</source>
+        <translation>Clip nhạc không còn nữa</translation>
+    </message>
+    <message>
+        <source>No beat to cut on between the start point and the end of the music</source>
+        <translation>Không có nhịp để cắt giữa điểm đầu và điểm cuối của bản nhạc</translation>
+    </message>
+    <message>
+        <source>Auto-cut to beat</source>
+        <translation>Tự động cắt theo nhịp</translation>
+    </message>
+    <message>
+        <source>Could not add a track</source>
+        <translation>Không thể thêm track</translation>
+    </message>
+    <message numerus="yes">
+        <source>Added %n beat marker(s)</source>
+        <translation>
+            <numerusform>Đã thêm %n điểm đánh dấu nhịp</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Cut %n clip(s) to the beat; %1 did not fit the music</source>
+        <translation>
+            <numerusform>Đã cắt %n clip theo nhịp; %1 không khớp với bản nhạc</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Cut %n clip(s) to the beat</source>
+        <translation>
+            <numerusform>Đã cắt %n clip theo nhịp</numerusform>
+        </translation>
     </message>
     <message>
         <source>Exporting…</source>
@@ -5723,8 +6531,52 @@
         <translation>Đang chuẩn bị chia sẻ video của bạn…</translation>
     </message>
     <message>
+        <source>Another export is already in progress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copying current frame…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving current frame…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t render the current frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t encode the current frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied %1 × %2 frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1 × %2 frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Current frame export failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The timeline to export is no longer in the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Nothing on this device can share that file</source>
         <translation>Không có gì trên thiết bị này có thể chia sẻ tệp đó</translation>
+    </message>
+    <message>
+        <source>No app is set up to open this file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open the export folder</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Remove silence</source>
@@ -5805,6 +6657,10 @@
     <message>
         <source>Imported</source>
         <translation>Đã nhập</translation>
+    </message>
+    <message>
+        <source>Shader</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Apply text look</source>
@@ -5928,182 +6784,222 @@
     </message>
     <message>
         <source>%1 is an adjustment track; its clips follow the clips they apply to</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 là một track điều chỉnh; các clip của nó đi theo các clip mà nó áp dụng</translation>
     </message>
     <message>
         <source>No gap at %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có khoảng trống ở %1 giây</translation>
     </message>
     <message>
         <source>a clip</source>
-        <translation type="unfinished"></translation>
+        <translation>một clip</translation>
     </message>
     <message>
         <source>Track %1 is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Track %1 đang bị khóa</translation>
     </message>
     <message>
         <source>%1 is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 đang bị khóa</translation>
     </message>
     <message>
         <source>Clip %1 sits in the gap on track %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip %1 nằm trong khoảng trống trên track %2</translation>
     </message>
     <message>
         <source>%1 sits in the gap on %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 nằm trong khoảng trống trên %2</translation>
     </message>
     <message>
         <source>Closing would push clip %1 onto another</source>
-        <translation type="unfinished"></translation>
+        <translation>Việc đóng sẽ đẩy clip %1 đè lên clip khác</translation>
     </message>
     <message>
         <source>Closing would push %1 onto another clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Việc đóng sẽ đẩy %1 đè lên clip khác</translation>
     </message>
     <message>
         <source>Close gap on all tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng khoảng trống trên tất cả các track</translation>
     </message>
     <message>
         <source>Camera</source>
-        <translation type="unfinished">Camera</translation>
+        <translation>Camera</translation>
     </message>
     <message>
         <source>Audio FX</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiệu ứng âm thanh</translation>
     </message>
     <message>
         <source>Mask</source>
-        <translation type="unfinished">Mặt nạ</translation>
+        <translation>Mặt nạ</translation>
     </message>
     <message>
         <source>Effects</source>
-        <translation type="unfinished">Hiệu ứng</translation>
+        <translation>Hiệu ứng</translation>
     </message>
     <message>
         <source>Transform %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Biến đổi %1</translation>
     </message>
     <message>
         <source>Video %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Video %1</translation>
     </message>
     <message>
         <source>Audio %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Âm thanh %1</translation>
     </message>
     <message>
         <source>Text %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Văn bản %1</translation>
     </message>
     <message>
         <source>Subtitle %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Phụ đề %1</translation>
     </message>
     <message>
         <source>Graphic %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Đồ họa %1</translation>
     </message>
     <message>
         <source>Adjustment %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Điều chỉnh %1</translation>
     </message>
     <message numerus="yes">
         <source>Gap closed on %n track(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã đóng khoảng trống trên %n track</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Gap closed on %n track(s). Not moved: %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã đóng khoảng trống trên %n track. Chưa di chuyển: %1</numerusform>
         </translation>
     </message>
     <message>
         <source>Edit shape path</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa đường dẫn hình dạng</translation>
     </message>
     <message>
         <source>Shape path changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã thay đổi đường dẫn hình dạng</translation>
     </message>
     <message>
         <source>Animate shape path</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo hoạt ảnh cho đường dẫn hình dạng</translation>
     </message>
     <message>
         <source>Stop animating shape path</source>
-        <translation type="unfinished"></translation>
+        <translation>Dừng tạo hoạt ảnh cho đường dẫn hình dạng</translation>
     </message>
     <message>
         <source>Shape path animated</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dẫn hình dạng đã có hoạt ảnh</translation>
     </message>
     <message>
         <source>Shape path static</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dẫn hình dạng tĩnh</translation>
     </message>
     <message>
         <source>Delete shape key</source>
-        <translation type="unfinished">Xóa key hình dạng</translation>
+        <translation>Xóa key hình dạng</translation>
     </message>
     <message>
         <source>Shape path key removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã xóa key đường dẫn hình dạng</translation>
     </message>
     <message>
         <source>This shape has no outline to edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình dạng này không có đường viền để chỉnh sửa</translation>
     </message>
     <message>
         <source>Make shape editable</source>
-        <translation type="unfinished"></translation>
+        <translation>Cho phép chỉnh sửa hình dạng</translation>
     </message>
     <message>
         <source>Shape is now editable</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình dạng hiện đã có thể chỉnh sửa</translation>
     </message>
     <message>
         <source>Path</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dẫn</translation>
     </message>
     <message>
         <source>This shape has no outline to save</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình dạng này không có đường viền để lưu</translation>
     </message>
     <message>
         <source>Could not save the shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể lưu hình dạng</translation>
     </message>
     <message>
         <source>Saved to My shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã lưu vào Hình dạng của tôi</translation>
     </message>
     <message>
         <source>Could not import the SVG: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể nhập tệp SVG: %1</translation>
     </message>
     <message>
         <source>Added to My shapes</source>
+        <translation>Đã thêm vào Hình dạng của tôi</translation>
+    </message>
+    <message>
+        <source>Unknown title template</source>
+        <translation>Mẫu tiêu đề không xác định</translation>
+    </message>
+    <message>
+        <source>Insert %1</source>
+        <translation>Chèn %1</translation>
+    </message>
+    <message>
+        <source>A template needs a name</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No folder to save templates in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select text or shape clips to save as a template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved template %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation type="unfinished">Thời lượng</translation>
+    </message>
+    <message>
+        <source>Period</source>
+        <translation type="unfinished">Chu kỳ</translation>
+    </message>
+    <message>
+        <source>Ease</source>
+        <translation type="unfinished">Làm mềm</translation>
     </message>
 </context>
 <context>
     <name>AppSettingsMenu</name>
     <message>
         <source>Help</source>
-        <translation type="unfinished">Trợ giúp</translation>
+        <translation>Trợ giúp</translation>
     </message>
     <message>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished">Phím tắt</translation>
+        <translation>Phím tắt</translation>
     </message>
     <message>
         <source>Check for updates…</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiểm tra bản cập nhật…</translation>
     </message>
     <message>
         <source>Save diagnostics…</source>
@@ -6111,11 +7007,11 @@
     </message>
     <message>
         <source>Debug info…</source>
-        <translation type="unfinished">Thông tin gỡ lỗi…</translation>
+        <translation>Thông tin gỡ lỗi…</translation>
     </message>
     <message>
         <source>About Drift</source>
-        <translation type="unfinished">Thông tin về Drift</translation>
+        <translation>Thông tin về Drift</translation>
     </message>
 </context>
 <context>
@@ -6182,11 +7078,11 @@
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished">Tìm kiếm</translation>
+        <translation>Tìm kiếm</translation>
     </message>
     <message>
         <source>Close search</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng tìm kiếm</translation>
     </message>
 </context>
 <context>
@@ -6353,11 +7249,11 @@
     </message>
     <message>
         <source>Couldn’t save to the proxy folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể lưu vào thư mục proxy</translation>
     </message>
     <message>
         <source>Drift can’t write to the proxy folder below. It may be unplugged or read-only. New proxies and reversed clips go to Drift’s cache until it’s back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drift không thể ghi vào thư mục proxy bên dưới. Thư mục có thể đã bị ngắt kết nối hoặc chỉ đọc. Các proxy mới và clip đảo ngược sẽ vào bộ nhớ đệm của Drift cho đến khi thư mục hoạt động trở lại.</translation>
     </message>
     <message>
         <source>OK</source>
@@ -6398,6 +7294,14 @@
         <translation>Nhập thư mục</translation>
     </message>
     <message>
+        <source>Choose what to share in the dialog your desktop shows.</source>
+        <translation>Chọn nội dung cần chia sẻ trong hộp thoại mà máy tính hiển thị.</translation>
+    </message>
+    <message>
+        <source>%1:%2</source>
+        <translation>%1:%2</translation>
+    </message>
+    <message>
         <source>Collect Media to Folder</source>
         <translation>Thu thập phương tiện vào thư mục</translation>
     </message>
@@ -6410,6 +7314,10 @@
         <translation>Phụ đề</translation>
     </message>
     <message>
+        <source>Captions</source>
+        <translation type="unfinished">Phụ đề</translation>
+    </message>
+    <message>
         <source>Speech</source>
         <translation>Giọng nói</translation>
     </message>
@@ -6420,6 +7328,14 @@
     <message>
         <source>Shapes</source>
         <translation>Hình dạng</translation>
+    </message>
+    <message>
+        <source>Generators</source>
+        <translation>Trình tạo</translation>
+    </message>
+    <message>
+        <source>3D scenes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Scenes</source>
@@ -6447,51 +7363,75 @@
     </message>
     <message>
         <source>Your imported video, audio and images. Drag them onto the timeline.</source>
-        <translation type="unfinished"></translation>
+        <translation>Video, âm thanh và hình ảnh bạn đã nhập. Kéo chúng vào dòng thời gian.</translation>
     </message>
     <message>
         <source>Titles and captions with ready-made styles.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiêu đề và phụ đề với các kiểu có sẵn.</translation>
     </message>
     <message>
         <source>Generate captions from speech, or import a subtitle file.</source>
+        <translation>Tạo phụ đề từ lời nói hoặc nhập tệp phụ đề.</translation>
+    </message>
+    <message>
+        <source>Animated caption styles for the selected subtitle clip.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Turn text into a voiceover, or clone a voice.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển văn bản thành lồng tiếng hoặc nhân bản giọng nói.</translation>
     </message>
     <message>
         <source>Emoji and stickers to place over your video.</source>
-        <translation type="unfinished"></translation>
+        <translation>Biểu tượng cảm xúc và nhãn dán để đặt lên video của bạn.</translation>
     </message>
     <message>
         <source>Shapes and arrows for callouts and backgrounds.</source>
+        <translation>Hình dạng và mũi tên cho chú thích và hình nền.</translation>
+    </message>
+    <message>
+        <source>Solid colours, gradients, noise, test patterns, countdowns and particle effects.</source>
+        <translation>Màu đơn sắc, dải chuyển sắc, nhiễu hạt, mẫu thử nghiệm, đếm ngược và hiệu ứng hạt.</translation>
+    </message>
+    <message>
+        <source>Animated 3D backgrounds and shapes, ready to adjust.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Find the cuts in a long clip so you can jump to each scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm các vết cắt trong một clip dài để bạn có thể nhảy tới từng cảnh.</translation>
     </message>
     <message>
         <source>Show only part of a clip, or cut a subject out of its background.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉ hiển thị một phần của clip hoặc tách chủ thể khỏi nền.</translation>
     </message>
     <message>
         <source>Looks, glitches, blurs and more. Click one to apply it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ màu, hiệu ứng lỗi (glitch), làm mờ và nhiều hơn nữa. Nhấp để áp dụng.</translation>
     </message>
     <message>
         <source>Ready-made effect combinations you can apply in one click.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các tổ hợp hiệu ứng có sẵn bạn có thể áp dụng chỉ bằng một cú nhấp.</translation>
     </message>
     <message>
         <source>Fades, wipes and zooms between two clips.</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm mờ dần, gạt cảnh và thu phóng giữa hai clip.</translation>
     </message>
     <message>
         <source>Audio effects like echo, EQ and noise gate.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các hiệu ứng âm thanh như tiếng vang, EQ và cổng lọc nhiễu.</translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation>%1 — %2</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Dừng</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Hủy bỏ</translation>
     </message>
     <message>
         <source>New folder</source>
@@ -6571,6 +7511,18 @@
         <translation>Nhập thư mục…</translation>
     </message>
     <message>
+        <source>Record Screen…</source>
+        <translation>Quay màn hình…</translation>
+    </message>
+    <message>
+        <source>Record Screen with Computer Sound…</source>
+        <translation>Quay màn hình kèm âm thanh máy tính…</translation>
+    </message>
+    <message>
+        <source>Record Camera…</source>
+        <translation>Quay camera…</translation>
+    </message>
+    <message>
         <source>Browse Marketplace…</source>
         <translation>Duyệt Chợ…</translation>
     </message>
@@ -6645,41 +7597,41 @@
     </message>
     <message>
         <source>No audio on the other tracks under this clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có âm thanh trên các track khác bên dưới clip này</translation>
     </message>
     <message>
         <source>Voice detection needs the Voice activity (silero.vad) addon. Install it from the addon store, or use level detection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tính năng phát hiện giọng nói cần addon Hoạt động giọng nói (silero.vad). Hãy cài đặt từ cửa hàng addon hoặc dùng tính năng phát hiện mức âm lượng.</translation>
     </message>
     <message>
         <source>Voice detection could not run: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể chạy tính năng phát hiện giọng nói: %1</translation>
     </message>
     <message>
         <source>Finding speech…</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang tìm lời nói…</translation>
     </message>
     <message>
         <source>Auto duck cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã hủy tự động giảm âm nền</translation>
     </message>
     <message>
         <source>Cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã hủy</translation>
     </message>
     <message>
         <source>Auto duck</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động giảm âm nền</translation>
     </message>
     <message numerus="yes">
         <source>Ducked music under %n passage(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã giảm âm nhạc nền dưới %n đoạn</numerusform>
         </translation>
     </message>
     <message>
         <source>No speech found</source>
-        <translation type="unfinished"></translation>
+        <translation>Không tìm thấy lời nói</translation>
     </message>
     <message>
         <source>Select exactly two clips with audio to sync</source>
@@ -6762,7 +7714,7 @@
     </message>
     <message>
         <source>Create a new audio effect in Audio Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo hiệu ứng âm thanh mới trong Audio Forge</translation>
     </message>
     <message>
         <source>My Audio Effects</source>
@@ -6800,31 +7752,31 @@
     <name>AudioEffectHeader</name>
     <message>
         <source>Disable effect</source>
-        <translation type="unfinished">Tắt hiệu ứng</translation>
+        <translation>Tắt hiệu ứng</translation>
     </message>
     <message>
         <source>Enable effect</source>
-        <translation type="unfinished">Bật hiệu ứng</translation>
+        <translation>Bật hiệu ứng</translation>
     </message>
     <message>
         <source>Move up</source>
-        <translation type="unfinished">Chuyển lên</translation>
+        <translation>Chuyển lên</translation>
     </message>
     <message>
         <source>Move down</source>
-        <translation type="unfinished">Chuyển xuống</translation>
+        <translation>Chuyển xuống</translation>
     </message>
     <message>
         <source>Copy effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Sao chép hiệu ứng</translation>
     </message>
     <message>
         <source>Edit in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa trong Forge</translation>
     </message>
     <message>
         <source>Remove effect</source>
-        <translation type="unfinished">Xóa hiệu ứng</translation>
+        <translation>Xóa hiệu ứng</translation>
     </message>
     <message>
         <source>%1 (not installed)</source>
@@ -6856,7 +7808,7 @@
     </message>
     <message>
         <source>More</source>
-        <translation type="unfinished">Thêm</translation>
+        <translation>Thêm</translation>
     </message>
 </context>
 <context>
@@ -6883,7 +7835,7 @@
     </message>
     <message>
         <source>Edit in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa trong Forge</translation>
     </message>
 </context>
 <context>
@@ -6910,7 +7862,7 @@
     </message>
     <message>
         <source>Tap Browse audio effects and pick a preset.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn Duyệt hiệu ứng âm thanh và chọn một preset.</translation>
     </message>
     <message>
         <source>Drag a preset from Audio FX onto this clip, or click a preset card.</source>
@@ -6921,20 +7873,20 @@
         <translation>Duyệt hiệu ứng âm thanh</translation>
     </message>
     <message>
-        <source>Move to a time, set a value, then tap the diamond to add a keyframe. With Auto keyframes on, dragging a slider also creates them.</source>
+        <source>Move to a time, set a value, then tap the diamond to add a keyframe. With Record keyframes on, dragging a slider also creates them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Move to a time, set a value, then click the diamond to add a keyframe. With Auto keyframes on, dragging a slider also creates them.</source>
-        <translation>Di chuyển đến một thời điểm, đặt một giá trị, rồi nhấp vào hình thoi để thêm keyframe. Khi bật Keyframe tự động, kéo thanh trượt cũng sẽ tạo ra chúng.</translation>
+        <source>Move to a time, set a value, then click the diamond to add a keyframe. With Record keyframes on, dragging a slider also creates them.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Auto keyframes</source>
-        <translation>Keyframe tự động</translation>
+        <source>Record keyframes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Tap a diamond to keyframe a value, or let Auto add one as you drag.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn vào hình thoi để tạo keyframe cho giá trị hoặc để Tự động thêm khi bạn kéo.</translation>
     </message>
     <message>
         <source>Audio effect settings</source>
@@ -6945,420 +7897,420 @@
     <name>AudioForgeAuditionBar</name>
     <message>
         <source>Valid</source>
-        <translation type="unfinished"></translation>
+        <translation>Hợp lệ</translation>
     </message>
     <message numerus="yes">
         <source>%n problem(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n vấn đề</numerusform>
         </translation>
     </message>
     <message>
         <source>Use selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng vùng chọn</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Dừng</translation>
     </message>
     <message>
         <source>Loop play</source>
-        <translation type="unfinished"></translation>
+        <translation>Phát lặp lại</translation>
     </message>
     <message>
         <source>Follow selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Theo dõi vùng chọn</translation>
     </message>
     <message>
         <source>Pick an audio or video clip on the timeline to hear the pedalboard on it. Loop play repeats its first four seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip âm thanh hoặc video trên dòng thời gian để nghe bảng pedal trên đó. Phát lặp lại sẽ phát lặp bốn giây đầu tiên của clip.</translation>
     </message>
 </context>
 <context>
     <name>AudioForgeController</name>
     <message>
         <source>Move nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển các nút</translation>
     </message>
     <message>
         <source>Connect</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết nối</translation>
     </message>
     <message>
         <source>Audio wiring follows pedal order. Drag a pedal to a new place or delete it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Luồng đi dây âm thanh theo thứ tự pedal. Kéo một pedal sang vị trí mới hoặc xóa nó.</translation>
     </message>
     <message>
         <source>Disconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngắt kết nối</translation>
     </message>
     <message>
         <source>Delete nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa các nút</translation>
     </message>
     <message>
         <source>Duplicate nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhân đôi các nút</translation>
     </message>
     <message>
         <source>Paste nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Dán các nút</translation>
     </message>
     <message>
         <source>Add node</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm nút</translation>
     </message>
     <message>
         <source>Edit value</source>
-        <translation type="unfinished">Chỉnh sửa giá trị</translation>
+        <translation>Chỉnh sửa giá trị</translation>
     </message>
     <message>
         <source>Switch on</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật</translation>
     </message>
     <message>
         <source>Bypass</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ qua</translation>
     </message>
     <message>
         <source>Unexpose %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ hiển thị %1</translation>
     </message>
     <message>
         <source>Expose %1 as slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị %1 thành thanh trượt</translation>
     </message>
     <message>
         <source>Add lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm làn</translation>
     </message>
     <message>
         <source>Remove last lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa làn cuối</translation>
     </message>
     <message>
         <source>Remove modulation</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa điều biến</translation>
     </message>
     <message>
         <source>Lane %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Làn %1</translation>
     </message>
     <message>
         <source>Expose as slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị thành thanh trượt</translation>
     </message>
     <message>
         <source>Unexpose slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ hiển thị thanh trượt</translation>
     </message>
     <message>
         <source>Remove lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa làn</translation>
     </message>
     <message>
         <source>Edit lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa làn</translation>
     </message>
     <message>
         <source>Edit steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa các bước</translation>
     </message>
     <message>
         <source>Edit depth</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa độ sâu</translation>
     </message>
     <message>
         <source>Cannot open %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể mở %1</translation>
     </message>
     <message>
         <source>That recording is larger than 16 MB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bản ghi đó lớn hơn 16 MB.</translation>
     </message>
     <message>
         <source>Impulse responses must be WAV files.</source>
-        <translation type="unfinished"></translation>
+        <translation>Đáp ứng xung (impulse response) phải là tệp WAV.</translation>
     </message>
     <message>
         <source>Select a convolution reverb first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một hồi âm tích chập (convolution reverb) trước.</translation>
     </message>
     <message>
         <source>Import impulse response</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập đáp ứng xung</translation>
     </message>
     <message>
         <source>Edit slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa thanh trượt</translation>
     </message>
     <message>
         <source>Reorder sliders</source>
-        <translation type="unfinished"></translation>
+        <translation>Sắp xếp lại các thanh trượt</translation>
     </message>
     <message>
         <source>Remove slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa thanh trượt</translation>
     </message>
     <message>
         <source>Save preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu preset</translation>
     </message>
     <message>
         <source>Delete preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa preset</translation>
     </message>
     <message>
         <source>Use lowercase letters, digits, underscores and dots, starting with a letter or digit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng chữ thường, chữ số, dấu gạch dưới và dấu chấm, bắt đầu bằng chữ cái hoặc chữ số.</translation>
     </message>
     <message>
         <source>Unknown field.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trường không xác định.</translation>
     </message>
     <message>
         <source>Edit details</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa chi tiết</translation>
     </message>
     <message>
         <source>This package was not made in Forge.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gói này không được tạo trong Forge.</translation>
     </message>
     <message>
         <source>Name the package</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt tên cho gói</translation>
     </message>
     <message>
         <source>%1 is already installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 đã được cài đặt.</translation>
     </message>
     <message>
         <source>%1 already exists and is not a package folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 đã tồn tại và không phải là thư mục gói.</translation>
     </message>
     <message>
         <source>That project is not an audio effect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dự án đó không phải là một hiệu ứng âm thanh.</translation>
     </message>
     <message>
         <source>Clip: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip: %1</translation>
     </message>
     <message>
         <source>Select an audio clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip âm thanh</translation>
     </message>
     <message>
         <source>Select an audio clip first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip âm thanh trước.</translation>
     </message>
 </context>
 <context>
     <name>AudioForgeGraphPanel</name>
     <message>
         <source>Audio Forge graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Đồ thị Audio Forge</translation>
     </message>
     <message>
         <source>New audio effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiệu ứng âm thanh mới</translation>
     </message>
     <message>
         <source>Open a saved audio effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở hiệu ứng âm thanh đã lưu</translation>
     </message>
     <message>
         <source>Undo</source>
-        <translation type="unfinished">Hoàn tác</translation>
+        <translation>Hoàn tác</translation>
     </message>
     <message>
         <source>Redo</source>
-        <translation type="unfinished">Khôi phục</translation>
+        <translation>Khôi phục</translation>
     </message>
     <message>
         <source>Install</source>
-        <translation type="unfinished">Cài đặt</translation>
+        <translation>Cài đặt</translation>
     </message>
     <message>
         <source>Install it into the audio effects browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt vào trình duyệt hiệu ứng âm thanh</translation>
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished">Xuất</translation>
+        <translation>Xuất</translation>
     </message>
     <message>
         <source>Installed “%1”</source>
-        <translation type="unfinished">Đã cài đặt “%1”</translation>
+        <translation>Đã cài đặt “%1”</translation>
     </message>
     <message>
         <source>Replace existing?</source>
-        <translation type="unfinished"></translation>
+        <translation>Thay thế mục hiện có?</translation>
     </message>
     <message>
         <source>Replace</source>
-        <translation type="unfinished">Thay thế</translation>
+        <translation>Thay thế</translation>
     </message>
     <message>
         <source>“%1” is already installed. Replace it with this version?</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1” đã được cài đặt. Thay thế bằng phiên bản này?</translation>
     </message>
     <message>
         <source>Export .driftfx…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất .driftfx…</translation>
     </message>
     <message>
         <source>Export .driftfx</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất .driftfx</translation>
     </message>
     <message>
         <source>Drift package (*.driftfx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Gói Drift (*.driftfx)</translation>
     </message>
     <message>
         <source>Exported to %1</source>
-        <translation type="unfinished">Đã xuất sang %1</translation>
+        <translation>Đã xuất sang %1</translation>
     </message>
     <message>
         <source>Export folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất thư mục…</translation>
     </message>
     <message>
         <source>Export folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất thư mục</translation>
     </message>
     <message>
         <source>No saved projects yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa có dự án nào được lưu</translation>
     </message>
 </context>
 <context>
     <name>AudioForgeInspectorPanel</name>
     <message>
         <source>Audio Forge inspector</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình kiểm tra Audio Forge</translation>
     </message>
     <message>
         <source>Node</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút</translation>
     </message>
     <message>
         <source>Sliders</source>
-        <translation type="unfinished"></translation>
+        <translation>Thanh trượt</translation>
     </message>
     <message>
         <source>Details</source>
-        <translation type="unfinished">Chi tiết</translation>
+        <translation>Chi tiết</translation>
     </message>
 </context>
 <context>
     <name>AudioForgeNodeTab</name>
     <message>
         <source>Select a single node in the graph to edit its settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một nút duy nhất trong đồ thị để chỉnh sửa cài đặt của nó.</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
     <message>
         <source>The clip&apos;s sound enters the board here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Âm thanh của clip đi vào bảng mạch tại đây.</translation>
     </message>
     <message>
         <source>Whatever reaches this node is what you hear.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bất kỳ tín hiệu nào đến nút này là thứ bạn sẽ nghe.</translation>
     </message>
     <message>
         <source>Mixes the lanes of its split back into one sound. It follows the split.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trộn các làn của nhánh tách trở lại thành một âm thanh duy nhất. Nó đi sau nhánh tách.</translation>
     </message>
     <message>
         <source>Bypass</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ qua</translation>
     </message>
     <message>
         <source>Slider: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Thanh trượt: %1</translation>
     </message>
     <message>
         <source>Expose</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị</translation>
     </message>
     <message>
         <source>Unexpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ hiển thị</translation>
     </message>
     <message>
         <source>Modulated</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã điều biến</translation>
     </message>
     <message>
         <source>Import recording…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập bản ghi…</translation>
     </message>
     <message>
         <source>Import impulse response</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập đáp ứng xung</translation>
     </message>
     <message>
         <source>WAV audio (*.wav)</source>
-        <translation type="unfinished"></translation>
+        <translation>Âm thanh WAV (*.wav)</translation>
     </message>
     <message>
         <source>A short WAV recording of a room, spring or plate. Its length sets the reverb tail.</source>
-        <translation type="unfinished"></translation>
+        <translation>Một bản ghi WAV ngắn của phòng, lò xo hoặc tấm kim loại. Độ dài của nó quyết định đuôi hồi âm.</translation>
     </message>
     <message>
         <source>Lane levels</source>
-        <translation type="unfinished"></translation>
+        <translation>Mức âm lượng làn</translation>
     </message>
     <message>
         <source>Add lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm làn</translation>
     </message>
     <message>
         <source>Remove last lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa làn cuối</translation>
     </message>
     <message>
         <source>Steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Bước</translation>
     </message>
     <message>
         <source>Fewer steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Ít bước hơn</translation>
     </message>
     <message>
         <source>More steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhiều bước hơn</translation>
     </message>
     <message>
         <source>Moves</source>
-        <translation type="unfinished">Di chuyển</translation>
+        <translation>Di chuyển</translation>
     </message>
     <message>
         <source>Moved by</source>
-        <translation type="unfinished"></translation>
+        <translation>Được di chuyển bởi</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
     <message>
         <source>Depth</source>
-        <translation type="unfinished">Độ sâu</translation>
+        <translation>Độ sâu</translation>
     </message>
 </context>
 <context>
     <name>AudioForgePalettePanel</name>
     <message>
         <source>Audio Forge pedals</source>
-        <translation type="unfinished"></translation>
+        <translation>Bảng pedal Audio Forge</translation>
     </message>
     <message>
         <source>Search pedals</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm pedal</translation>
     </message>
 </context>
 <context>
@@ -7381,7 +8333,7 @@
     </message>
     <message>
         <source>Mixer ↗</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ trộn ↗</translation>
     </message>
     <message>
         <source>Pan</source>
@@ -7425,11 +8377,11 @@
     </message>
     <message>
         <source>Remove noise</source>
-        <translation type="unfinished">Khử tiếng ồn</translation>
+        <translation>Khử tiếng ồn</translation>
     </message>
     <message>
         <source>Cleans hiss, hum and background noise from speech.</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm sạch tiếng xì, tiếng ù và tạp âm nền khỏi lời nói.</translation>
     </message>
     <message>
         <source>Download noise removal (about 9 MB)</source>
@@ -7441,10 +8393,34 @@
     </message>
     <message>
         <source>Needs noise model</source>
-        <translation type="unfinished"></translation>
+        <translation>Cần mô hình lọc nhiễu</translation>
     </message>
     <message>
         <source>Needs AI Engine</source>
+        <translation>Cần Công cụ AI</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation type="unfinished">Giọng nói</translation>
+    </message>
+    <message>
+        <source>Isolate voice…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isolate voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Splits the voice from the music so either can be kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download voice isolation (about 32 MB)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Needs voice model</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7496,19 +8472,19 @@
     </message>
     <message>
         <source>%1 dB</source>
-        <translation type="unfinished">%1 dB</translation>
+        <translation>%1 dB</translation>
     </message>
     <message>
         <source>%1%</source>
-        <translation type="unfinished">%1%</translation>
+        <translation>%1%</translation>
     </message>
     <message>
         <source>%1 ms</source>
-        <translation type="unfinished">%1 ms</translation>
+        <translation>%1 ms</translation>
     </message>
     <message>
         <source>Ducked</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã giảm âm nền</translation>
     </message>
     <message>
         <source>Audio Mixer</source>
@@ -7516,103 +8492,103 @@
     </message>
     <message>
         <source>Ducking</source>
-        <translation type="unfinished"></translation>
+        <translation>Giảm âm nền</translation>
     </message>
     <message>
         <source>Lower the selected music clip while other tracks are speaking</source>
-        <translation type="unfinished"></translation>
+        <translation>Hạ âm lượng clip nhạc đã chọn trong khi các track khác đang nói</translation>
     </message>
     <message>
         <source>Duck against</source>
-        <translation type="unfinished"></translation>
+        <translation>Giảm âm theo</translation>
     </message>
     <message>
         <source>All other tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Tất cả các track khác</translation>
     </message>
     <message>
         <source>The tracks whose audio lowers the music</source>
-        <translation type="unfinished"></translation>
+        <translation>Các track có âm thanh làm giảm âm lượng nhạc</translation>
     </message>
     <message>
         <source>Detect</source>
-        <translation type="unfinished"></translation>
+        <translation>Phát hiện</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="unfinished">Tự động</translation>
+        <translation>Tự động</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Mức âm lượng</translation>
     </message>
     <message>
         <source>Voice</source>
-        <translation type="unfinished">Giọng nói</translation>
+        <translation>Giọng nói</translation>
     </message>
     <message>
         <source>Auto uses voice detection when installed, otherwise loudness. Voice ignores music and noise.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động dùng tính năng phát hiện giọng nói khi được cài đặt, nếu không sẽ dùng độ lớn âm thanh. Giọng nói bỏ qua nhạc và tiếng ồn.</translation>
     </message>
     <message>
         <source>Auto uses loudness only. Install the Voice activity (silero.vad) addon to enable Voice detection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động chỉ dùng độ lớn âm thanh. Cài đặt addon Hoạt động giọng nói (silero.vad) để bật phát hiện Giọng nói.</translation>
     </message>
     <message>
         <source>Preset</source>
-        <translation type="unfinished">Preset</translation>
+        <translation>Preset</translation>
     </message>
     <message>
         <source>Gentle</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhẹ nhàng</translation>
     </message>
     <message>
         <source>Standard</source>
-        <translation type="unfinished">Tiêu chuẩn</translation>
+        <translation>Tiêu chuẩn</translation>
     </message>
     <message>
         <source>Voiceover</source>
-        <translation type="unfinished">Lồng tiếng</translation>
+        <translation>Lồng tiếng</translation>
     </message>
     <message>
         <source>Silence</source>
-        <translation type="unfinished"></translation>
+        <translation>Im lặng</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished">Tùy chỉnh</translation>
+        <translation>Tùy chỉnh</translation>
     </message>
     <message>
         <source>Reduce by</source>
-        <translation type="unfinished"></translation>
+        <translation>Giảm đi</translation>
     </message>
     <message>
         <source>Sensitivity</source>
-        <translation type="unfinished">Độ nhạy</translation>
+        <translation>Độ nhạy</translation>
     </message>
     <message>
         <source>Fade down</source>
-        <translation type="unfinished"></translation>
+        <translation>Giảm dần</translation>
     </message>
     <message>
         <source>Fade up</source>
-        <translation type="unfinished"></translation>
+        <translation>Tăng dần</translation>
     </message>
     <message>
         <source>Duck music</source>
-        <translation type="unfinished"></translation>
+        <translation>Giảm âm nhạc nền</translation>
     </message>
     <message>
         <source>Lower the selected clip under the other tracks&apos; audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Hạ âm lượng clip đã chọn xuống dưới âm thanh của các track khác</translation>
     </message>
     <message>
         <source>Select a music clip with other audio overlapping it</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip nhạc có âm thanh khác chồng lên nó</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Hủy bỏ</translation>
+        <translation>Hủy bỏ</translation>
     </message>
     <message>
         <source>Measuring… %1%</source>
@@ -7679,7 +8655,7 @@
     </message>
     <message>
         <source>Open in Audio workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở trong không gian làm việc Âm thanh</translation>
     </message>
     <message>
         <source>Resume recording</source>
@@ -7885,7 +8861,7 @@
     </message>
     <message>
         <source>Bands</source>
-        <translation type="unfinished"></translation>
+        <translation>Dải tần</translation>
     </message>
     <message>
         <source>Add speech &amp; music</source>
@@ -7945,18 +8921,35 @@
     </message>
 </context>
 <context>
+    <name>AutoZoomSection</name>
+    <message>
+        <source>This recording knows where the pointer went. Zooming to it makes a full screen readable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom to clicks</source>
+        <translation type="unfinished">Thu phóng theo lượt nhấp</translation>
+    </message>
+    <message numerus="yes">
+        <source>Added %n zoom keyframe(s). Shape them in the keyframe graph.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>BakeController</name>
     <message>
         <source>Pre-rendered sections are of the main timeline. Switch to it to pre-render.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các đoạn đã kết xuất trước thuộc về dòng thời gian chính. Chuyển sang nó để kết xuất trước.</translation>
     </message>
     <message>
         <source>Set a work area to pre-render</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt vùng làm việc để kết xuất trước</translation>
     </message>
     <message>
         <source>Could not open the pre-render cache</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể mở bộ nhớ đệm kết xuất trước</translation>
     </message>
     <message>
         <source>Baking…</source>
@@ -7964,19 +8957,19 @@
     </message>
     <message>
         <source>Pre-render cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã hủy kết xuất trước</translation>
     </message>
     <message>
         <source>Pre-render failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất trước thất bại</translation>
     </message>
     <message>
         <source>Pre-render complete</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất trước hoàn tất</translation>
     </message>
     <message>
         <source>Set work area to pre-render</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt vùng làm việc để kết xuất trước</translation>
     </message>
     <message>
         <source>Work area set</source>
@@ -7987,7 +8980,7 @@
     <name>BakesDialog</name>
     <message>
         <source>Pre-rendered sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Các đoạn đã kết xuất trước</translation>
     </message>
     <message>
         <source>Close</source>
@@ -8015,57 +9008,57 @@
     </message>
     <message>
         <source>Pre-rendering %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang kết xuất trước %1%</translation>
     </message>
     <message>
         <source>Delete all pre-rendered sections?</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tất cả các đoạn đã kết xuất trước?</translation>
     </message>
     <message>
         <source>Re-render at current quality</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất lại ở chất lượng hiện tại</translation>
     </message>
     <message>
         <source>Set work area to pre-render</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt vùng làm việc để kết xuất trước</translation>
     </message>
     <message>
         <source>Quality for new pre-rendered sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Chất lượng cho các đoạn kết xuất trước mới</translation>
     </message>
     <message>
         <source>Pre-render work area</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất trước vùng làm việc</translation>
     </message>
     <message>
         <source>Pre-rendered sections are of the main timeline. Switch to it to pre-render.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các đoạn đã kết xuất trước thuộc về dòng thời gian chính. Chuyển sang nó để kết xuất trước.</translation>
     </message>
     <message>
         <source>Pre-render a finished part of your timeline to play and export it smoothly. Set a work area with %1 and %2, then press Pre-render.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất trước một phần đã hoàn chỉnh trên dòng thời gian của bạn để phát và xuất mượt mà. Đặt vùng làm việc bằng %1 và %2, rồi nhấn Kết xuất trước.</translation>
     </message>
     <message>
         <source>Re-render</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất lại</translation>
     </message>
     <message>
         <source>Delete pre-rendered section</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa đoạn đã kết xuất trước</translation>
     </message>
     <message numerus="yes">
         <source>%n pre-rendered section(s) · %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n đoạn đã kết xuất trước · %1</numerusform>
         </translation>
     </message>
     <message>
         <source>Re-render all stale</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất lại tất cả đoạn cũ</translation>
     </message>
     <message>
         <source>Delete all pre-rendered sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tất cả các đoạn đã kết xuất trước</translation>
     </message>
     <message>
         <source>Stale</source>
@@ -8130,6 +9123,72 @@
     <message>
         <source>0 B</source>
         <translation>0 B</translation>
+    </message>
+</context>
+<context>
+    <name>BeatCutDialog</name>
+    <message>
+        <source>Auto-cut to beat</source>
+        <translation>Tự động cắt theo nhịp</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Cắt</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n selected clip(s) will be placed on a new track, one per cut.</source>
+        <translation>
+            <numerusform>%n clip đã chọn sẽ được đặt lên một track mới, mỗi lần cắt một clip.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Cut every</source>
+        <translation>Cắt mỗi</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n beat(s)</source>
+        <translation>
+            <numerusform>%n nhịp</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Start at the playhead</source>
+        <translation>Bắt đầu tại đầu phát</translation>
+    </message>
+    <message>
+        <source>Otherwise the first clip starts where the music starts</source>
+        <translation>Nếu không, clip đầu tiên sẽ bắt đầu ở nơi bản nhạc bắt đầu</translation>
+    </message>
+    <message>
+        <source>Cut on bar lines only</source>
+        <translation>Chỉ cắt trên vạch nhịp</translation>
+    </message>
+    <message>
+        <source>Start on the first downbeat and keep every cut on the music&apos;s strong beats</source>
+        <translation>Bắt đầu ở phách mạnh đầu tiên và giữ mọi vết cắt rơi vào các nhịp mạnh của bản nhạc</translation>
+    </message>
+</context>
+<context>
+    <name>BinAssetPicker</name>
+    <message>
+        <source>Import Media</source>
+        <translation type="unfinished">Nhập phương tiện</translation>
+    </message>
+    <message>
+        <source>Media in the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No video or image in the bin yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import file…</source>
+        <translation type="unfinished">Nhập tệp…</translation>
     </message>
 </context>
 <context>
@@ -8277,23 +9336,23 @@
     <name>BrushSideSliders</name>
     <message>
         <source>Size</source>
-        <translation type="unfinished">Kích thước</translation>
+        <translation>Kích thước</translation>
     </message>
     <message>
         <source>Opacity</source>
-        <translation type="unfinished">Độ mờ</translation>
+        <translation>Độ mờ</translation>
     </message>
     <message>
         <source>Brush size</source>
-        <translation type="unfinished">Kích thước cọ</translation>
+        <translation>Kích thước cọ</translation>
     </message>
     <message>
         <source>Brush opacity</source>
-        <translation type="unfinished">Độ mờ đục của cọ</translation>
+        <translation>Độ mờ đục của cọ</translation>
     </message>
     <message>
         <source>%1 %</source>
-        <translation type="unfinished">%1 %</translation>
+        <translation>%1 %</translation>
     </message>
 </context>
 <context>
@@ -8333,6 +9392,13 @@
     <message>
         <source>Select this camera and look through it</source>
         <translation>Chọn camera này và nhìn qua nó</translation>
+    </message>
+</context>
+<context>
+    <name>CameraFocusOverlay</name>
+    <message>
+        <source>Focus distance</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -8415,11 +9481,11 @@
     </message>
     <message>
         <source>Add camera move</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm chuyển động camera</translation>
     </message>
     <message>
         <source>Keys a named move (dolly, pan, crane, orbit…) over the work area, else this clip, from the camera&apos;s current framing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo keyframe cho một chuyển động có tên (dolly, lia, cần cẩu, xoay quanh…) trên vùng làm việc hoặc trên clip này, từ khung hình hiện tại của camera.</translation>
     </message>
     <message>
         <source>Reset camera</source>
@@ -8430,8 +9496,447 @@
         <translation>Trở về trạng thái nghỉ: vị trí mặc định, không xoay, không mục tiêu và thu phóng mặc định, đóng khung canvas trực diện.</translation>
     </message>
     <message>
+        <source>Depth of field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blur what is nearer or farther than the focus distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Focus distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Focus on clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set the focus distance to a clip&apos;s distance from the camera at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aperture / f-stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>F-stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fog</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fade what is far from the camera into a colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation type="unfinished">Màu</translation>
+    </message>
+    <message>
+        <source>Choose fog colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starts at</source>
+        <translation type="unfinished">Bắt đầu lúc</translation>
+    </message>
+    <message>
+        <source>Density</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Camera position</source>
         <translation>Vị trí camera</translation>
+    </message>
+</context>
+<context>
+    <name>CaptionCustomizePanel</name>
+    <message>
+        <source>As transcribed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words build up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One word at a time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Karaoke line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As typed</source>
+        <translation type="unfinished">Như đã nhập</translation>
+    </message>
+    <message>
+        <source>UPPERCASE</source>
+        <translation type="unfinished">CHỮ HOA</translation>
+    </message>
+    <message>
+        <source>lowercase</source>
+        <translation type="unfinished">chữ thường</translation>
+    </message>
+    <message>
+        <source>Title Case</source>
+        <translation type="unfinished">Viết hoa tiêu đề</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished">Tắt</translation>
+    </message>
+    <message>
+        <source>Above the line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Không</translation>
+    </message>
+    <message>
+        <source>Back to styles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Customize %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save caption style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished">Văn bản</translation>
+    </message>
+    <message>
+        <source>Active word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active word background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation type="unfinished">Hình nền</translation>
+    </message>
+    <message>
+        <source>Emphasis 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emphasis 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emphasis 3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words and lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words per line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines per page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Max characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide punctuation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation type="unfinished">Phông chữ</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished">Kích thước</translation>
+    </message>
+    <message>
+        <source>Weight</source>
+        <translation type="unfinished">Khối lượng</translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation type="unfinished">Hoạt ảnh</translation>
+    </message>
+    <message>
+        <source>Entrance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emphasis and emoji</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emoji</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic emphasis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Re-run emphasis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emphasis updated. Words you set by hand were kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished">Vị trí</translation>
+    </message>
+    <message>
+        <source>Place captions vertically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished">Chiều cao</translation>
+    </message>
+    <message>
+        <source>Style saved under Mine.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CaptionStyleCell</name>
+    <message>
+        <source>No style</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CaptionStyleController</name>
+    <message>
+        <source>All</source>
+        <translation type="unfinished">Tất cả</translation>
+    </message>
+    <message>
+        <source>Trending</source>
+        <translation type="unfinished">Xu hướng</translation>
+    </message>
+    <message>
+        <source>Word pop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Karaoke</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Box / Pill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emoji</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cinematic</source>
+        <translation type="unfinished">Điện ảnh</translation>
+    </message>
+    <message>
+        <source>Mine</source>
+        <translation type="unfinished">Của tôi</translation>
+    </message>
+    <message>
+        <source>Addons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set caption style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emphasise captions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Customize captions</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CaptionStyleGallery</name>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished">Tùy chỉnh</translation>
+    </message>
+    <message>
+        <source>Customize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No subtitle clip selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a subtitle clip, or generate captions from a clip&apos;s audio, to pick a style.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CaptureController</name>
+    <message>
+        <source>The folder for recordings isn&apos;t available, so this one goes to your Movies folder.</source>
+        <translation>Thư mục lưu bản ghi không khả dụng, nên bản ghi này sẽ được lưu vào thư mục Phim của bạn.</translation>
+    </message>
+    <message>
+        <source>Save the project to keep recordings beside it. This one goes to your Movies folder.</source>
+        <translation>Lưu dự án để giữ các bản ghi bên cạnh dự án. Bản ghi này sẽ được lưu vào thư mục Phim của bạn.</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s sound could not be recorded, so this recording has no audio.</source>
+        <translation>Không thể ghi âm thanh của máy tính, nên bản ghi này không có âm thanh.</translation>
+    </message>
+    <message>
+        <source>The recording did not produce a file.</source>
+        <translation>Quá trình ghi không tạo ra tệp nào.</translation>
+    </message>
+    <message>
+        <source>Recording saved and added to the bin</source>
+        <translation>Đã lưu bản ghi và thêm vào kho phương tiện</translation>
+    </message>
+    <message>
+        <source>A recording is already running.</source>
+        <translation>Một bản ghi khác đang chạy.</translation>
+    </message>
+    <message>
+        <source>Drift cannot record the screen on this system. On Linux this needs xdg-desktop-portal and PipeWire.</source>
+        <translation>Drift không thể quay màn hình trên hệ thống này. Trên Linux, tính năng này cần xdg-desktop-portal và PipeWire.</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>Màn hình</translation>
+    </message>
+    <message>
+        <source>There is nowhere to save the recording.</source>
+        <translation>Không có nơi nào để lưu bản ghi.</translation>
+    </message>
+    <message>
+        <source>This clip has no recorded mouse activity to zoom to. Only screen recordings Drift made carry it.</source>
+        <translation>Clip này không có hoạt động chuột được ghi lại để thu phóng theo. Chỉ các bản quay màn hình do Drift tạo mới có dữ liệu này.</translation>
+    </message>
+    <message>
+        <source>This clip&apos;s recorded mouse activity is empty.</source>
+        <translation>Dữ liệu hoạt động chuột được ghi của clip này bị trống.</translation>
+    </message>
+    <message>
+        <source>Nothing to zoom to in this part of the recording.</source>
+        <translation>Không có gì để thu phóng trong phần này của bản ghi.</translation>
+    </message>
+    <message>
+        <source>Zoom to clicks</source>
+        <translation>Thu phóng theo lượt nhấp</translation>
+    </message>
+    <message numerus="yes">
+        <source>Added %n zoom keyframe(s)</source>
+        <translation>
+            <numerusform>Đã thêm %n keyframe thu phóng</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The clip&apos;s own position and scale keyframes were replaced. Undo brings them back.</source>
+        <translation>Các keyframe vị trí và tỉ lệ riêng của clip đã được thay thế. Hoàn tác sẽ khôi phục lại chúng.</translation>
+    </message>
+    <message>
+        <source>That microphone could not be opened, so this recording has no sound.</source>
+        <translation>Không thể mở micrô đó, nên bản ghi này không có âm thanh.</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Đang ghi</translation>
+    </message>
+    <message>
+        <source>Waiting for you to choose what to share…</source>
+        <translation>Đang chờ bạn chọn nội dung cần chia sẻ…</translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>Đang khởi động…</translation>
+    </message>
+    <message>
+        <source>No camera is connected.</source>
+        <translation>Không có camera nào được kết nối.</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Camera</translation>
+    </message>
+</context>
+<context>
+    <name>CaptureDevices</name>
+    <message>
+        <source>Front camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>External camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CaptureRequest</name>
+    <message>
+        <source>There is nowhere to save this recording.</source>
+        <translation>Không có nơi nào để lưu bản ghi này.</translation>
+    </message>
+    <message>
+        <source>Pick a window to record.</source>
+        <translation>Chọn một cửa sổ để ghi.</translation>
+    </message>
+    <message>
+        <source>Drag out the area to record first.</source>
+        <translation>Hãy kéo chọn vùng cần quay trước.</translation>
     </message>
 </context>
 <context>
@@ -8492,38 +9997,38 @@
     <name>ClipCropOverlay</name>
     <message>
         <source>Crop clip</source>
-        <translation type="unfinished">Cắt khung clip</translation>
+        <translation>Cắt khung clip</translation>
     </message>
     <message>
         <source>Reset</source>
-        <translation type="unfinished">Đặt lại</translation>
+        <translation>Đặt lại</translation>
     </message>
     <message>
         <source>Show the whole source again</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị lại toàn bộ nguồn</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished">Hoàn tất</translation>
+        <translation>Hoàn tất</translation>
     </message>
     <message>
         <source>Leave the crop tool (Enter)</source>
-        <translation type="unfinished"></translation>
+        <translation>Thoát công cụ cắt khung (Enter)</translation>
     </message>
 </context>
 <context>
     <name>ClipSuggestions</name>
     <message>
         <source>Generate captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo phụ đề</translation>
     </message>
     <message>
         <source>Auto reframe…</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động đổi khung hình…</translation>
     </message>
     <message>
         <source>Stabilize this shaky clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Chống rung clip bị rung này</translation>
     </message>
 </context>
 <context>
@@ -8771,6 +10276,50 @@
         <translation>Độ chói</translation>
     </message>
     <message>
+        <source>Hue Centre</source>
+        <translation>Tâm sắc độ</translation>
+    </message>
+    <message>
+        <source>Hue Width</source>
+        <translation>Độ rộng sắc độ</translation>
+    </message>
+    <message>
+        <source>Hue Softness</source>
+        <translation>Độ mềm sắc độ</translation>
+    </message>
+    <message>
+        <source>Saturation Low</source>
+        <translation>Độ bão hòa thấp</translation>
+    </message>
+    <message>
+        <source>Saturation High</source>
+        <translation>Độ bão hòa cao</translation>
+    </message>
+    <message>
+        <source>Saturation Softness</source>
+        <translation>Độ mềm bão hòa</translation>
+    </message>
+    <message>
+        <source>Luminance Low</source>
+        <translation>Độ sáng thấp</translation>
+    </message>
+    <message>
+        <source>Luminance High</source>
+        <translation>Độ sáng cao</translation>
+    </message>
+    <message>
+        <source>Luminance Softness</source>
+        <translation>Độ mềm độ chói</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Đảo ngược</translation>
+    </message>
+    <message>
+        <source>Show matte</source>
+        <translation>Hiển thị matte</translation>
+    </message>
+    <message>
         <source>Film Grain</source>
         <translation>Nhiễu hạt phim</translation>
     </message>
@@ -8896,7 +10445,7 @@
     </message>
     <message>
         <source>None. Choose one in the Looks panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có. Chọn một mục trong bảng Giao diện màu.</translation>
     </message>
     <message>
         <source>Color wheels</source>
@@ -8917,6 +10466,14 @@
     <message>
         <source>Adjust hue curves</source>
         <translation>Điều chỉnh đường cong sắc độ</translation>
+    </message>
+    <message>
+        <source>Qualifier</source>
+        <translation>Bộ lọc vùng màu (Qualifier)</translation>
+    </message>
+    <message>
+        <source>Limit the grade to a range of colours</source>
+        <translation>Giới hạn việc chỉnh màu trong một dải màu nhất định</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -8990,8 +10547,8 @@
 <context>
     <name>ColorWheel</name>
     <message>
-        <source>Animated. Editing sets keyframes (needs Auto keyframes on).</source>
-        <translation>Có hiệu ứng hoạt họa. Chỉnh sửa sẽ đặt keyframe (cần bật Tự động tạo keyframe).</translation>
+        <source>Animated. Editing sets a keyframe at the playhead.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Reset %1</source>
@@ -9010,35 +10567,35 @@
     <name>CommandBarController</name>
     <message>
         <source>The command model took too long to answer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mô hình lệnh mất quá nhiều thời gian để phản hồi.</translation>
     </message>
     <message>
         <source>The Command Bar Model add-on is not installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiện ích bổ sung Mô hình thanh lệnh chưa được cài đặt.</translation>
     </message>
     <message>
         <source>The command model failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Mô hình lệnh thất bại: %1</translation>
     </message>
     <message>
         <source>No matching command for “%1”</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có lệnh nào khớp với “%1”</translation>
     </message>
     <message>
         <source>Couldn&apos;t run “%1”: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể chạy “%1”: %2</translation>
     </message>
     <message>
         <source>%1 can&apos;t be undone, so it was not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể hoàn tác %1, nên lệnh đã không được chạy.</translation>
     </message>
     <message>
         <source>Done: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Hoàn tất: %1</translation>
     </message>
     <message>
         <source>Couldn&apos;t run: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể chạy: %1</translation>
     </message>
 </context>
 <context>
@@ -9066,6 +10623,13 @@
     <message>
         <source>Cancelled</source>
         <translation>Đã hủy bỏ</translation>
+    </message>
+</context>
+<context>
+    <name>ControllerTestView</name>
+    <message>
+        <source>No buttons held</source>
+        <translation>Không có nút nào được giữ</translation>
     </message>
 </context>
 <context>
@@ -9118,22 +10682,22 @@
     <name>CropFrame</name>
     <message>
         <source>Crop</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt khung</translation>
     </message>
     <message>
         <source>Nudge crop</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển vùng cắt khung</translation>
     </message>
     <message>
         <source>Thirds</source>
-        <translation type="unfinished"></translation>
+        <translation>Một phần ba</translation>
     </message>
 </context>
 <context>
     <name>CropOverlay</name>
     <message>
         <source>Crop canvas</source>
-        <translation type="unfinished">Cắt canvas</translation>
+        <translation>Cắt canvas</translation>
     </message>
     <message>
         <source>Fit view</source>
@@ -9175,15 +10739,15 @@
     <name>CropPresets</name>
     <message>
         <source>Free</source>
-        <translation type="unfinished">Tự do</translation>
+        <translation>Tự do</translation>
     </message>
     <message>
         <source>Original</source>
-        <translation type="unfinished">Nguyên bản</translation>
+        <translation>Nguyên bản</translation>
     </message>
     <message>
         <source>Thirds</source>
-        <translation type="unfinished"></translation>
+        <translation>Một phần ba</translation>
     </message>
 </context>
 <context>
@@ -9230,11 +10794,11 @@
     </message>
     <message>
         <source>Tap to add a point. Drag to move it. Hold a point for more, or drag it off the plot to remove.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn để thêm điểm. Kéo để di chuyển. Nhấn giữ một điểm để xem thêm tùy chọn, hoặc kéo ra khỏi đồ thị để xóa.</translation>
     </message>
     <message>
         <source>Click to add a point. Drag to move it. Double-click, Delete or drag it off to remove. Esc cancels a drag.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp để thêm điểm. Kéo để di chuyển. Nhấp đúp, nhấn Delete hoặc kéo ra ngoài để xóa. Esc hủy thao tác kéo.</translation>
     </message>
 </context>
 <context>
@@ -9279,34 +10843,34 @@
     <name>CurveGraphPointBar</name>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
     <message>
         <source>Smooth</source>
-        <translation type="unfinished">Mượt</translation>
+        <translation>Mượt</translation>
     </message>
     <message>
         <source>Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhọn</translation>
     </message>
     <message>
         <source>Reset</source>
-        <translation type="unfinished">Đặt lại</translation>
+        <translation>Đặt lại</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished">Hoàn tất</translation>
+        <translation>Hoàn tất</translation>
     </message>
 </context>
 <context>
     <name>CurveGraphView</name>
     <message>
         <source>Edit curve</source>
-        <translation type="unfinished">Chỉnh sửa đường cong</translation>
+        <translation>Chỉnh sửa đường cong</translation>
     </message>
     <message>
         <source>Reset view</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại khung nhìn</translation>
     </message>
 </context>
 <context>
@@ -9326,10 +10890,6 @@
     <message>
         <source>Copied to clipboard</source>
         <translation>Đã sao chép vào bộ nhớ tạm</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Không có sẵn</translation>
     </message>
     <message>
         <source>Playback</source>
@@ -9585,7 +11145,7 @@
     <name>DenoisePanel</name>
     <message>
         <source>Remove noise</source>
-        <translation type="unfinished">Khử tiếng ồn</translation>
+        <translation>Khử tiếng ồn</translation>
     </message>
     <message>
         <source>Noise Removal</source>
@@ -10044,7 +11604,7 @@
     </message>
     <message>
         <source>Edit curve in graph ↗</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa đường cong trong đồ thị ↗</translation>
     </message>
     <message>
         <source>Rename…</source>
@@ -10205,56 +11765,44 @@
         <translation>Lưu dự án</translation>
     </message>
     <message>
-        <source>Save Project JSON</source>
-        <translation>Lưu dự án JSON</translation>
-    </message>
-    <message>
         <source>JSON document (*.json)</source>
         <translation>Tài liệu JSON (*.json)</translation>
-    </message>
-    <message>
-        <source>Open Project JSON</source>
-        <translation>Mở dự án JSON</translation>
     </message>
     <message>
         <source>All Files (*)</source>
         <translation>Tất cả tệp (*)</translation>
     </message>
     <message>
-        <source>Import Kdenlive / Shotcut Project</source>
+        <source>Open Project Folder</source>
+        <translation>Mở thư mục dự án</translation>
+    </message>
+    <message>
+        <source>Choose where to create the project folder</source>
+        <translation>Chọn nơi tạo thư mục dự án</translation>
+    </message>
+    <message>
+        <source>Export .drift Bundle</source>
+        <translation>Xuất gói .drift</translation>
+    </message>
+    <message>
+        <source>Save Current Frame</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Kdenlive &amp; Shotcut project (*.kdenlive *.mlt)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Kdenlive project (*.kdenlive)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Shotcut project (*.mlt)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Import OpenTimelineIO (.otio)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>OpenTimelineIO sequence (*.otio)</source>
-        <translation type="unfinished"></translation>
+        <source>PNG image (*.png)</source>
+        <translation type="unfinished">Hình ảnh PNG (*.png)</translation>
     </message>
     <message>
         <source>Project not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Dự án chưa được lưu</translation>
     </message>
     <message>
         <source>The project couldn&apos;t be saved, and your changes are not on disk yet: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể lưu dự án và các thay đổi của bạn chưa được ghi vào ổ đĩa: %1</translation>
     </message>
     <message>
         <source>The project couldn&apos;t be saved, and your changes are not on disk yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể lưu dự án và các thay đổi của bạn chưa được ghi vào ổ đĩa.</translation>
     </message>
     <message>
         <source>Save</source>
@@ -10274,7 +11822,7 @@
     </message>
     <message>
         <source>Save with media</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu kèm phương tiện</translation>
     </message>
     <message>
         <source>Untitled Project</source>
@@ -10311,7 +11859,7 @@
     </message>
     <message>
         <source>Effects, transitions, sound effects and stock media to add to projects</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiệu ứng, chuyển cảnh, hiệu ứng âm thanh và kho phương tiện để thêm vào dự án</translation>
     </message>
     <message>
         <source>Marketplace</source>
@@ -10352,22 +11900,22 @@
     </message>
     <message>
         <source>Optional AI engines, models and add-ons that unlock more features</source>
-        <translation type="unfinished"></translation>
+        <translation>Các công cụ AI, mô hình và add-on tùy chọn giúp mở khóa thêm nhiều tính năng</translation>
     </message>
 </context>
 <context>
     <name>EditorHeaderHelpButton</name>
     <message>
         <source>Help</source>
-        <translation type="unfinished">Trợ giúp</translation>
+        <translation>Trợ giúp</translation>
     </message>
     <message>
         <source>Help and support</source>
-        <translation type="unfinished"></translation>
+        <translation>Trợ giúp và hỗ trợ</translation>
     </message>
     <message>
         <source>Guides, keyboard shortcuts, updates and diagnostics</source>
-        <translation type="unfinished"></translation>
+        <translation>Hướng dẫn, phím tắt, cập nhật và chẩn đoán</translation>
     </message>
 </context>
 <context>
@@ -10408,7 +11956,7 @@
     <name>EditorHeaderSearchField</name>
     <message>
         <source>Describe an edit, e.g. “fade in over half a second”</source>
-        <translation type="unfinished"></translation>
+        <translation>Mô tả một chỉnh sửa, ví dụ: “làm mờ dần vào trong nửa giây”</translation>
     </message>
     <message>
         <source>Search  %1</source>
@@ -10420,15 +11968,15 @@
     </message>
     <message>
         <source>Ask</source>
-        <translation type="unfinished">Hỏi</translation>
+        <translation>Hỏi</translation>
     </message>
     <message>
         <source>Describe an edit in plain words and Drift does it, e.g. “fade in over half a second”.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mô tả một chỉnh sửa bằng ngôn ngữ tự nhiên và Drift sẽ thực hiện, ví dụ: “làm mờ dần vào trong nửa giây”.</translation>
     </message>
     <message>
         <source>Thinking…</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang suy nghĩ…</translation>
     </message>
 </context>
 <context>
@@ -10439,7 +11987,7 @@
     </message>
     <message>
         <source>Preferences, appearance, shortcuts and workspaces</source>
-        <translation type="unfinished"></translation>
+        <translation>Tùy chọn, giao diện, phím tắt và không gian làm việc</translation>
     </message>
 </context>
 <context>
@@ -10450,34 +11998,105 @@
     </message>
     <message>
         <source>Video size, crop, multicam and pre-rendered sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Kích thước video, cắt khung, đa máy quay và các đoạn đã kết xuất trước</translation>
     </message>
 </context>
 <context>
     <name>EditorHeaderWorkspaceButton</name>
     <message>
         <source>Workspace: %1</source>
-        <translation type="unfinished">Vùng làm việc: %1</translation>
+        <translation>Vùng làm việc: %1</translation>
     </message>
     <message>
         <source>Switch workspace</source>
-        <translation type="unfinished">Chuyển đổi vùng làm việc</translation>
+        <translation>Chuyển đổi vùng làm việc</translation>
     </message>
     <message>
         <source>Each workspace arranges the panels for one kind of task</source>
-        <translation type="unfinished"></translation>
+        <translation>Mỗi không gian làm việc sắp xếp các bảng cho một loại tác vụ riêng</translation>
     </message>
     <message>
         <source>Everyday</source>
-        <translation type="unfinished"></translation>
+        <translation>Cơ bản</translation>
     </message>
     <message>
         <source>Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Studio</translation>
     </message>
     <message>
         <source>Customize layouts in Settings…</source>
-        <translation type="unfinished">Tùy chỉnh bố cục trong Cài đặt…</translation>
+        <translation>Tùy chỉnh bố cục trong Cài đặt…</translation>
+    </message>
+</context>
+<context>
+    <name>EditorSurfaceTargets</name>
+    <message>
+        <source>Exposure</source>
+        <translation>Độ phơi sáng</translation>
+    </message>
+    <message>
+        <source>Contrast</source>
+        <translation>Độ tương phản</translation>
+    </message>
+    <message>
+        <source>Highlights</source>
+        <translation>Vùng sáng</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Vùng tối</translation>
+    </message>
+    <message>
+        <source>Whites</source>
+        <translation>Mức trắng</translation>
+    </message>
+    <message>
+        <source>Blacks</source>
+        <translation>Mức đen</translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>Nhiệt độ màu</translation>
+    </message>
+    <message>
+        <source>Tint</source>
+        <translation>Sắc thái</translation>
+    </message>
+    <message>
+        <source>Saturation</source>
+        <translation>Độ bão hòa</translation>
+    </message>
+    <message>
+        <source>Vibrance</source>
+        <translation>Độ rực rỡ</translation>
+    </message>
+    <message>
+        <source>Shadows wheel</source>
+        <translation>Bánh xe vùng tối</translation>
+    </message>
+    <message>
+        <source>Midtones wheel</source>
+        <translation>Bánh xe trung tính</translation>
+    </message>
+    <message>
+        <source>Highlights wheel</source>
+        <translation>Bánh xe vùng sáng</translation>
+    </message>
+    <message>
+        <source>Clip volume</source>
+        <translation>Âm lượng clip</translation>
+    </message>
+    <message>
+        <source>Clip opacity</source>
+        <translation>Độ mờ đục clip</translation>
+    </message>
+    <message>
+        <source>Clip scale</source>
+        <translation>Tỉ lệ clip</translation>
+    </message>
+    <message>
+        <source>Clip rotation</source>
+        <translation>Góc xoay clip</translation>
     </message>
 </context>
 <context>
@@ -10500,15 +12119,15 @@
     </message>
     <message>
         <source>More</source>
-        <translation type="unfinished">Thêm</translation>
+        <translation>Thêm</translation>
     </message>
     <message>
         <source>Add adjustment layer</source>
-        <translation type="unfinished">Thêm lớp điều chỉnh</translation>
+        <translation>Thêm lớp điều chỉnh</translation>
     </message>
     <message>
         <source>Import effect…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập hiệu ứng…</translation>
     </message>
     <message>
         <source>Adjustment layer</source>
@@ -10532,7 +12151,7 @@
     </message>
     <message>
         <source>Create a new effect in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo hiệu ứng mới trong Forge</translation>
     </message>
     <message>
         <source>Delete effect</source>
@@ -10601,15 +12220,19 @@
     </message>
     <message>
         <source>Fix</source>
-        <translation type="unfinished"></translation>
+        <translation>Sửa lỗi</translation>
     </message>
     <message>
         <source>Privacy</source>
-        <translation type="unfinished">Quyền riêng tư</translation>
+        <translation>Quyền riêng tư</translation>
     </message>
     <message>
         <source>Background</source>
-        <translation type="unfinished">Hình nền</translation>
+        <translation>Hình nền</translation>
+    </message>
+    <message>
+        <source>Text &amp; Titles</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Other</source>
@@ -10620,11 +12243,11 @@
     <name>EffectPresetCard</name>
     <message>
         <source>Click to apply to the selection, or drag onto a clip</source>
-        <translation type="unfinished">Nhấp để áp dụng cho lựa chọn, hoặc kéo vào một clip</translation>
+        <translation>Nhấp để áp dụng cho lựa chọn, hoặc kéo vào một clip</translation>
     </message>
     <message>
         <source>Click to add as an adjustment layer, or drag onto a clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp để thêm làm lớp điều chỉnh, hoặc kéo lên một clip</translation>
     </message>
     <message>
         <source>Apply to selected clip</source>
@@ -10640,7 +12263,7 @@
     </message>
     <message>
         <source>Edit in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa trong Forge</translation>
     </message>
     <message>
         <source>Delete from My Effects</source>
@@ -10829,19 +12452,19 @@
 <context>
     <name>EffectsAutoKeyHint</name>
     <message>
-        <source>Move to a time, set a value, then tap the diamond to add a keyframe. With Auto keyframes on, dragging a slider also creates them.</source>
+        <source>Move to a time, set a value, then tap the diamond to add a keyframe. Once a property has keyframes, changing it keys the playhead. With Record keyframes on, editing a property without keyframes adds its first one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Move to a time, set a value, then click the diamond to add a keyframe. With Auto keyframes on, dragging a slider also creates them.</source>
-        <translation>Di chuyển đến một thời điểm, đặt giá trị, sau đó nhấp vào hình thoi để thêm khung hình chính. Khi bật keyframe Tự động, việc kéo thanh trượt cũng sẽ tạo ra chúng.</translation>
+        <source>Move to a time, set a value, then click the diamond to add a keyframe. Once a property has keyframes, changing it keys the playhead. With Record keyframes on, editing a property without keyframes adds its first one.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Auto keyframes</source>
-        <translation>Keyframe tự động</translation>
+        <source>Record keyframes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tap a diamond to keyframe a value, or let Auto add one as you drag.</source>
+        <source>Tap a diamond to keyframe a value. With Record keyframes on, editing adds the first one.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10951,23 +12574,23 @@
     </message>
     <message>
         <source>Move up</source>
-        <translation type="unfinished">Chuyển lên</translation>
+        <translation>Chuyển lên</translation>
     </message>
     <message>
         <source>Move down</source>
-        <translation type="unfinished">Chuyển xuống</translation>
+        <translation>Chuyển xuống</translation>
     </message>
     <message>
         <source>Copy effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Sao chép hiệu ứng</translation>
     </message>
     <message>
         <source>Open in Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở trong Màu sắc</translation>
     </message>
     <message>
         <source>Edit in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa trong Forge</translation>
     </message>
     <message>
         <source>%1 (not installed)</source>
@@ -10983,7 +12606,7 @@
     </message>
     <message>
         <source>More</source>
-        <translation type="unfinished">Thêm</translation>
+        <translation>Thêm</translation>
     </message>
     <message>
         <source>Disable effect</source>
@@ -11094,7 +12717,7 @@
     </message>
     <message>
         <source>Tap Browse effects and pick a preset.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn Duyệt hiệu ứng và chọn một preset.</translation>
     </message>
     <message>
         <source>Drag a preset from the Effects library onto this clip, or click a preset card.</source>
@@ -11110,15 +12733,15 @@
     </message>
     <message>
         <source>Blurring something that moves?</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang làm mờ thứ gì đó đang chuyển động?</translation>
     </message>
     <message>
         <source>Track it in Mask &amp; track</source>
-        <translation type="unfinished"></translation>
+        <translation>Theo dõi nó trong Mặt nạ &amp; theo dõi</translation>
     </message>
     <message>
         <source>This clip already has a frame for every project frame, so Motion Smoothing adds nothing here. It helps footage with a lower frame rate than the project, or slowed down.</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip này đã có đủ khung hình cho mỗi khung hình của dự án, nên Làm mượt chuyển động không bổ sung thêm gì ở đây. Tính năng này hữu ích cho cảnh quay có tốc độ khung hình thấp hơn dự án hoặc được làm chậm.</translation>
     </message>
 </context>
 <context>
@@ -11156,7 +12779,15 @@
     </message>
     <message>
         <source>Remove background</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa nền</translation>
+    </message>
+    <message>
+        <source>Blur faces</source>
+        <translation>Làm mờ khuôn mặt</translation>
+    </message>
+    <message>
+        <source>Find and blur faces</source>
+        <translation>Tìm và làm mờ khuôn mặt</translation>
     </message>
 </context>
 <context>
@@ -11190,7 +12821,7 @@
     </message>
     <message>
         <source>Remove all</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tất cả</translation>
     </message>
 </context>
 <context>
@@ -11217,6 +12848,122 @@
     <message>
         <source>No emoji match “%1”.</source>
         <translation>Không có biểu tượng cảm xúc nào khớp với “%1”.</translation>
+    </message>
+</context>
+<context>
+    <name>EnvironmentInspector</name>
+    <message>
+        <source>Choose a Panorama</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radiance HDR (*.hdr *.pic)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select an environment clip to choose what surrounds the scene.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) ignore scene lights</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Light them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let every 3D clip under this environment take the scene lights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Surroundings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment surroundings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Studio</source>
+        <translation type="unfinished">Studio</translation>
+    </message>
+    <message>
+        <source>Three-point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sunset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Even grey</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panorama file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the 3D clips are lit by from all around and mirror. It is not drawn behind them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another panorama. The middle of the picture is straight ahead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading the panorama. Until then the light is plain grey.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment intensity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment rotation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation</source>
+        <translation type="unfinished">Xoay</translation>
+    </message>
+</context>
+<context>
+    <name>EnvironmentMap</name>
+    <message>
+        <source>The panorama file is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The panorama file cannot be opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is not a Radiance .hdr picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The panorama is too large. The limit is %1 x %2 pixels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The panorama file is damaged or uses an unusual layout.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This build of Drift cannot read .hdr files.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -11278,22 +13025,86 @@
         <translation>Xuất bị hủy bỏ.</translation>
     </message>
     <message>
-        <source>Some pre-rendered sections are out of date</source>
+        <source>Sent to the render farm</source>
+        <translation>Đã gửi tới cụm máy kết xuất</translation>
+    </message>
+    <message>
+        <source>Added to the render queue</source>
+        <translation>Đã thêm vào hàng đợi kết xuất</translation>
+    </message>
+    <message>
+        <source>Added to the render queue. Press Start there to render it.</source>
+        <translation>Đã thêm vào hàng đợi kết xuất. Nhấn Bắt đầu tại đó để kết xuất.</translation>
+    </message>
+    <message>
+        <source>Choose folder for chapter clips</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>%n pre-rendered section(s) no longer match your edits. Exporting them as is uses the old pictures.</source>
+        <source>Queued %n chapter(s) to the render queue</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
+        <source>Add to queue</source>
+        <translation>Thêm vào hàng đợi</translation>
+    </message>
+    <message>
+        <source>Queue chapters…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send to farm</source>
+        <translation>Gửi tới cụm máy</translation>
+    </message>
+    <message>
+        <source>3D scenes are waiting for permission</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This project contains 3D scene code that hasn’t run on this device, and the export would miss those scenes. Run it only if you trust where the project came from.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run scene code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation type="unfinished">Không phải bây giờ</translation>
+    </message>
+    <message>
+        <source>Some pre-rendered sections are out of date</source>
+        <translation>Một số đoạn đã kết xuất trước đã lỗi thời</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pre-rendered section(s) no longer match your edits. Exporting them as is uses the old pictures.</source>
+        <translation>
+            <numerusform>%n đoạn đã kết xuất trước không còn khớp với các chỉnh sửa của bạn. Xuất nguyên trạng sẽ sử dụng hình ảnh cũ.</numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Re-render first</source>
+        <translation>Kết xuất lại trước</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation type="unfinished">Dòng thời gian</translation>
+    </message>
+    <message numerus="yes">
+        <source>Embed %n bookmark(s) as chapters</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Write timeline bookmarks into the exported file as container chapters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Use pre-rendered sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng các đoạn đã kết xuất trước</translation>
     </message>
     <message>
         <source>Re-baking. Export again when it finishes.</source>
@@ -11409,27 +13220,27 @@
     <name>ExportDialogSizeEstimate</name>
     <message>
         <source>%1 KB</source>
-        <translation type="unfinished">%1 KB</translation>
+        <translation>%1 KB</translation>
     </message>
     <message>
         <source>%1 MB</source>
-        <translation type="unfinished">%1 MB</translation>
+        <translation>%1 MB</translation>
     </message>
     <message>
         <source>%1 GB</source>
-        <translation type="unfinished">%1 GB</translation>
+        <translation>%1 GB</translation>
     </message>
     <message>
         <source>Estimated size</source>
-        <translation type="unfinished"></translation>
+        <translation>Kích thước ước tính</translation>
     </message>
     <message>
         <source>≈ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>≈ %1</translation>
     </message>
     <message>
         <source>Estimate — varies with content</source>
-        <translation type="unfinished"></translation>
+        <translation>Ước tính — thay đổi tùy nội dung</translation>
     </message>
 </context>
 <context>
@@ -11440,35 +13251,35 @@
     </message>
     <message>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Định dạng</translation>
     </message>
     <message>
         <source>%1×%2. Vertical for TikTok, Reels and Shorts, wide for YouTube.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1×%2. Dọc cho TikTok, Reels và Shorts, ngang cho YouTube.</translation>
     </message>
     <message>
         <source>%1×%2</source>
-        <translation type="unfinished">%1×%2</translation>
+        <translation>%1×%2</translation>
     </message>
     <message>
         <source>Choose layout…</source>
-        <translation type="unfinished">Chọn bố cục…</translation>
+        <translation>Chọn bố cục…</translation>
     </message>
     <message>
         <source>Pick a platform template (YouTube, Instagram, TikTok, …) and quality</source>
-        <translation type="unfinished">Chọn một mẫu nền tảng (YouTube, Instagram, TikTok, …) và chất lượng</translation>
+        <translation>Chọn một mẫu nền tảng (YouTube, Instagram, TikTok, …) và chất lượng</translation>
     </message>
     <message>
         <source>Auto reframe…</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động đổi khung hình…</translation>
     </message>
     <message>
         <source>Crop the selected clip to follow its subject in a new shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt khung clip đã chọn để bám theo chủ thể trong khung hình mới</translation>
     </message>
     <message>
         <source>Select a video clip on the timeline first</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip video trên dòng thời gian trước</translation>
     </message>
     <message>
         <source>Downscale</source>
@@ -11488,7 +13299,7 @@
     </message>
     <message>
         <source>Above the project rate, extra frames come from the source footage, which keeps slowed clips smooth.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ở mức cao hơn tốc độ khung hình dự án, các khung hình bổ sung được lấy từ cảnh quay gốc, giúp các clip làm chậm vẫn mượt mà.</translation>
     </message>
     <message>
         <source>Exporting above the project rate pulls extra frames from the source footage where it has them — this is what makes slowed clips look smooth. Where it doesn&apos;t, frames repeat.</source>
@@ -11516,7 +13327,7 @@
     </message>
     <message>
         <source>Quality</source>
-        <translation type="unfinished">Chất lượng</translation>
+        <translation>Chất lượng</translation>
     </message>
     <message>
         <source>Bitrate</source>
@@ -11601,12 +13412,27 @@
         <translation>Đã xuất xong.</translation>
     </message>
     <message>
+        <source>Open file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Phát</translation>
     </message>
     <message>
         <source>Share</source>
         <translation>Chia sẻ</translation>
+    </message>
+</context>
+<context>
+    <name>Exporter</name>
+    <message>
+        <source>Not exported: this project has 3D scene code that hasn’t been allowed to run, so those scenes would be missing. Choose “Run scene code”, then export again.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -11975,10 +13801,6 @@
         <translation>Không thể ghi vào %1</translation>
     </message>
     <message>
-        <source>prop.json is not valid JSON</source>
-        <translation>prop.json không phải là JSON hợp lệ</translation>
-    </message>
-    <message>
         <source>prop.json is not a face prop</source>
         <translation>prop.json không phải là một đạo cụ khuôn mặt</translation>
     </message>
@@ -12007,16 +13829,8 @@
         <translation>thông số “%1” phải là một số</translation>
     </message>
     <message>
-        <source>param “occlusion” must be true or false</source>
-        <translation>thông số “occlusion” phải đúng hoặc sai</translation>
-    </message>
-    <message>
-        <source>variants must be a list</source>
-        <translation>các biến thể phải là một danh sách</translation>
-    </message>
-    <message>
-        <source>a variant must be an object</source>
-        <translation>một biến thể phải là một đối tượng</translation>
+        <source>prop.json is not valid JSON: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>invalid variant id “%1”</source>
@@ -12197,6 +14011,32 @@
         <translation>Nhận diện khuôn mặt hoàn tất</translation>
     </message>
     <message>
+        <source>Scan this clip for faces first</source>
+        <translation>Quét khuôn mặt cho clip này trước</translation>
+    </message>
+    <message>
+        <source>This clip&apos;s face track could not be read — re-detect faces</source>
+        <translation>Không thể đọc dữ liệu theo dõi khuôn mặt của clip này — hãy phát hiện lại khuôn mặt</translation>
+    </message>
+    <message>
+        <source>Face %1</source>
+        <translation>Khuôn mặt %1</translation>
+    </message>
+    <message>
+        <source>Face</source>
+        <translation>Khuôn mặt</translation>
+    </message>
+    <message>
+        <source>Mask faces</source>
+        <translation>Che mặt nạ khuôn mặt</translation>
+    </message>
+    <message numerus="yes">
+        <source>Masked %n face(s)</source>
+        <translation>
+            <numerusform>Đã che mặt nạ %n khuôn mặt</numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Scanned clip no longer exists</source>
         <translation>Clip đã quét không còn tồn tại</translation>
     </message>
@@ -12281,15 +14121,15 @@
     </message>
     <message>
         <source>Drag the two handles to shape the cubic. The ends stay pinned, and handles are held inside the box so the curve cannot fold back on itself. Shift keeps a handle flat, Ctrl suspends snapping, Esc cancels a drag.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo hai tay cầm để tạo hình đường cong bậc ba. Hai đầu được ghim cố định và tay cầm nằm trong khung để đường cong không tự gấp ngược lại. Giữ Shift để giữ tay cầm phẳng, Ctrl để tạm dừng bắt dính, Esc để hủy thao tác kéo.</translation>
     </message>
     <message>
         <source>Click the curve to add a point and drag the points to shape the ramp (ends stay pinned). Delete or double-click removes, drag an empty spot to select several, Esc cancels a drag.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp vào đường cong để thêm điểm và kéo các điểm để tạo dáng dốc (hai đầu được ghim cố định). Nhấn Delete hoặc nhấp đúp để xóa, kéo ở vùng trống để chọn nhiều điểm, Esc để hủy thao tác kéo.</translation>
     </message>
     <message>
         <source>Edit curve</source>
-        <translation type="unfinished">Chỉnh sửa đường cong</translation>
+        <translation>Chỉnh sửa đường cong</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -12369,6 +14209,14 @@
         <translation>Phông chữ hệ thống</translation>
     </message>
     <message>
+        <source>Favourites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation type="unfinished">Gần đây</translation>
+    </message>
+    <message>
         <source>Search fonts</source>
         <translation>Tìm kiếm phông chữ</translation>
     </message>
@@ -12382,6 +14230,14 @@
 </context>
 <context>
     <name>FontPickerFamilyRow</name>
+    <message>
+        <source>Remove from favourites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to favourites</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Remove font</source>
         <translation>Xóa phông chữ</translation>
@@ -12398,493 +14254,493 @@
     <name>ForgeCodeTab</name>
     <message>
         <source>Copy</source>
-        <translation type="unfinished">Sao chép</translation>
+        <translation>Sao chép</translation>
     </message>
     <message>
         <source>Nothing compiled yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa có gì được biên dịch.</translation>
     </message>
 </context>
 <context>
     <name>ForgeController</name>
     <message>
         <source>Move nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển các nút</translation>
     </message>
     <message>
         <source>Connect</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết nối</translation>
     </message>
     <message>
         <source>Disconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngắt kết nối</translation>
     </message>
     <message>
         <source>Delete nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa các nút</translation>
     </message>
     <message>
         <source>Duplicate nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhân đôi các nút</translation>
     </message>
     <message>
         <source>Paste nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Dán các nút</translation>
     </message>
     <message>
         <source>Add node</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm nút</translation>
     </message>
     <message>
         <source>Edit value</source>
-        <translation type="unfinished">Chỉnh sửa giá trị</translation>
+        <translation>Chỉnh sửa giá trị</translation>
     </message>
     <message>
         <source>Unexpose %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ hiển thị %1</translation>
     </message>
     <message>
         <source>Expose %1 as slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị %1 thành thanh trượt</translation>
     </message>
     <message>
         <source>Disconnect all</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngắt tất cả kết nối</translation>
     </message>
     <message>
         <source>Preview %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước %1</translation>
     </message>
     <message>
         <source>Preview this node</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước nút này</translation>
     </message>
     <message>
         <source>Preview output</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước đầu ra</translation>
     </message>
     <message>
         <source>Edit option</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa tùy chọn</translation>
     </message>
     <message>
         <source>Expose as slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị thành thanh trượt</translation>
     </message>
     <message>
         <source>Unexpose slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ hiển thị thanh trượt</translation>
     </message>
     <message>
         <source>Edit slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa thanh trượt</translation>
     </message>
     <message>
         <source>Reorder sliders</source>
-        <translation type="unfinished"></translation>
+        <translation>Sắp xếp lại các thanh trượt</translation>
     </message>
     <message>
         <source>Remove slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa thanh trượt</translation>
     </message>
     <message>
         <source>Save preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu preset</translation>
     </message>
     <message>
         <source>Delete preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa preset</translation>
     </message>
     <message>
         <source>Use lowercase letters, digits, underscores and dots, starting with a letter or digit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng chữ thường, chữ số, dấu gạch dưới và dấu chấm, bắt đầu bằng chữ cái hoặc chữ số.</translation>
     </message>
     <message>
         <source>Unknown field.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trường không xác định.</translation>
     </message>
     <message>
         <source>Edit details</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa chi tiết</translation>
     </message>
     <message>
         <source>This package was not made in Forge.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gói này không được tạo trong Forge.</translation>
     </message>
     <message>
         <source>Name the package</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt tên cho gói</translation>
     </message>
     <message>
         <source>%1 is already installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 đã được cài đặt.</translation>
     </message>
     <message>
         <source>%1 already exists and is not a package folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 đã tồn tại và không phải là thư mục gói.</translation>
     </message>
     <message>
         <source>Cannot open %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể mở %1</translation>
     </message>
     <message>
         <source>Audio effects are not supported yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiệu ứng âm thanh chưa được hỗ trợ.</translation>
     </message>
     <message>
         <source>Built-in sample</source>
-        <translation type="unfinished"></translation>
+        <translation>Mẫu tích hợp sẵn</translation>
     </message>
     <message>
         <source>Cut: %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt: %1 đến %2</translation>
     </message>
     <message>
         <source>Clip: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip: %1</translation>
     </message>
 </context>
 <context>
     <name>ForgeDetailsTab</name>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Tên</translation>
+        <translation>Tên</translation>
     </message>
     <message>
         <source>Identifier</source>
-        <translation type="unfinished"></translation>
+        <translation>Định danh</translation>
     </message>
     <message>
         <source>Category</source>
-        <translation type="unfinished"></translation>
+        <translation>Danh mục</translation>
     </message>
     <message>
         <source>Description</source>
-        <translation type="unfinished">Mô tả</translation>
+        <translation>Mô tả</translation>
     </message>
     <message>
         <source>Author</source>
-        <translation type="unfinished">Tác giả</translation>
+        <translation>Tác giả</translation>
     </message>
     <message>
         <source>Version</source>
-        <translation type="unfinished"></translation>
+        <translation>Phiên bản</translation>
     </message>
     <message>
         <source>Plays as</source>
-        <translation type="unfinished"></translation>
+        <translation>Phát dưới dạng</translation>
     </message>
     <message>
         <source>In</source>
-        <translation type="unfinished">Vào</translation>
+        <translation>Vào</translation>
     </message>
     <message>
         <source>Out</source>
-        <translation type="unfinished">Ra</translation>
+        <translation>Ra</translation>
     </message>
     <message>
         <source>Default duration</source>
-        <translation type="unfinished"></translation>
+        <translation>Thời lượng mặc định</translation>
     </message>
     <message>
         <source>ms</source>
-        <translation type="unfinished">ms</translation>
+        <translation>ms</translation>
     </message>
 </context>
 <context>
     <name>ForgeGraphPanel</name>
     <message>
         <source>Forge node graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Đồ thị nút Forge</translation>
     </message>
     <message>
         <source>Effect</source>
-        <translation type="unfinished">Hiệu ứng</translation>
+        <translation>Hiệu ứng</translation>
     </message>
     <message>
         <source>Transition</source>
-        <translation type="unfinished">Chuyển cảnh</translation>
+        <translation>Chuyển cảnh</translation>
     </message>
     <message>
         <source>Animation</source>
-        <translation type="unfinished">Hoạt ảnh</translation>
+        <translation>Hoạt ảnh</translation>
     </message>
     <message>
         <source>New %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 mới</translation>
     </message>
     <message>
         <source>Open a saved Forge project</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở dự án Forge đã lưu</translation>
     </message>
     <message>
         <source>Undo</source>
-        <translation type="unfinished">Hoàn tác</translation>
+        <translation>Hoàn tác</translation>
     </message>
     <message>
         <source>Redo</source>
-        <translation type="unfinished">Khôi phục</translation>
+        <translation>Khôi phục</translation>
     </message>
     <message>
         <source>Install</source>
-        <translation type="unfinished">Cài đặt</translation>
+        <translation>Cài đặt</translation>
     </message>
     <message>
         <source>Install it into the effect, transition or animation browsers</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt vào trình duyệt hiệu ứng, chuyển cảnh hoặc hoạt ảnh</translation>
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished">Xuất</translation>
+        <translation>Xuất</translation>
     </message>
     <message>
         <source>Installed “%1”</source>
-        <translation type="unfinished">Đã cài đặt “%1”</translation>
+        <translation>Đã cài đặt “%1”</translation>
     </message>
     <message>
         <source>Replace existing?</source>
-        <translation type="unfinished"></translation>
+        <translation>Thay thế mục hiện có?</translation>
     </message>
     <message>
         <source>Replace</source>
-        <translation type="unfinished">Thay thế</translation>
+        <translation>Thay thế</translation>
     </message>
     <message>
         <source>“%1” is already installed. Replace it with this version?</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1” đã được cài đặt. Thay thế bằng phiên bản này?</translation>
     </message>
     <message>
         <source>Export .driftfx…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất .driftfx…</translation>
     </message>
     <message>
         <source>Export .driftfx</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất .driftfx</translation>
     </message>
     <message>
         <source>Drift package (*.driftfx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Gói Drift (*.driftfx)</translation>
     </message>
     <message>
         <source>Exported to %1</source>
-        <translation type="unfinished">Đã xuất sang %1</translation>
+        <translation>Đã xuất sang %1</translation>
     </message>
     <message>
         <source>Export folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất thư mục…</translation>
     </message>
     <message>
         <source>Export folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất thư mục</translation>
     </message>
     <message>
         <source>No saved projects yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa có dự án nào được lưu</translation>
     </message>
 </context>
 <context>
     <name>ForgeInspectorPanel</name>
     <message>
         <source>Forge inspector</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình kiểm tra Forge</translation>
     </message>
     <message>
         <source>Node</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút</translation>
     </message>
     <message>
         <source>Sliders</source>
-        <translation type="unfinished"></translation>
+        <translation>Thanh trượt</translation>
     </message>
     <message>
         <source>Details</source>
-        <translation type="unfinished">Chi tiết</translation>
+        <translation>Chi tiết</translation>
     </message>
     <message>
         <source>Code</source>
-        <translation type="unfinished"></translation>
+        <translation>Mã nguồn</translation>
     </message>
 </context>
 <context>
     <name>ForgeNodeTab</name>
     <message>
         <source>Slider: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Thanh trượt: %1</translation>
     </message>
     <message>
         <source>Select a single node in the graph to edit its settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một nút duy nhất trong đồ thị để chỉnh sửa cài đặt của nó.</translation>
     </message>
     <message>
         <source>Connected</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã kết nối</translation>
     </message>
     <message>
         <source>Expose</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị</translation>
     </message>
     <message>
         <source>Unexpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ hiển thị</translation>
     </message>
     <message>
         <source>Comma-separated choices</source>
-        <translation type="unfinished"></translation>
+        <translation>Các lựa chọn phân tách bằng dấu phẩy</translation>
     </message>
     <message>
         <source>Not exposed</source>
-        <translation type="unfinished"></translation>
+        <translation>Không hiển thị</translation>
     </message>
 </context>
 <context>
     <name>ForgePalettePanel</name>
     <message>
         <source>Forge node palette</source>
-        <translation type="unfinished"></translation>
+        <translation>Bảng nút Forge</translation>
     </message>
     <message>
         <source>Search nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm nút</translation>
     </message>
 </context>
 <context>
     <name>ForgePreviewBar</name>
     <message>
         <source>Plays across the cut; Loop repeats the transition window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Phát qua điểm cắt; Phát lặp lại lặp lại khoảng thời gian chuyển cảnh.</translation>
     </message>
     <message>
         <source>Loop repeats the in or out window of the clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Phát lặp lại lặp lại khoảng đầu vào hoặc đầu ra của clip.</translation>
     </message>
     <message>
         <source>Shown on the target clip with the current slider values.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị trên clip đích với các giá trị thanh trượt hiện tại.</translation>
     </message>
     <message>
         <source>Previewing a single node</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang xem trước một nút đơn lẻ</translation>
     </message>
     <message>
         <source>Compiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Biên dịch</translation>
     </message>
     <message numerus="yes">
         <source>%n error(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n lỗi</numerusform>
         </translation>
     </message>
     <message>
         <source>Use selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng vùng chọn</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Dừng</translation>
     </message>
     <message>
         <source>Loop play</source>
-        <translation type="unfinished"></translation>
+        <translation>Phát lặp lại</translation>
     </message>
     <message>
         <source>Preview output</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước đầu ra</translation>
     </message>
     <message>
         <source>Follow selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Theo dõi vùng chọn</translation>
     </message>
     <message>
         <source>In</source>
-        <translation type="unfinished">Vào</translation>
+        <translation>Vào</translation>
     </message>
     <message>
         <source>Out</source>
-        <translation type="unfinished">Ra</translation>
+        <translation>Ra</translation>
     </message>
     <message>
         <source>ms</source>
-        <translation type="unfinished">ms</translation>
+        <translation>ms</translation>
     </message>
 </context>
 <context>
     <name>ForgeSlidersTab</name>
     <message>
         <source>Reset values</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại giá trị</translation>
     </message>
     <message>
         <source>Preset name</source>
-        <translation type="unfinished"></translation>
+        <translation>Tên preset</translation>
     </message>
     <message>
         <source>Save preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu preset</translation>
     </message>
     <message>
         <source>Delete preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa preset</translation>
     </message>
     <message>
         <source>No sliders yet. Right-click a node and choose Expose as slider, or use Expose in the Node tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa có thanh trượt nào. Nhấp chuột phải vào một nút và chọn Hiển thị thành thanh trượt, hoặc dùng Hiển thị trong thẻ Nút.</translation>
     </message>
     <message>
         <source>Label</source>
-        <translation type="unfinished">Nhãn</translation>
+        <translation>Nhãn</translation>
     </message>
     <message>
         <source>Move up</source>
-        <translation type="unfinished">Chuyển lên</translation>
+        <translation>Chuyển lên</translation>
     </message>
     <message>
         <source>Move down</source>
-        <translation type="unfinished">Chuyển xuống</translation>
+        <translation>Chuyển xuống</translation>
     </message>
     <message>
         <source>Remove slider</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa thanh trượt</translation>
     </message>
     <message>
         <source>identifier</source>
-        <translation type="unfinished"></translation>
+        <translation>định danh</translation>
     </message>
     <message>
         <source>Min</source>
-        <translation type="unfinished"></translation>
+        <translation>Tối thiểu</translation>
     </message>
     <message>
         <source>Max</source>
-        <translation type="unfinished"></translation>
+        <translation>Tối đa</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished">Mặc định</translation>
+        <translation>Mặc định</translation>
     </message>
     <message>
         <source>On by default</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật theo mặc định</translation>
     </message>
     <message>
         <source>Default color</source>
-        <translation type="unfinished"></translation>
+        <translation>Màu mặc định</translation>
     </message>
     <message>
         <source>Comma-separated options</source>
-        <translation type="unfinished"></translation>
+        <translation>Các tùy chọn phân tách bằng dấu phẩy</translation>
     </message>
     <message>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhóm</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">Xem trước</translation>
+        <translation>Xem trước</translation>
     </message>
     <message>
         <source>Nothing uses this slider.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có gì dùng thanh trượt này.</translation>
     </message>
 </context>
 <context>
@@ -12959,7 +14815,7 @@
     </message>
     <message>
         <source>Crop on canvas</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt khung trên canvas</translation>
     </message>
     <message>
         <source>Starts at</source>
@@ -13051,6 +14907,59 @@
     </message>
 </context>
 <context>
+    <name>GeneratorCard</name>
+    <message>
+        <source>Couldn’t add the generator.</source>
+        <translation>Không thể thêm trình tạo.</translation>
+    </message>
+    <message>
+        <source>%1 — click to add at the playhead</source>
+        <translation>%1 — nhấp để thêm tại đầu phát</translation>
+    </message>
+    <message>
+        <source>Add at playhead</source>
+        <translation>Thêm vào đầu phát</translation>
+    </message>
+</context>
+<context>
+    <name>GeneratorInspector</name>
+    <message>
+        <source>Generator</source>
+        <translation>Trình tạo</translation>
+    </message>
+    <message>
+        <source>Seed</source>
+        <translation>Hạt giống</translation>
+    </message>
+    <message>
+        <source>Generator seed</source>
+        <translation>Hạt giống trình tạo</translation>
+    </message>
+    <message>
+        <source>Parameters</source>
+        <translation>Tham số</translation>
+    </message>
+    <message>
+        <source>Generator parameters</source>
+        <translation>Tham số trình tạo</translation>
+    </message>
+    <message>
+        <source>Emoji or path to an image</source>
+        <translation>Biểu tượng cảm xúc hoặc đường dẫn đến hình ảnh</translation>
+    </message>
+</context>
+<context>
+    <name>GeneratorsTab</name>
+    <message>
+        <source>Search generators</source>
+        <translation>Tìm kiếm trình tạo</translation>
+    </message>
+    <message>
+        <source>No generators match “%1”.</source>
+        <translation>Không có trình tạo nào khớp với “%1”.</translation>
+    </message>
+</context>
+<context>
     <name>GlobalSearchPopup</name>
     <message>
         <source>Action</source>
@@ -13110,11 +15019,11 @@
     </message>
     <message>
         <source>Ask</source>
-        <translation type="unfinished">Hỏi</translation>
+        <translation>Hỏi</translation>
     </message>
     <message>
         <source>Suggestion</source>
-        <translation type="unfinished"></translation>
+        <translation>Gợi ý</translation>
     </message>
     <message>
         <source>No matches</source>
@@ -13122,35 +15031,35 @@
     </message>
     <message>
         <source>No matches for “%1”</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có kết quả nào cho “%1”</translation>
     </message>
     <message>
         <source>Popular searches</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm phổ biến</translation>
     </message>
     <message>
         <source>Captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Phụ đề</translation>
     </message>
     <message>
         <source>Remove background</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa nền</translation>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished">Tốc độ</translation>
+        <translation>Tốc độ</translation>
     </message>
     <message>
         <source>Crop</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt khung</translation>
     </message>
     <message>
         <source>Stabilize</source>
-        <translation type="unfinished">Ổn định</translation>
+        <translation>Ổn định</translation>
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished">Xuất</translation>
+        <translation>Xuất</translation>
     </message>
 </context>
 <context>
@@ -13160,8 +15069,8 @@
         <translation>Nhấp đúp để đặt lại. Giữ Shift khi kéo để tinh chỉnh.</translation>
     </message>
     <message>
-        <source>Animated. Editing sets keyframes (needs Auto keyframes on).</source>
-        <translation>Có hiệu ứng hoạt họa. Chỉnh sửa sẽ đặt keyframe (cần bật Tự động tạo keyframe).</translation>
+        <source>Animated. Editing sets a keyframe at the playhead.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -13297,7 +15206,7 @@
     </message>
     <message>
         <source>Move guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển đường dẫn hướng</translation>
     </message>
 </context>
 <context>
@@ -13519,14 +15428,14 @@
     </message>
     <message numerus="yes">
         <source>%n step(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n bước</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n state(s) in memory</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n trạng thái trong bộ nhớ</numerusform>
         </translation>
     </message>
     <message>
@@ -13535,95 +15444,95 @@
     </message>
     <message>
         <source>Clear history…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa lịch sử…</translation>
     </message>
     <message>
         <source>Clear history</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa lịch sử</translation>
     </message>
     <message>
         <source>Clear</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
     <message>
         <source>Frees undo memory. Undone steps (redo) are dropped too, and cleared steps can&apos;t be restored.</source>
-        <translation type="unfinished"></translation>
+        <translation>Giải phóng bộ nhớ hoàn tác. Các bước đã hoàn tác (khôi phục) cũng bị bỏ qua và các bước đã xóa không thể khôi phục được.</translation>
     </message>
     <message>
         <source>Keep last steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Giữ các bước gần nhất</translation>
     </message>
     <message>
         <source>Snapshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Ảnh chụp nhanh</translation>
     </message>
     <message>
         <source>Named copies of the project at this step, kept outside the undo stack</source>
-        <translation type="unfinished"></translation>
+        <translation>Các bản sao có đặt tên của dự án tại bước này, được lưu bên ngoài ngăn xếp hoàn tác</translation>
     </message>
     <message>
         <source>Save snapshot…</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu ảnh chụp nhanh…</translation>
     </message>
     <message>
         <source>Save snapshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu ảnh chụp nhanh</translation>
     </message>
     <message>
         <source>This project…</source>
-        <translation type="unfinished"></translation>
+        <translation>Dự án này…</translation>
     </message>
     <message>
         <source>Undo history settings for this project</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt lịch sử hoàn tác cho dự án này</translation>
     </message>
     <message>
         <source>No snapshots yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa có ảnh chụp nhanh nào.</translation>
     </message>
     <message>
         <source>Restore</source>
-        <translation type="unfinished">Khôi phục</translation>
+        <translation>Khôi phục</translation>
     </message>
     <message>
         <source>Before colour pass</source>
-        <translation type="unfinished"></translation>
+        <translation>Trước bước chỉnh màu</translation>
     </message>
     <message>
         <source>Restore snapshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Khôi phục ảnh chụp nhanh</translation>
     </message>
     <message>
         <source>Replaces the project with this snapshot. A snapshot that is no longer in the undo history starts a new history, so steps after it can&apos;t be restored.</source>
-        <translation type="unfinished"></translation>
+        <translation>Thay thế dự án bằng ảnh chụp nhanh này. Ảnh chụp nhanh không còn nằm trong lịch sử hoàn tác sẽ bắt đầu một lịch sử mới, nên các bước sau nó không thể khôi phục.</translation>
     </message>
     <message>
         <source>History settings for this project</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt lịch sử cho dự án này</translation>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished">Áp dụng</translation>
+        <translation>Áp dụng</translation>
     </message>
     <message>
         <source>This project overrides the app&apos;s undo history settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dự án này ghi đè cài đặt lịch sử hoàn tác của ứng dụng.</translation>
     </message>
     <message>
         <source>Following the app&apos;s undo history settings (Settings, General).</source>
-        <translation type="unfinished"></translation>
+        <translation>Theo cài đặt lịch sử hoàn tác của ứng dụng (Cài đặt, Chung).</translation>
     </message>
     <message>
         <source>Undo steps kept (-1 unlimited, 0 off)</source>
-        <translation type="unfinished"></translation>
+        <translation>Số bước hoàn tác được giữ (-1 không giới hạn, 0 tắt)</translation>
     </message>
     <message>
         <source>Save history with the project</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu lịch sử cùng với dự án</translation>
     </message>
     <message>
         <source>Use app settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng cài đặt ứng dụng</translation>
     </message>
     <message>
         <source>Nothing to undo yet. Your edits will be listed here.</source>
@@ -13741,7 +15650,469 @@
     <name>InlineTip</name>
     <message>
         <source>Hide this tip</source>
+        <translation>Ẩn mẹo này</translation>
+    </message>
+</context>
+<context>
+    <name>Interchange</name>
+    <message>
+        <source>Sony/MAGIX VEGAS Pro</source>
+        <translation>Sony/MAGIX VEGAS Pro</translation>
+    </message>
+    <message>
+        <source>Effects other than Levels, Color Corrector and Sharpen are dropped.</source>
+        <translation>Các hiệu ứng khác ngoài Levels, Color Corrector và Sharpen sẽ bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Envelopes and keyframes are not read.</source>
+        <translation>Đường bao (envelope) và keyframe không được đọc.</translation>
+    </message>
+    <message>
+        <source>Nested projects that cannot be opened are left out.</source>
+        <translation>Các dự án lồng nhau không thể mở sẽ bị bỏ sót.</translation>
+    </message>
+    <message>
+        <source>Adobe Premiere Pro</source>
+        <translation>Adobe Premiere Pro</translation>
+    </message>
+    <message>
+        <source>Transitions are dropped.</source>
+        <translation>Các chuyển cảnh bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Effects and keyframes are dropped.</source>
+        <translation>Các hiệu ứng và keyframe bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Audio levels and opacity are not read.</source>
+        <translation>Mức âm lượng và độ mờ đục không được đọc.</translation>
+    </message>
+    <message>
+        <source>Only the first sequence is imported.</source>
+        <translation>Chỉ chuỗi đầu tiên được nhập.</translation>
+    </message>
+    <message>
+        <source>DaVinci Resolve / FCPXML</source>
+        <translation>DaVinci Resolve / FCPXML</translation>
+    </message>
+    <message>
+        <source>The timeline is flattened to one video track and one audio track.</source>
+        <translation>Dòng thời gian được làm phẳng thành một track video và một track âm thanh.</translation>
+    </message>
+    <message>
+        <source>Effects, transitions, keyframes, retiming and audio levels are dropped.</source>
+        <translation>Các hiệu ứng, chuyển cảnh, keyframe, chỉnh thời gian và mức âm lượng bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Markers and compound or multicam clips are dropped.</source>
+        <translation>Điểm đánh dấu và clip phức hợp hoặc đa máy quay bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>A .drp project is always opened at 1080p 24 fps.</source>
+        <translation>Tệp dự án .drp luôn được mở ở độ phân giải 1080p 24 fps.</translation>
+    </message>
+    <message>
+        <source>When the chosen timeline is not found, the default timeline is used.</source>
+        <translation>Khi không tìm thấy dòng thời gian đã chọn, dòng thời gian mặc định sẽ được dùng.</translation>
+    </message>
+    <message>
+        <source>Kdenlive / Shotcut (MLT)</source>
+        <translation>Kdenlive / Shotcut (MLT)</translation>
+    </message>
+    <message>
+        <source>Guides and markers are not read.</source>
+        <translation>Đường dẫn hướng và điểm đánh dấu không được đọc.</translation>
+    </message>
+    <message>
+        <source>Only the last sequence is imported; earlier ones are ignored.</source>
+        <translation>Chỉ chuỗi cuối cùng được nhập; các chuỗi trước đó bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Filters and transitions are dropped, including their keyframes.</source>
+        <translation>Bộ lọc và chuyển cảnh bị bỏ qua, bao gồm cả keyframe của chúng.</translation>
+    </message>
+    <message>
+        <source>Colour, noise and count generators are left as gaps.</source>
+        <translation>Các trình tạo màu sắc, nhiễu và đếm số được giữ lại dưới dạng khoảng trống.</translation>
+    </message>
+    <message>
+        <source>Volume and pan are not read.</source>
+        <translation>Âm lượng và cân bằng trái/phải không được đọc.</translation>
+    </message>
+    <message>
+        <source>Motion Graphics Template</source>
+        <translation>Mẫu đồ họa chuyển động (Motion Graphics Template)</translation>
+    </message>
+    <message>
+        <source>Imported as a single clip inserted into the current project.</source>
+        <translation>Được nhập dưới dạng một clip đơn chèn vào dự án hiện tại.</translation>
+    </message>
+    <message>
+        <source>Only the properties the template exposes are carried over.</source>
+        <translation>Chỉ các thuộc tính mà mẫu hiển thị mới được chuyển sang.</translation>
+    </message>
+    <message>
+        <source>CMX 3600 EDL</source>
+        <translation>CMX 3600 EDL</translation>
+    </message>
+    <message>
+        <source>Speed changes (M2) and retiming are dropped.</source>
+        <translation>Các thay đổi tốc độ (M2) và chỉnh thời gian bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Only bookmarks are written as chapters; clips are not exported.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>YouTube chapters (TXT)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chapters (CSV)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chapters (JSON)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clips and tracks are not written; only markers are exported.</source>
+        <translation>Clip và track không được ghi; chỉ xuất các điểm đánh dấu.</translation>
+    </message>
+    <message>
+        <source>Adjustment tracks are not written.</source>
+        <translation>Các track điều chỉnh không được ghi.</translation>
+    </message>
+    <message>
+        <source>Hidden tracks are not written.</source>
+        <translation>Các track bị ẩn không được ghi.</translation>
+    </message>
+    <message>
+        <source>Disabled clips are not written.</source>
+        <translation>Các clip bị vô hiệu hóa không được ghi.</translation>
+    </message>
+    <message>
+        <source>Text clips are not written with their text.</source>
+        <translation>Các clip văn bản không được ghi kèm nội dung chữ.</translation>
+    </message>
+    <message>
+        <source>Nested sequence clips are not written.</source>
+        <translation>Các clip chuỗi lồng nhau không được ghi.</translation>
+    </message>
+    <message>
+        <source>Effects are not written.</source>
+        <translation>Các hiệu ứng không được ghi.</translation>
+    </message>
+    <message>
+        <source>Speed changes are not written; the clip plays at normal speed.</source>
+        <translation>Các thay đổi tốc độ không được ghi; clip sẽ phát ở tốc độ bình thường.</translation>
+    </message>
+    <message>
+        <source>Keyframes are not written.</source>
+        <translation>Các keyframe không được ghi.</translation>
+    </message>
+    <message>
+        <source>Transitions are not written.</source>
+        <translation>Các chuyển cảnh không được ghi.</translation>
+    </message>
+    <message>
+        <source>Only the open timeline is written; other sequences are left out.</source>
+        <translation>Chỉ dòng thời gian đang mở được ghi; các chuỗi khác bị bỏ sót.</translation>
+    </message>
+    <message>
+        <source>OpenTimelineIO</source>
+        <translation>OpenTimelineIO</translation>
+    </message>
+    <message>
+        <source>Marker colours are dropped.</source>
+        <translation>Màu của điểm đánh dấu bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Effects other than a constant speed change are dropped.</source>
+        <translation>Các hiệu ứng khác ngoài thay đổi tốc độ cố định bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Nested stacks and generator references are left as gaps.</source>
+        <translation>Các ngăn xếp lồng nhau và tham chiếu trình tạo được giữ lại dưới dạng khoảng trống.</translation>
+    </message>
+    <message>
+        <source>Only the first stack is read.</source>
+        <translation>Chỉ ngăn xếp đầu tiên được đọc.</translation>
+    </message>
+    <message>
+        <source>Resolution and frame rate are guessed when the file does not say.</source>
+        <translation>Độ phân giải và tốc độ khung hình được suy đoán khi tệp không ghi rõ.</translation>
+    </message>
+    <message>
+        <source>Effects, transitions and keyframes are not written.</source>
+        <translation>Các hiệu ứng, chuyển cảnh và keyframe không được ghi.</translation>
+    </message>
+    <message>
+        <source>Speed changes and text clips are not written.</source>
+        <translation>Các thay đổi tốc độ và clip văn bản không được ghi.</translation>
+    </message>
+    <message>
+        <source>Nested sequences and other sequences are not written.</source>
+        <translation>Các chuỗi lồng nhau và các chuỗi khác không được ghi.</translation>
+    </message>
+    <message>
+        <source>Final Cut Pro XML</source>
+        <translation>Final Cut Pro XML</translation>
+    </message>
+    <message>
+        <source>Disabled clips are dropped.</source>
+        <translation>Các clip bị vô hiệu hóa sẽ bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>VEGAS markers (TSV)</source>
+        <translation>Điểm đánh dấu VEGAS (TSV)</translation>
+    </message>
+    <message>
+        <source>Only markers and regions are written; clips are not exported.</source>
+        <translation>Chỉ các điểm đánh dấu và vùng được ghi; clip không được xuất.</translation>
+    </message>
+    <message>
+        <source>This VEGAS plugin is not supported and was dropped.</source>
+        <translation>Plugin VEGAS này không được hỗ trợ và đã bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>A nested VEGAS project could not be imported.</source>
+        <translation>Không thể nhập một dự án VEGAS lồng nhau.</translation>
+    </message>
+</context>
+<context>
+    <name>InterchangeController</name>
+    <message>
+        <source>That file location isn’t valid</source>
+        <translation>Vị trí tệp đó không hợp lệ</translation>
+    </message>
+    <message>
+        <source>Drift doesn’t recognise this file as an importable format.</source>
+        <translation>Drift không nhận ra tệp này là định dạng có thể nhập.</translation>
+    </message>
+    <message>
+        <source>Failed to read the Motion Graphics Template</source>
+        <translation>Không thể đọc Mẫu đồ họa chuyển động (Motion Graphics Template)</translation>
+    </message>
+    <message>
+        <source>Failed to read this file</source>
+        <translation>Không thể đọc tệp này</translation>
+    </message>
+    <message>
+        <source>Failed to unpack Motion Graphics Template</source>
+        <translation>Không thể giải nén Mẫu đồ họa chuyển động</translation>
+    </message>
+    <message>
+        <source>Failed to apply template to project</source>
+        <translation>Không thể áp dụng mẫu cho dự án</translation>
+    </message>
+    <message>
+        <source>Import template: %1</source>
+        <translation>Nhập mẫu: %1</translation>
+    </message>
+    <message>
+        <source>Template imported: %1</source>
+        <translation>Mẫu đã nhập: %1</translation>
+    </message>
+    <message>
+        <source>That export location isn’t valid</source>
+        <translation>Vị trí xuất đó không hợp lệ</translation>
+    </message>
+    <message>
+        <source>Export failed</source>
+        <translation>Xuất không thành công</translation>
+    </message>
+    <message>
+        <source>Exported %1</source>
+        <translation>Đã xuất %1</translation>
+    </message>
+</context>
+<context>
+    <name>InterchangeGapList</name>
+    <message>
+        <source>Known limitations</source>
+        <translation>Các giới hạn đã biết</translation>
+    </message>
+</context>
+<context>
+    <name>InterchangeReportView</name>
+    <message>
+        <source>Nothing is lost.</source>
+        <translation>Không có dữ liệu nào bị mất.</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Lỗi</translation>
+    </message>
+    <message>
+        <source>Dropped</source>
+        <translation>Đã bỏ qua</translation>
+    </message>
+    <message>
+        <source>Degraded</source>
+        <translation>Đã giảm chất lượng</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Thông tin</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Chuyển cảnh</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Hiệu ứng</translation>
+    </message>
+    <message>
+        <source>Speed changes</source>
+        <translation>Thay đổi tốc độ</translation>
+    </message>
+    <message>
+        <source>Keyframes</source>
+        <translation>Keyframe</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Văn bản</translation>
+    </message>
+    <message>
+        <source>Nested sequences</source>
+        <translation>Chuỗi lồng nhau</translation>
+    </message>
+    <message>
+        <source>Sequences</source>
+        <translation>Chuỗi</translation>
+    </message>
+    <message>
+        <source>Markers</source>
+        <translation>Điểm đánh dấu</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Âm thanh</translation>
+    </message>
+    <message>
+        <source>Generators</source>
+        <translation>Trình tạo</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Phương tiện</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Định dạng</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Track</translation>
+    </message>
+    <message>
+        <source>Disabled clips</source>
+        <translation>Clip bị vô hiệu hóa</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>Clip</translation>
+    </message>
+    <message>
+        <source>Assets</source>
+        <translation>Tài nguyên</translation>
+    </message>
+    <message>
+        <source>Missing assets</source>
+        <translation>Thiếu tài nguyên</translation>
+    </message>
+</context>
+<context>
+    <name>InterchangeStabilityChip</name>
+    <message>
+        <source>Stable</source>
+        <translation>Ổn định</translation>
+    </message>
+    <message>
+        <source>Beta</source>
+        <translation>Thử nghiệm (Beta)</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Thử nghiệm</translation>
+    </message>
+</context>
+<context>
+    <name>InterchangeWindow</name>
+    <message>
+        <source>Import / Export</source>
+        <translation>Nhập / Xuất</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>All supported (%1)</source>
+        <translation>Tất cả định dạng được hỗ trợ (%1)</translation>
+    </message>
+    <message>
+        <source>Choose a file to import</source>
+        <translation>Chọn tệp để nhập</translation>
+    </message>
+    <message>
+        <source>Export %1</source>
+        <translation>Xuất %1</translation>
+    </message>
+    <message>
+        <source>Import a project from another editor</source>
+        <translation>Nhập dự án từ trình chỉnh sửa khác</translation>
+    </message>
+    <message>
+        <source>Export the timeline for another editor</source>
+        <translation>Xuất dòng thời gian cho trình chỉnh sửa khác</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Nhập</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Xuất</translation>
+    </message>
+    <message>
+        <source>Choose file…</source>
+        <translation>Chọn tệp…</translation>
+    </message>
+    <message>
+        <source>Choose another file…</source>
+        <translation>Chọn tệp khác…</translation>
+    </message>
+    <message>
+        <source>Nothing is lost in this import.</source>
+        <translation>Không có dữ liệu nào bị mất trong lần nhập này.</translation>
+    </message>
+    <message>
+        <source>Imported. The report stays here for reference.</source>
+        <translation>Đã nhập. Báo cáo được giữ ở đây để tham khảo.</translation>
+    </message>
+    <message>
+        <source>Adds to the current project</source>
+        <translation>Thêm vào dự án hiện tại</translation>
+    </message>
+    <message>
+        <source>Opens as a new untitled project</source>
+        <translation>Mở thành dự án mới chưa đặt tên</translation>
+    </message>
+    <message>
+        <source>Insert at playhead</source>
+        <translation>Chèn tại đầu phát</translation>
+    </message>
+    <message>
+        <source>Nothing is lost in this export.</source>
+        <translation>Không có dữ liệu nào bị mất trong lần xuất này.</translation>
+    </message>
+    <message>
+        <source>Export…</source>
+        <translation>Xuất…</translation>
     </message>
 </context>
 <context>
@@ -13836,6 +16207,54 @@
     <message>
         <source>Zoom</source>
         <translation>Thu phóng</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>F-Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fog Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fog Density</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
+    </message>
+    <message>
+        <source>Target X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation type="unfinished">Phạm vi</translation>
+    </message>
+    <message>
+        <source>Cone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Scale X</source>
@@ -13971,6 +16390,30 @@
         <translation>Xoay Z</translation>
     </message>
     <message>
+        <source>Target X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation type="unfinished">Phạm vi</translation>
+    </message>
+    <message>
+        <source>Cone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Point of Interest X</source>
         <translation>Điểm quan tâm X</translation>
     </message>
@@ -14005,6 +16448,22 @@
     <message>
         <source>Rotation</source>
         <translation>Xoay</translation>
+    </message>
+    <message>
+        <source>Focus distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>F-stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fog start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fog density</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Rotation X</source>
@@ -14068,11 +16527,11 @@
     </message>
     <message>
         <source>Auto-smooth keyframes</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động làm mượt keyframe</translation>
     </message>
     <message>
         <source>No keyframes on this clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có keyframe nào trên clip này</translation>
     </message>
     <message>
         <source>%1 (keyframes off)</source>
@@ -14092,11 +16551,11 @@
     </message>
     <message>
         <source>Interpolation</source>
-        <translation type="unfinished"></translation>
+        <translation>Nội suy</translation>
     </message>
     <message>
         <source>Smooth</source>
-        <translation type="unfinished">Mượt</translation>
+        <translation>Mượt</translation>
     </message>
     <message>
         <source>Straight</source>
@@ -14104,7 +16563,7 @@
     </message>
     <message>
         <source>Hold</source>
-        <translation type="unfinished">Giữ</translation>
+        <translation>Giữ</translation>
     </message>
     <message>
         <source>Easing…</source>
@@ -14159,15 +16618,15 @@
     </message>
     <message>
         <source>Add timeline markers at the detected beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm điểm đánh dấu dòng thời gian tại các nhịp đã phát hiện</translation>
     </message>
     <message>
         <source>Auto-smooth the focused curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động làm mượt đường cong đang chọn</translation>
     </message>
     <message>
         <source>Auto-smooth every shown curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động làm mượt mọi đường cong đang hiển thị</translation>
     </message>
     <message>
         <source>More keyframe tools</source>
@@ -14203,25 +16662,25 @@
     <name>KeyframeInteraction</name>
     <message numerus="yes">
         <source>%n key(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n khóa</numerusform>
         </translation>
     </message>
     <message>
         <source>Move keyframes</source>
-        <translation type="unfinished">Di chuyển keyframe</translation>
+        <translation>Di chuyển keyframe</translation>
     </message>
     <message>
         <source>Edit keyframe curve</source>
-        <translation type="unfinished">Chỉnh sửa đường cong keyframe</translation>
+        <translation>Chỉnh sửa đường cong keyframe</translation>
     </message>
     <message>
         <source>Stretch keyframes</source>
-        <translation type="unfinished">Kéo giãn keyframe</translation>
+        <translation>Kéo giãn keyframe</translation>
     </message>
     <message>
         <source>Nudge keyframes</source>
-        <translation type="unfinished">Dịch chuyển nhẹ keyframe</translation>
+        <translation>Dịch chuyển nhẹ keyframe</translation>
     </message>
 </context>
 <context>
@@ -14232,15 +16691,15 @@
     </message>
     <message>
         <source>Interpolation</source>
-        <translation type="unfinished"></translation>
+        <translation>Nội suy</translation>
     </message>
     <message>
         <source>Smooth</source>
-        <translation type="unfinished">Mượt</translation>
+        <translation>Mượt</translation>
     </message>
     <message>
         <source>Hold</source>
-        <translation type="unfinished">Giữ</translation>
+        <translation>Giữ</translation>
     </message>
     <message>
         <source>Easing…</source>
@@ -14275,7 +16734,7 @@
     </message>
     <message>
         <source>Auto-smooth keyframes</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động làm mượt keyframe</translation>
     </message>
     <message>
         <source>Scale</source>
@@ -14322,7 +16781,7 @@
     </message>
     <message>
         <source>Auto-smooth the selected keyframes, or every key of the selected properties</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động làm mượt các keyframe đã chọn, hoặc mọi key của các thuộc tính đã chọn</translation>
     </message>
     <message>
         <source>Lanes</source>
@@ -14419,107 +16878,111 @@
     <name>Keymap</name>
     <message>
         <source>File &amp; app</source>
-        <translation type="unfinished"></translation>
+        <translation>Tệp &amp; ứng dụng</translation>
     </message>
     <message>
         <source>Edit</source>
-        <translation type="unfinished">Chỉnh sửa</translation>
+        <translation>Chỉnh sửa</translation>
     </message>
     <message>
         <source>Playback</source>
-        <translation type="unfinished">Phát lại</translation>
+        <translation>Phát lại</translation>
     </message>
     <message>
         <source>Navigation</source>
-        <translation type="unfinished">Điều hướng</translation>
+        <translation>Điều hướng</translation>
     </message>
     <message>
         <source>Marking &amp; work area</source>
-        <translation type="unfinished"></translation>
+        <translation>Đánh dấu &amp; vùng làm việc</translation>
     </message>
     <message>
         <source>Markers</source>
-        <translation type="unfinished">Điểm đánh dấu</translation>
+        <translation>Điểm đánh dấu</translation>
     </message>
     <message>
         <source>Timeline editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa dòng thời gian</translation>
     </message>
     <message>
         <source>Clips</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip</translation>
     </message>
     <message>
         <source>Tracks &amp; audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Track &amp; âm thanh</translation>
     </message>
     <message>
         <source>Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Công cụ</translation>
     </message>
     <message>
         <source>Preview &amp; view</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước &amp; khung nhìn</translation>
     </message>
     <message>
         <source>Workspaces</source>
-        <translation type="unfinished">Vùng làm việc</translation>
+        <translation>Vùng làm việc</translation>
+    </message>
+    <message>
+        <source>Keyframing</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Keyframes panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Bảng Keyframe</translation>
     </message>
     <message>
         <source>Masking</source>
-        <translation type="unfinished">Mặt nạ</translation>
+        <translation>Mặt nạ</translation>
     </message>
     <message>
         <source>Path editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa đường dẫn</translation>
     </message>
     <message>
         <source>Tracking</source>
-        <translation type="unfinished">Theo dõi</translation>
+        <translation>Theo dõi</translation>
     </message>
     <message>
         <source>Subtitles</source>
-        <translation type="unfinished">Phụ đề</translation>
+        <translation>Phụ đề</translation>
     </message>
     <message>
         <source>Source Lab viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình xem Source Lab</translation>
     </message>
     <message>
         <source>Source Lab ranges</source>
-        <translation type="unfinished"></translation>
+        <translation>Các khoảng Source Lab</translation>
     </message>
     <message>
         <source>Color panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Bảng Màu sắc</translation>
     </message>
     <message>
         <source>3D viewport</source>
-        <translation type="unfinished"></translation>
+        <translation>Khung nhìn 3D</translation>
     </message>
     <message>
         <source>3D fly mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Chế độ bay 3D</translation>
     </message>
     <message>
         <source>Node editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình chỉnh sửa nút</translation>
     </message>
     <message>
         <source>Multicam window</source>
-        <translation type="unfinished">Cửa sổ đa góc quay</translation>
+        <translation>Cửa sổ đa góc quay</translation>
     </message>
     <message>
         <source>Media preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước phương tiện</translation>
     </message>
     <message>
         <source>Drift</source>
-        <translation type="unfinished">Drift</translation>
+        <translation>Drift</translation>
     </message>
 </context>
 <context>
@@ -14573,7 +17036,7 @@
     </message>
     <message>
         <source>Pick a category, then a template and quality. You can change this anytime from Video → Size, aspect &amp; frame rate….</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một danh mục, sau đó chọn mẫu và chất lượng. Bạn có thể thay đổi bất cứ lúc nào từ Video → Kích thước, tỉ lệ khung hình &amp; tốc độ khung hình….</translation>
     </message>
     <message>
         <source>Favorites</source>
@@ -14708,6 +17171,210 @@
     </message>
 </context>
 <context>
+    <name>LightInspector</name>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished">Tự động</translation>
+    </message>
+    <message>
+        <source>%1 px</source>
+        <translation type="unfinished">%1 px</translation>
+    </message>
+    <message>
+        <source>Select a light clip to aim and colour it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) ignore scene lights</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Light them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let every 3D clip under this light take the scene lights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Loại</translation>
+    </message>
+    <message>
+        <source>Light type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Directional</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <translation type="unfinished">Điểm</translation>
+    </message>
+    <message>
+        <source>Spot: a cone from where the light stands. Directional: parallel rays, like the sun. Point: every way, like a bulb.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation type="unfinished">Màu</translation>
+    </message>
+    <message>
+        <source>Light colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose light colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light intensity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Range (0 = endless)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Casts shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let the clips lit by this light throw shadows onto each other. A device draws them for a limited number of lights.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light casts shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light shadow area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow area: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Tự động</translation>
+    </message>
+    <message>
+        <source>Aim at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the light towards a clip or the centre of the canvas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place at view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the light where the 3D view looks from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aim at target</source>
+        <translation type="unfinished">Ngắm vào mục tiêu</translation>
+    </message>
+    <message>
+        <source>Keep the light facing its target. Rotation then turns the light relative to that aim.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aim light at target</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position X</source>
+        <translation type="unfinished">Vị trí X</translation>
+    </message>
+    <message>
+        <source>Position Y</source>
+        <translation type="unfinished">Vị trí Y</translation>
+    </message>
+    <message>
+        <source>Position Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation X</source>
+        <translation type="unfinished">Xoay X</translation>
+    </message>
+    <message>
+        <source>Rotation Y</source>
+        <translation type="unfinished">Xoay Y</translation>
+    </message>
+    <message>
+        <source>Canvas centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LoadReportDialog</name>
+    <message>
+        <source>Some parts of this project need attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished">OK</translation>
+    </message>
+    <message>
+        <source>The damaged file has not been changed. Saving will ask for a new place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lost</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repaired from the backup copy in the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From a newer version of Drift: kept, but not shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LooksPanel</name>
     <message>
         <source>LUT files (*.cube)</source>
@@ -14747,7 +17414,7 @@
     </message>
     <message>
         <source>Looks</source>
-        <translation type="unfinished"></translation>
+        <translation>Giao diện màu</translation>
     </message>
     <message>
         <source>LUT Intensity</source>
@@ -14828,7 +17495,21 @@
     </message>
     <message>
         <source>Review captions</source>
+        <translation>Xem lại phụ đề</translation>
+    </message>
+    <message>
+        <source>This project uses a font that isn&apos;t installed: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>This project uses %n font(s) that aren&apos;t installed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation type="unfinished">Chi tiết</translation>
     </message>
     <message>
         <source>Couldn&apos;t create the shareable copy: %1</source>
@@ -14882,12 +17563,12 @@
         <translation>Lưu dự án &amp;dưới dạng…</translation>
     </message>
     <message>
-        <source>Save Project &amp;JSON…</source>
-        <translation>Lưu dự án &amp;JSON…</translation>
+        <source>Save as Project &amp;Folder…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Open Project JSON…</source>
-        <translation>Mở dự án JSON…</translation>
+        <source>Restore Previous Version…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>&amp;Export Video…</source>
@@ -14895,7 +17576,7 @@
     </message>
     <message>
         <source>Save with &amp;Media…</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu kèm &amp;phương tiện…</translation>
     </message>
     <message>
         <source>&amp;Close Project</source>
@@ -15071,7 +17752,7 @@
     </message>
     <message>
         <source>Drift Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Trợ giúp Drift</translation>
     </message>
     <message>
         <source>Keyboard Shortcuts</source>
@@ -15489,6 +18170,10 @@
         <translation>Bộ lọc</translation>
     </message>
     <message>
+        <source>Make music in CutWire Synth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Get from %1</source>
         <translation>Nhận từ %1</translation>
     </message>
@@ -15630,19 +18315,19 @@
     <name>MaskAiOverlay</name>
     <message>
         <source>Tap the object to select it. Switch to Exclude to mark what to leave out.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn vào đối tượng để chọn nó. Chuyển sang Loại trừ để đánh dấu phần cần bỏ lại.</translation>
     </message>
     <message>
         <source>Click the object to select it. Right-click, Alt-click or X to exclude.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp vào đối tượng để chọn nó. Nhấp chuột phải, Alt-nhấp hoặc nhấn X để loại trừ.</translation>
     </message>
     <message>
         <source>Add points to refine, then press “Cut out through whole clip” in the Masking panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm điểm để tinh chỉnh, rồi nhấn “Tách nền xuyên suốt toàn bộ clip” trong bảng Mặt nạ</translation>
     </message>
     <message>
         <source>People are found automatically. Press “Cut out people” in the Masking panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Mọi người được tìm tự động. Nhấn “Tách người” trong bảng Mặt nạ</translation>
     </message>
     <message>
         <source>Tracking object… %1%</source>
@@ -15673,47 +18358,47 @@
     </message>
     <message>
         <source>Drag to draw an outline, release to fill it. Right-drag or Alt to subtract.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo để vẽ đường viền, thả ra để tô đầy. Kéo chuột phải hoặc giữ Alt để trừ bớt.</translation>
     </message>
     <message>
         <source>Click along an edge to place points. Right-click or Alt to subtract.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp dọc theo cạnh để đặt các điểm. Nhấp chuột phải hoặc giữ Alt để trừ bớt.</translation>
     </message>
     <message>
         <source>%1 points. Click the first point or Enter to close, Backspace to undo, Esc to cancel.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 điểm. Nhấp vào điểm đầu tiên hoặc nhấn Enter để đóng, Backspace để hoàn tác, Esc để hủy.</translation>
     </message>
     <message>
         <source>Click to select a region of similar colour. Shift adds, Alt or right-click subtracts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp để chọn vùng có màu tương tự. Shift để thêm, Alt hoặc nhấp chuột phải để trừ bớt.</translation>
     </message>
     <message>
         <source>Paint with one finger, or switch to Navigate to pan. Two fingers always zoom and pan.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tô bằng một ngón tay, hoặc chuyển sang Điều hướng để lia. Hai ngón tay luôn thu phóng và lia.</translation>
     </message>
     <message>
         <source>Paint to add. Right-drag, Alt or %1 to subtract. [ ] sizes, Shift+[ ] sets hardness. Shift-drag or Alt+right-drag resizes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tô để thêm. Kéo chuột phải, giữ Alt hoặc %1 để trừ bớt. [ ] chỉnh kích thước, Shift+[ ] đặt độ cứng. Shift-kéo hoặc Alt+kéo chuột phải để đổi kích thước.</translation>
     </message>
     <message>
         <source>Size %1 %   Hardness %2 %</source>
-        <translation type="unfinished"></translation>
+        <translation>Kích thước %1 %   Độ cứng %2 %</translation>
     </message>
     <message>
         <source>Paint</source>
-        <translation type="unfinished">Vẽ</translation>
+        <translation>Vẽ</translation>
     </message>
     <message>
         <source>One finger paints. Two fingers always zoom and pan</source>
-        <translation type="unfinished"></translation>
+        <translation>Một ngón tay để tô. Hai ngón tay luôn thu phóng và lia</translation>
     </message>
     <message>
         <source>Navigate</source>
-        <translation type="unfinished"></translation>
+        <translation>Điều hướng</translation>
     </message>
     <message>
         <source>One finger pans the preview. A stylus still paints</source>
-        <translation type="unfinished"></translation>
+        <translation>Một ngón tay để lia khung xem trước. Bút cảm ứng vẫn tô bình thường</translation>
     </message>
     <message>
         <source>Select a video or image clip to paint a mask</source>
@@ -15736,7 +18421,7 @@
     </message>
     <message>
         <source>Drag on the picture to draw</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo trên hình ảnh để vẽ</translation>
     </message>
     <message>
         <source>Drag to draw · Shift for square/circle · Alt from centre</source>
@@ -15754,19 +18439,19 @@
     <name>MaskModeChips</name>
     <message>
         <source>Include</source>
-        <translation type="unfinished"></translation>
+        <translation>Bao gồm</translation>
     </message>
     <message>
         <source>Add to the mask</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm vào mặt nạ</translation>
     </message>
     <message>
         <source>Exclude</source>
-        <translation type="unfinished"></translation>
+        <translation>Loại trừ</translation>
     </message>
     <message>
         <source>Take away from the mask. Alt or right-drag does this for one stroke</source>
-        <translation type="unfinished"></translation>
+        <translation>Loại bỏ khỏi mặt nạ. Giữ Alt hoặc kéo chuột phải sẽ thực hiện thao tác này cho một nét</translation>
     </message>
 </context>
 <context>
@@ -15810,22 +18495,22 @@
     <name>MaskOverlayResizeGrip</name>
     <message>
         <source>Edit %1</source>
-        <translation type="unfinished">Chỉnh sửa %1</translation>
+        <translation>Chỉnh sửa %1</translation>
     </message>
     <message>
         <source>Mask</source>
-        <translation type="unfinished">Mặt nạ</translation>
+        <translation>Mặt nạ</translation>
     </message>
 </context>
 <context>
     <name>MaskOverlayRotateHandle</name>
     <message>
         <source>Edit %1</source>
-        <translation type="unfinished">Chỉnh sửa %1</translation>
+        <translation>Chỉnh sửa %1</translation>
     </message>
     <message>
         <source>Mask</source>
-        <translation type="unfinished">Mặt nạ</translation>
+        <translation>Mặt nạ</translation>
     </message>
 </context>
 <context>
@@ -15862,15 +18547,15 @@
     <name>MaskingController</name>
     <message>
         <source>Hard</source>
-        <translation type="unfinished"></translation>
+        <translation>Cứng</translation>
     </message>
     <message>
         <source>Soft</source>
-        <translation type="unfinished"></translation>
+        <translation>Mềm</translation>
     </message>
     <message>
         <source>Detail</source>
-        <translation type="unfinished"></translation>
+        <translation>Chi tiết</translation>
     </message>
     <message>
         <source>Use as mask</source>
@@ -15966,23 +18651,23 @@
     </message>
     <message>
         <source>Lasso selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Vùng chọn dây thòng lọng</translation>
     </message>
     <message>
         <source>Scissors selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Vùng chọn kéo thông minh</translation>
     </message>
     <message>
         <source>This clip has no picture to follow edges on</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip này không có hình ảnh để bám theo các cạnh</translation>
     </message>
     <message>
         <source>This clip has no picture to select from</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip này không có hình ảnh để chọn</translation>
     </message>
     <message>
         <source>Magic wand</source>
-        <translation type="unfinished"></translation>
+        <translation>Đũa thần</translation>
     </message>
     <message>
         <source>Could not save the brush mask. The next stroke will try again</source>
@@ -16018,11 +18703,11 @@
     </message>
     <message>
         <source>Reset mask</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại mặt nạ</translation>
     </message>
     <message>
         <source>Mask reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã đặt lại mặt nạ</translation>
     </message>
     <message>
         <source>Draw polygon mask</source>
@@ -16149,15 +18834,15 @@
     </message>
     <message>
         <source>Lasso</source>
-        <translation type="unfinished"></translation>
+        <translation>Dây thòng lọng</translation>
     </message>
     <message>
         <source>Scissors</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo thông minh</translation>
     </message>
     <message>
         <source>Magic wand</source>
-        <translation type="unfinished"></translation>
+        <translation>Đũa thần</translation>
     </message>
     <message>
         <source>AI object</source>
@@ -16173,39 +18858,39 @@
     </message>
     <message>
         <source>Click to select the region of similar colour. It is added to the same still mask the Brush paints.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp để chọn vùng có màu tương tự. Vùng này được thêm vào cùng mặt nạ tĩnh mà Cọ vẽ tô lên.</translation>
     </message>
     <message>
         <source>Drag around an area to fill it into the same still mask the Brush paints.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo quanh một khu vực để tô nó vào cùng mặt nạ tĩnh mà Cọ vẽ tô lên.</translation>
     </message>
     <message>
         <source>Click along an object&apos;s edge; the outline snaps to it. Close the outline to fill it into the same still mask the Brush paints.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp dọc theo cạnh của đối tượng; đường viền sẽ tự bắt dính vào cạnh. Đóng đường viền để tô nó vào cùng mặt nạ tĩnh mà Cọ vẽ tô lên.</translation>
     </message>
     <message>
         <source>Tolerance</source>
-        <translation type="unfinished"></translation>
+        <translation>Dung sai</translation>
     </message>
     <message>
         <source>Wand tolerance</source>
-        <translation type="unfinished"></translation>
+        <translation>Dung sai đũa thần</translation>
     </message>
     <message>
         <source>Contiguous</source>
-        <translation type="unfinished"></translation>
+        <translation>Liền kề</translation>
     </message>
     <message>
         <source>Click adds to the mask. Shift also adds</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp để thêm vào mặt nạ. Giữ Shift cũng để thêm</translation>
     </message>
     <message>
         <source>Click removes from the mask. Alt or right-click also subtracts</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp để xóa khỏi mặt nạ. Giữ Alt hoặc nhấp chuột phải cũng để trừ bớt</translation>
     </message>
     <message>
         <source>%1 brush: %2 % size, %3 % hardness</source>
-        <translation type="unfinished"></translation>
+        <translation>Cọ %1: kích thước %2 %, độ cứng %3 %</translation>
     </message>
     <message>
         <source>Size</source>
@@ -16233,11 +18918,11 @@
     </message>
     <message>
         <source>Smoothing</source>
-        <translation type="unfinished">Làm mịn</translation>
+        <translation>Làm mịn</translation>
     </message>
     <message>
         <source>Brush smoothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm mượt nét cọ</translation>
     </message>
     <message>
         <source>Paint</source>
@@ -16257,7 +18942,7 @@
     </message>
     <message>
         <source>Fill closed loops</source>
-        <translation type="unfinished"></translation>
+        <translation>Tô kín các vòng khép kín</translation>
     </message>
     <message>
         <source>Pressure changes size</source>
@@ -16361,7 +19046,7 @@
     </message>
     <message>
         <source>Needs AI Engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Cần Công cụ AI</translation>
     </message>
     <message>
         <source>Invert</source>
@@ -16485,47 +19170,47 @@
     </message>
     <message>
         <source>Remove background</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa nền</translation>
     </message>
     <message>
         <source>Move and reshape masks you have already drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển và tạo hình lại các mặt nạ bạn đã vẽ.</translation>
     </message>
     <message>
         <source>Draw a rectangular mask to keep or hide a box-shaped area.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vẽ mặt nạ hình chữ nhật để giữ lại hoặc ẩn một vùng hình hộp.</translation>
     </message>
     <message>
         <source>Draw an oval mask, such as a spotlight or a vignette.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vẽ mặt nạ hình bầu dục, như đèn rọi hoặc hiệu ứng tối góc.</translation>
     </message>
     <message>
         <source>Click out a shape point by point for precise edges.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp từng điểm để tạo hình dạng với các cạnh chính xác.</translation>
     </message>
     <message>
         <source>Paint the mask by hand and fix the edges.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tô mặt nạ bằng tay và chỉnh sửa các cạnh.</translation>
     </message>
     <message>
         <source>Draw around an object freehand to select it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vẽ tự do quanh một đối tượng để chọn nó.</translation>
     </message>
     <message>
         <source>Click along an edge and it snaps to the outline.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp dọc theo một cạnh để tự động bắt dính vào đường viền.</translation>
     </message>
     <message>
         <source>Click a colour to select all similar pixels next to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp vào một màu để chọn tất cả các điểm ảnh tương tự bên cạnh nó.</translation>
     </message>
     <message>
         <source>Click what you want and AI finds its outline. Use it to remove a background.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp vào thứ bạn muốn và AI sẽ tìm đường viền của nó. Dùng để xóa phông nền.</translation>
     </message>
     <message>
         <source>Pin a point to something moving so a mask or object can follow it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ghim một điểm vào thứ gì đó đang chuyển động để mặt nạ hoặc đối tượng có thể bám theo nó.</translation>
     </message>
     <message>
         <source>Subtract</source>
@@ -16682,7 +19367,7 @@
     </message>
     <message>
         <source>Draw &amp; track ↗</source>
-        <translation type="unfinished"></translation>
+        <translation>Vẽ &amp; theo dõi ↗</translation>
     </message>
     <message>
         <source>Rectangle</source>
@@ -16726,11 +19411,11 @@
     </message>
     <message>
         <source>Reset mask</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại mặt nạ</translation>
     </message>
     <message>
         <source>Restore the default mask settings without deleting the mask</source>
-        <translation type="unfinished"></translation>
+        <translation>Khôi phục cài đặt mặt nạ mặc định mà không xóa mặt nạ</translation>
     </message>
     <message>
         <source>Remove cutout layer</source>
@@ -16825,7 +19510,7 @@
     </message>
     <message>
         <source>Remove background…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa nền…</translation>
     </message>
     <message>
         <source>Trace the subject and pin the result as a mask layer</source>
@@ -16833,7 +19518,7 @@
     </message>
     <message>
         <source>Select a video or image clip first</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip video hoặc hình ảnh trước</translation>
     </message>
     <message>
         <source>Download people cutout (about 20 MB)</source>
@@ -16860,8 +19545,8 @@
         <translation>Chọn một mặt nạ hình ảnh hoặc video</translation>
     </message>
     <message>
-        <source>Media files (*.png *.jpg *.jpeg *.webp *.heic *.heif *.avif *.tif *.tiff *.bmp *.gif *.mp4 *.mov *.mkv *.webm)</source>
-        <translation>Tệp phương tiện (*.png *.jpg *.jpeg *.webp *.heic *.heif *.avif *.tif *.tiff *.bmp *.gif *.mp4 *.mov *.mkv *.webm)</translation>
+        <source>Media files (%1)</source>
+        <translation type="unfinished">Tệp phương tiện (%1)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -17021,7 +19706,7 @@
     </message>
     <message>
         <source>Preview and trim…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước và cắt…</translation>
     </message>
     <message>
         <source>Rename…</source>
@@ -17033,23 +19718,33 @@
     </message>
     <message>
         <source>Reload from disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Tải lại từ ổ đĩa</translation>
     </message>
     <message>
         <source>Couldn’t reload this media. It may not be a file on disk, or is already being read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể tải lại phương tiện này. Tệp có thể không nằm trên ổ đĩa hoặc đang được đọc.</translation>
     </message>
     <message>
         <source>Prepare in Source Lab…</source>
+        <translation>Chuẩn bị trong Source Lab…</translation>
+    </message>
+    <message>
+        <source>Check for corruption…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Save a copy…</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu bản sao…</translation>
     </message>
     <message>
         <source>Playback</source>
-        <translation type="unfinished">Phát lại</translation>
+        <translation>Phát lại</translation>
+    </message>
+    <message numerus="yes">
+        <source>Convert %n clips to Apple ProRes 422…</source>
+        <translation>
+            <numerusform>Chuyển đổi %n clip sang Apple ProRes 422…</numerusform>
+        </translation>
     </message>
     <message>
         <source>Use as mask</source>
@@ -17100,6 +19795,10 @@
     <message>
         <source>Remove proxy</source>
         <translation>Xóa proxy</translation>
+    </message>
+    <message>
+        <source>Convert to Apple ProRes 422…</source>
+        <translation>Chuyển đổi sang Apple ProRes 422…</translation>
     </message>
     <message>
         <source>Convert to edit-friendly format</source>
@@ -17189,19 +19888,19 @@
     </message>
     <message>
         <source>Search by sound, e.g. heavy rain</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm theo âm thanh, ví dụ: mưa lớn</translation>
     </message>
     <message>
         <source>Search by sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm theo âm thanh</translation>
     </message>
     <message>
         <source>Search by sound needs the audio tagging add-on. Click to get it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tính năng tìm kiếm theo âm thanh cần add-on gắn thẻ âm thanh. Nhấp để tải về.</translation>
     </message>
     <message>
         <source>Clear search</source>
-        <translation type="unfinished">Xóa tìm kiếm</translation>
+        <translation>Xóa tìm kiếm</translation>
     </message>
     <message>
         <source>Expand all</source>
@@ -17245,18 +19944,22 @@
     </message>
     <message>
         <source>Listening to the bin…</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang lắng nghe kho phương tiện…</translation>
     </message>
     <message>
         <source>Type a sound, like heavy rain or applause, and press Enter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập một âm thanh, như mưa lớn hoặc tiếng vỗ tay, rồi nhấn Enter.</translation>
     </message>
     <message>
         <source>Not a sound Drift knows. Closest: %1</source>
-        <translation type="unfinished">Không phải âm thanh mà Drift biết. Gần nhất: %1</translation>
+        <translation>Không phải âm thanh mà Drift biết. Gần nhất: %1</translation>
     </message>
     <message>
         <source>Nothing in the bin sounds like that.</source>
+        <translation>Không có gì trong kho phương tiện có âm thanh giống vậy.</translation>
+    </message>
+    <message>
+        <source>This file looks damaged: %1 Right-click it and choose Check for corruption… to see what can be saved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -17268,15 +19971,15 @@
     <name>MediaAssetsViewToolbar</name>
     <message>
         <source>Switch to list view</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang chế độ xem danh sách</translation>
     </message>
     <message>
         <source>Switch to tree view</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang chế độ xem cây</translation>
     </message>
     <message>
         <source>Switch to grid view</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang chế độ xem lưới</translation>
     </message>
     <message>
         <source>Grid view</source>
@@ -17388,6 +20091,32 @@
         <translation>%1 (%2)</translation>
     </message>
     <message>
+        <source>Another conversion or media edit is currently running</source>
+        <translation>Một quá trình chuyển đổi hoặc chỉnh sửa phương tiện khác hiện đang chạy</translation>
+    </message>
+    <message>
+        <source>Could not create the folder %1</source>
+        <translation>Không thể tạo thư mục %1</translation>
+    </message>
+    <message>
+        <source>Those clips are already Apple ProRes</source>
+        <translation>Những clip đó đã là Apple ProRes rồi</translation>
+    </message>
+    <message>
+        <source>No valid video files to transcode</source>
+        <translation>Không có tệp video hợp lệ nào để chuyển mã</translation>
+    </message>
+    <message numerus="yes">
+        <source>Transcoded %n clip(s) to Apple ProRes 422 and relinked</source>
+        <translation>
+            <numerusform>Đã chuyển mã %n clip sang Apple ProRes 422 và liên kết lại</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>ProRes transcoding failed</source>
+        <translation>Chuyển mã ProRes thất bại</translation>
+    </message>
+    <message>
         <source>The project was closed before the replace landed</source>
         <translation>Dự án đã bị đóng trước khi quá trình thay thế hoàn tất</translation>
     </message>
@@ -17436,6 +20165,26 @@
     <message>
         <source>Couldn’t update the library</source>
         <translation>Không thể cập nhật thư viện</translation>
+    </message>
+    <message>
+        <source>Transcoding to Apple ProRes 422 (%1/%2)…</source>
+        <translation>Đang chuyển mã sang Apple ProRes 422 (%1/%2)…</translation>
+    </message>
+    <message numerus="yes">
+        <source>ProRes transcoding cancelled after %n clip(s)</source>
+        <translation>
+            <numerusform>Đã hủy chuyển mã ProRes sau %n clip</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Transcoded %n clip(s) to Apple ProRes 422, %1 failed</source>
+        <translation>
+            <numerusform>Đã chuyển mã %n clip sang Apple ProRes 422, %1 thất bại</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>ProRes transcoding failed: %1</source>
+        <translation>Chuyển mã ProRes thất bại: %1</translation>
     </message>
     <message>
         <source>Could not refresh “%1”: %2</source>
@@ -17517,6 +20266,18 @@
         <translation>Chuyển đổi</translation>
     </message>
     <message>
+        <source>%1 looks damaged: %2 Media Repair can check it and save what still plays.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 could not be imported: %2 Media Repair can check it and save what still plays.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Media Repair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Imported %1 of %2 files. The rest could not be opened — this package cannot read files dropped from other apps. Use Import instead.</source>
         <translation>Đã nhập %1 của %2 tệp. Không thể mở phần còn lại - gói này không thể đọc các tệp kéo thả từ các ứng dụng khác. Thay vào đó hãy sử dụng Nhập.</translation>
     </message>
@@ -17572,11 +20333,11 @@
     </message>
     <message>
         <source>Auto-fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động khớp</translation>
     </message>
     <message>
         <source>The crop box shrinks to stay inside the straightened picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Khung cắt thu nhỏ lại để nằm gọn bên trong hình ảnh đã được làm thẳng</translation>
     </message>
     <message>
         <source>Pause</source>
@@ -17723,6 +20484,886 @@
     </message>
 </context>
 <context>
+    <name>MediaRepairController</name>
+    <message>
+        <source>Choose a video file to check.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is missing from disk.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 can&apos;t be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a local file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That media is no longer in the bin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That file is not in the Media Repair list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The reference clip %1 can&apos;t be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A file can&apos;t be its own reference clip.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a video from the bin as the reference clip.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting…</source>
+        <translation type="unfinished">Đang chờ…</translation>
+    </message>
+    <message>
+        <source>Could not check %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Container</source>
+        <translation type="unfinished">Định dạng vùng chứa</translation>
+    </message>
+    <message>
+        <source>Keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>P-frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>B-frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation type="unfinished">Âm thanh</translation>
+    </message>
+    <message>
+        <source>Other data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recovered keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recovered frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skipped bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not decoded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decodes cleanly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decodes with glitches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Does not decode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Healthy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Damaged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to recover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation type="unfinished">Đang kiểm tra…</translation>
+    </message>
+    <message>
+        <source>Checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check stopped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the file before previewing its frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another export is still running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check %1 before saving anything from it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation type="unfinished">Đang khởi động…</translation>
+    </message>
+    <message numerus="yes">
+        <source>Saved %n still(s) from %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Rebuilt a clip from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved the clean part of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a reference clip and check the file again before saving its frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stills can be saved as PNG or JPEG.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 still has its index, so there is nothing to rebuild. Save its clean part instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a reference clip and check the file again before rebuilding it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The rebuilt clip can&apos;t replace the file it comes from.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No clean stretch of video was found in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The trimmed copy can&apos;t replace the file it comes from.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaRepairFilesPanel</name>
+    <message>
+        <source>Check Video Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation type="unfinished">Tất cả tệp (*)</translation>
+    </message>
+    <message>
+        <source>Reference Clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a video from the media bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add video files from disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check every file not checked yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 · %n frame(s) recovered</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 · %n damaged frame(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Structure looks fine. Check to decode every frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check this file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop checking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove from the list. The file itself is kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This file lost the settings needed to decode it. Pick a working clip recorded with the same camera and settings, then check again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optional. A working clip from the same camera helps decode files that lost their index.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From bin…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From disk…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation type="unfinished">Xóa</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No files to check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a video from the media bin to look for damage and save what still plays.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a video from the media bin or from disk to look for damage and save what still plays.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add from bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add from disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check Video File</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaRepairInspectorPanel</name>
+    <message>
+        <source>Inspector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a frame on the map or with the slider below to see it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous frame</source>
+        <translation type="unfinished">Khung hình trước</translation>
+    </message>
+    <message>
+        <source>Frame %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next frame</source>
+        <translation type="unfinished">Khung hình kế</translation>
+    </message>
+    <message>
+        <source>Frame %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n frame(s) in this file</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decoding</source>
+        <translation type="unfinished">Giải mã</translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation type="unfinished">Khung</translation>
+    </message>
+    <message>
+        <source>%1 (group %2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished">Vị trí</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished">Kích thước</translation>
+    </message>
+    <message>
+        <source>This frame is cut short: the file ends, or the next block starts, before its data does.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file&apos;s index points past its end. The recording was cut off before this was written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a block on the map to see what it holds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to inspect yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check a file, then click a block on its map to see what it holds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaRepairMapPanel</name>
+    <message>
+        <source>frame %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cut short</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>past the end of the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Block map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Index</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the file&apos;s own index says each frame is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recovered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The frames found by reading the raw data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop checking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each block is %1 of the file, read left to right. Click one to inspect it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No file selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading the file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file could not be checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a video in the Files panel to see how it is laid out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking reads the whole file and decodes every frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check file</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaRepairOutputPanel</name>
+    <message>
+        <source>Saving stills</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rebuilding clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving clean part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change…</source>
+        <translation type="unfinished">Thay đổi…</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Lưu</translation>
+    </message>
+    <message>
+        <source>Saving is available once the check finishes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the file first to see what can be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Saved %n file(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation type="unfinished">Hiển thị trong thư mục</translation>
+    </message>
+    <message>
+        <source>Trim to the clean part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies %1 – %2 without re-encoding, sound included.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For files that still open: copies the longest stretch that decodes cleanly.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save Clean Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Video (*.mp4 *.mov)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save clean part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rebuild clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes a new video from the frames found in the raw data. Sound is not included.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save Rebuilt Clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MP4 video (*.mp4)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save stills</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saves frames as images, one file per frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyframes only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyframes are the sharpest frames and need nothing before them to decode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save Stills To</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add what is saved to the media bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No file selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a file in the Files panel to save what can be recovered from it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaRepairReportPanel</name>
+    <message>
+        <source>Still checking. The numbers below fill in as it goes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every frame decodes. Nothing needs repairing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file&apos;s index is missing, so it won&apos;t open in most players. Drift found the frames in the raw data and can save them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts of this file are damaged. The clean part can be saved as its own file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts of this file are damaged. Frames that still decode can be saved as images.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No usable video was found in this file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the file to see whether it is damaged and what can be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Report</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quick check: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation type="unfinished">Định dạng</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation type="unfinished">Video</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3</source>
+        <translation type="unfinished">%1 · %2×%3</translation>
+    </message>
+    <message>
+        <source>Frame rate</source>
+        <translation type="unfinished">Tốc độ khung hình</translation>
+    </message>
+    <message>
+        <source>%1 fps</source>
+        <translation type="unfinished">%1 fps</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Index</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Present</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens in players</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut off at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished">%1 của %2</translation>
+    </message>
+    <message>
+        <source>At the end of the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 (%n keyframe(s))</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Missing frames</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Timing gaps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recovered frames</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut short</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyframes</source>
+        <translation type="unfinished">Keyframe</translation>
+    </message>
+    <message>
+        <source>Longest clean part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 – %2</source>
+        <translation type="unfinished">%1 – %2</translation>
+    </message>
+    <message>
+        <source>The decoder settings are missing from this file. Add a reference clip in the Files panel and check again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Findings</source>
+        <translation type="unfinished">Kết quả phân tích</translation>
+    </message>
+    <message>
+        <source>No file selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a file in the Files panel to see its report.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaRepairWindow</name>
+    <message>
+        <source>Media Repair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inspect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Report</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Lưu</translation>
+    </message>
+</context>
+<context>
+    <name>MidiProtocol</name>
+    <message>
+        <source>Mackie Control</source>
+        <translation>Mackie Control</translation>
+    </message>
+    <message>
+        <source>HUI</source>
+        <translation>HUI</translation>
+    </message>
+    <message>
+        <source>Generic MIDI</source>
+        <translation>MIDI chung</translation>
+    </message>
+    <message>
+        <source>Bank left</source>
+        <translation>Nhóm kênh trái</translation>
+    </message>
+    <message>
+        <source>Bank right</source>
+        <translation>Nhóm kênh phải</translation>
+    </message>
+    <message>
+        <source>Rewind</source>
+        <translation>Tua lại</translation>
+    </message>
+    <message>
+        <source>Fast forward</source>
+        <translation>Tua tới</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Dừng</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Phát</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Ghi âm</translation>
+    </message>
+    <message>
+        <source>Cursor up</source>
+        <translation>Con trỏ lên</translation>
+    </message>
+    <message>
+        <source>Cursor down</source>
+        <translation>Con trỏ xuống</translation>
+    </message>
+    <message>
+        <source>Cursor left</source>
+        <translation>Con trỏ trái</translation>
+    </message>
+    <message>
+        <source>Cursor right</source>
+        <translation>Con trỏ phải</translation>
+    </message>
+    <message>
+        <source>Zoom</source>
+        <translation>Thu phóng</translation>
+    </message>
+    <message>
+        <source>Scrub</source>
+        <translation>Tua kéo (Scrub)</translation>
+    </message>
+    <message>
+        <source>Rec %1</source>
+        <translation>Ghi %1</translation>
+    </message>
+    <message>
+        <source>Solo %1</source>
+        <translation>Độc tấu %1</translation>
+    </message>
+    <message>
+        <source>Mute %1</source>
+        <translation>Tắt tiếng %1</translation>
+    </message>
+    <message>
+        <source>Select %1</source>
+        <translation>Chọn %1</translation>
+    </message>
+    <message>
+        <source>V-pot press %1</source>
+        <translation>Nhấn V-pot %1</translation>
+    </message>
+</context>
+<context>
     <name>MissingAddonsDialog</name>
     <message>
         <source>Extra packs needed</source>
@@ -17758,6 +21399,29 @@
     <message>
         <source>Install</source>
         <translation>Cài đặt</translation>
+    </message>
+</context>
+<context>
+    <name>MissingFontsDialog</name>
+    <message>
+        <source>Missing fonts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished">OK</translation>
+    </message>
+    <message>
+        <source>This project uses fonts that are not installed on this device. They show in a fallback font until you install them or import them from the font picker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Provides: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used by %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -17804,6 +21468,10 @@
     <message>
         <source>Record voiceover on %1</source>
         <translation>Thu lồng tiếng trên %1</translation>
+    </message>
+    <message>
+        <source>%1 volume</source>
+        <translation>%1 âm lượng</translation>
     </message>
 </context>
 <context>
@@ -18197,6 +21865,14 @@
         <translation>Camera</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
+    </message>
+    <message>
+        <source>Environment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New track</source>
         <translation>Track mới</translation>
     </message>
@@ -18205,73 +21881,73 @@
     <name>NodeGraphEditor</name>
     <message>
         <source>Zoom out</source>
-        <translation type="unfinished">Thu nhỏ</translation>
+        <translation>Thu nhỏ</translation>
     </message>
     <message>
         <source>Zoom in</source>
-        <translation type="unfinished">Phóng to</translation>
+        <translation>Phóng to</translation>
     </message>
     <message>
         <source>Fit all</source>
-        <translation type="unfinished"></translation>
+        <translation>Thu vừa tất cả</translation>
     </message>
     <message>
         <source>Minimap</source>
-        <translation type="unfinished"></translation>
+        <translation>Bản đồ thu nhỏ</translation>
     </message>
     <message>
         <source>Add node…</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm nút…</translation>
     </message>
     <message>
         <source>Paste</source>
-        <translation type="unfinished">Dán</translation>
+        <translation>Dán</translation>
     </message>
     <message>
         <source>Disconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngắt kết nối</translation>
     </message>
     <message>
         <source>Select all</source>
-        <translation type="unfinished">Chọn tất cả</translation>
+        <translation>Chọn tất cả</translation>
     </message>
     <message>
         <source>Undo</source>
-        <translation type="unfinished">Hoàn tác</translation>
+        <translation>Hoàn tác</translation>
     </message>
     <message>
         <source>Redo</source>
-        <translation type="unfinished">Khôi phục</translation>
+        <translation>Khôi phục</translation>
     </message>
     <message>
         <source>Open inspector</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở trình kiểm tra</translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished">Sao chép</translation>
+        <translation>Sao chép</translation>
     </message>
     <message>
         <source>Duplicate</source>
-        <translation type="unfinished">Nhân bản</translation>
+        <translation>Nhân bản</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
 </context>
 <context>
     <name>NodeInputControl</name>
     <message>
         <source>Randomize</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngẫu nhiên hóa</translation>
     </message>
 </context>
 <context>
     <name>NodeMinimap</name>
     <message>
         <source>Empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Trống</translation>
     </message>
 </context>
 <context>
@@ -18282,11 +21958,11 @@
     </message>
     <message>
         <source>Copied</source>
-        <translation type="unfinished">Đã sao chép</translation>
+        <translation>Đã sao chép</translation>
     </message>
     <message>
         <source>Copy message</source>
-        <translation type="unfinished"></translation>
+        <translation>Sao chép thông báo</translation>
     </message>
 </context>
 <context>
@@ -18305,11 +21981,11 @@
     </message>
     <message>
         <source>No notifications yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa có thông báo nào</translation>
     </message>
     <message>
         <source>Messages about exports, downloads and errors show up here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các thông báo về xuất tệp, tải xuống và lỗi sẽ hiển thị tại đây.</translation>
     </message>
 </context>
 <context>
@@ -18334,6 +22010,10 @@
         <translation>Dàn bài 3D</translation>
     </message>
     <message>
+        <source>Edit scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cameras</source>
         <translation>Các camera</translation>
     </message>
@@ -18346,8 +22026,12 @@
         <translation>Lớp</translation>
     </message>
     <message>
-        <source>No cameras, models or 3D layers at the playhead.</source>
-        <translation>Không có camera, mô hình hoặc lớp 3D tại đầu phát.</translation>
+        <source>Lights</source>
+        <translation type="unfinished">Ánh sáng</translation>
+    </message>
+    <message>
+        <source>No cameras, lights, models or 3D layers at the playhead.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Show this clip&apos;s track</source>
@@ -18376,12 +22060,20 @@
 <context>
     <name>PaintEditor</name>
     <message>
+        <source>Missing media</source>
+        <translation type="unfinished">Thiếu phương tiện</translation>
+    </message>
+    <message>
         <source>Texture Image</source>
         <translation>Hình ảnh kết cấu</translation>
     </message>
     <message>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
-        <translation>Hình ảnh (*.png *.jpg *.jpeg *.webp)</translation>
+        <source>Images (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Texture Video</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Paint</source>
@@ -18412,6 +22104,30 @@
         <translation>Chọn màu vẽ</translation>
     </message>
     <message>
+        <source>Image</source>
+        <translation type="unfinished">Hình ảnh</translation>
+    </message>
+    <message>
+        <source>Fill from a still image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation type="unfinished">Video</translation>
+    </message>
+    <message>
+        <source>Show a playing video through the text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change video…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose video…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Change image…</source>
         <translation>Thay đổi hình ảnh…</translation>
     </message>
@@ -18422,6 +22138,10 @@
     <message>
         <source>No image</source>
         <translation>Không có hình ảnh</translation>
+    </message>
+    <message>
+        <source>No video</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Fit</source>
@@ -18440,8 +22160,8 @@
         <translation>Phủ kín</translation>
     </message>
     <message>
-        <source>Stretch one copy of the image over the layer</source>
-        <translation>Kéo giãn một bản hình ảnh phủ toàn lớp</translation>
+        <source>Stretch one copy of the image, or fit the video, over the layer</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Scale</source>
@@ -18450,6 +22170,22 @@
     <message>
         <source>Angle</source>
         <translation>Góc</translation>
+    </message>
+    <message>
+        <source>Start at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished">Tốc độ</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation type="unfinished">Lặp lại</translation>
+    </message>
+    <message>
+        <source>Restart the video when it ends, otherwise hold its last frame</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Adjust paint effect</source>
@@ -18568,151 +22304,151 @@
     <name>PathActionChips</name>
     <message>
         <source>Pen</source>
-        <translation type="unfinished"></translation>
+        <translation>Bút</translation>
     </message>
     <message>
         <source>Open path</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dẫn hở</translation>
     </message>
     <message>
         <source>Close path</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng đường dẫn</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished">Hoàn tất</translation>
+        <translation>Hoàn tất</translation>
     </message>
 </context>
 <context>
     <name>PathEditSession</name>
     <message>
         <source>Close path</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng đường dẫn</translation>
     </message>
     <message>
         <source>Move point</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển điểm</translation>
     </message>
     <message>
         <source>Edit handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa tay cầm</translation>
     </message>
     <message>
         <source>Bend segment</source>
-        <translation type="unfinished"></translation>
+        <translation>Uốn đoạn</translation>
     </message>
     <message>
         <source>Move path</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển đường dẫn</translation>
     </message>
     <message>
         <source>Add point</source>
-        <translation type="unfinished">Thêm điểm</translation>
+        <translation>Thêm điểm</translation>
     </message>
     <message>
         <source>Convert point</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển đổi điểm</translation>
     </message>
     <message>
         <source>Delete point</source>
-        <translation type="unfinished">Xóa điểm</translation>
+        <translation>Xóa điểm</translation>
     </message>
     <message>
         <source>Change point type</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi loại điểm</translation>
     </message>
     <message>
         <source>Change path</source>
-        <translation type="unfinished"></translation>
+        <translation>Thay đổi đường dẫn</translation>
     </message>
     <message>
         <source>Remove point</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa điểm</translation>
     </message>
 </context>
 <context>
     <name>PathEditor</name>
     <message>
         <source>Nudge points</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các điểm</translation>
     </message>
     <message>
         <source>Tap for a corner point, drag for a smooth one. Tap the first point to close.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn để tạo điểm góc, kéo để tạo điểm mượt. Nhấn vào điểm đầu tiên để đóng.</translation>
     </message>
     <message>
         <source>Click for a corner point, drag for a smooth one. Shift snaps to 45 degrees. Click the first point to close, Enter to finish, Esc to cancel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp để tạo điểm góc, kéo để tạo điểm mượt. Shift để bắt dính theo góc 45 độ. Nhấp vào điểm đầu tiên để đóng, Enter để hoàn tất, Esc để hủy.</translation>
     </message>
     <message>
         <source>Click or drag to extend the path. Enter or Esc ends it, Backspace removes the last point.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp hoặc kéo để kéo dài đường dẫn. Enter hoặc Esc để kết thúc, Backspace để xóa điểm cuối.</translation>
     </message>
     <message>
         <source>Drag points and handles. Tap an edge to add a point, hold a point for more.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo các điểm và tay cầm. Nhấn vào cạnh để thêm điểm, nhấn giữ một điểm để xem thêm tùy chọn.</translation>
     </message>
     <message>
         <source>Drag points and handles. Click an edge to add a point, Alt-click a point to switch corner and smooth, Alt-drag a handle to break it, Delete heals.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo các điểm và tay cầm. Nhấp vào cạnh để thêm điểm, Alt-nhấp vào điểm để chuyển đổi giữa góc nhọn và mượt, Alt-kéo tay cầm để tách rời tay cầm, Delete để nối liền.</translation>
     </message>
     <message>
         <source>This path is keyframed: edits are stored as a key at the playhead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dẫn này được tạo keyframe: các chỉnh sửa được lưu dưới dạng một key tại đầu phát.</translation>
     </message>
     <message>
         <source>Move the playhead over the selected clip</source>
-        <translation type="unfinished">Di chuyển đầu phát qua clip đã chọn</translation>
+        <translation>Di chuyển đầu phát qua clip đã chọn</translation>
     </message>
 </context>
 <context>
     <name>PathPointBar</name>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
     <message>
         <source>Smooth</source>
-        <translation type="unfinished">Mượt</translation>
+        <translation>Mượt</translation>
     </message>
     <message>
         <source>Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhọn</translation>
     </message>
     <message>
         <source>Break handles</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách tay cầm</translation>
     </message>
     <message>
         <source>Heal</source>
-        <translation type="unfinished"></translation>
+        <translation>Nối liền</translation>
     </message>
 </context>
 <context>
     <name>PathPointModeRow</name>
     <message>
         <source>Point type</source>
-        <translation type="unfinished"></translation>
+        <translation>Loại điểm</translation>
     </message>
     <message>
         <source>Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc nhọn</translation>
     </message>
     <message>
         <source>Mirrored</source>
-        <translation type="unfinished"></translation>
+        <translation>Đối xứng</translation>
     </message>
     <message>
         <source>Aligned</source>
-        <translation type="unfinished"></translation>
+        <translation>Thẳng hàng</translation>
     </message>
     <message>
         <source>Free</source>
-        <translation type="unfinished">Tự do</translation>
+        <translation>Tự do</translation>
     </message>
     <message>
         <source>Smooth</source>
-        <translation type="unfinished">Mượt</translation>
+        <translation>Mượt</translation>
     </message>
 </context>
 <context>
@@ -18909,26 +22645,41 @@
     </message>
 </context>
 <context>
+    <name>PortalScreenCapture</name>
+    <message>
+        <source>The desktop refused to share the screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The desktop shared nothing to record.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The desktop would not open the screen-sharing stream.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PreferencesController</name>
     <message>
         <source>Choosing a folder isn’t supported on this device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn thư mục không được hỗ trợ trên thiết bị này.</translation>
     </message>
     <message>
         <source>Choose a folder by its full path.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một thư mục theo đường dẫn đầy đủ của nó.</translation>
     </message>
     <message>
         <source>That folder doesn’t exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Thư mục đó không tồn tại.</translation>
     </message>
     <message>
         <source>That is Drift’s own cache. Choose another folder, or pick “In Drift’s cache”.</source>
-        <translation type="unfinished"></translation>
+        <translation>Đó là bộ nhớ đệm riêng của Drift. Hãy chọn thư mục khác, hoặc chọn “Trong bộ nhớ đệm của Drift”.</translation>
     </message>
     <message>
         <source>Drift can’t write to that folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drift không thể ghi vào thư mục đó.</translation>
     </message>
     <message>
         <source>Faster preview takes effect after you restart Drift.</source>
@@ -18966,6 +22717,10 @@
 <context>
     <name>Preview3DMode</name>
     <message>
+        <source>Mouse looks · W/A/S/D move · Q/E down/up · Shift faster · Wheel speed (%1×) · Esc or click to finish</source>
+        <translation>Chuột xoay góc nhìn · W/A/S/D di chuyển · Q/E xuống/lên · Shift nhanh hơn · Con lăn chỉnh tốc độ (%1×) · Esc hoặc nhấp để hoàn tất</translation>
+    </message>
+    <message>
         <source>W/A/S/D move · Q/E down/up · Shift faster · Wheel speed (%1×) · Esc or click to finish</source>
         <translation>W/A/S/D di chuyển · Q/E xuống/lên· Phím Shift nhanh hơn · Nút cuộn chỉnh tốc độ (%1×) · Phím Esc hoặc nhấp để hoàn thành</translation>
     </message>
@@ -18979,6 +22734,106 @@
     <message>
         <source>GPU preview unavailable</source>
         <translation>Xem trước GPU không có sẵn</translation>
+    </message>
+</context>
+<context>
+    <name>PreviewController</name>
+    <message>
+        <source>This scene has its own camera, so its nodes are moved in the inspector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A wire sets the position of this node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A wire sets the rotation of this node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A wire sets the scale of this node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shown on the first copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotate node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale node</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PreviewMediaEngine</name>
+    <message>
+        <source>Could not open the preview: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the preview: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The preview has no audio or video to play.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No decoder for %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Out of memory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start the decoder: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PreviewMediaFetcher</name>
+    <message>
+        <source>Could not create the preview cache folder %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write the preview cache file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the preview: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The preview download was empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not store the preview in the cache.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open the preview file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the preview file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PreviewMediaPlayer</name>
+    <message>
+        <source>Unsupported preview source: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -19073,12 +22928,51 @@ Phần cứng tốt hơn cho 4K chất lượng cao, và chỉ dùng một bộ 
 Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
+        <source>Background</source>
+        <translation type="unfinished">Hình nền</translation>
+    </message>
+    <message>
+        <source>Solid color</source>
+        <translation type="unfinished">Màu đặc</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation type="unfinished">Làm mờ</translation>
+    </message>
+    <message>
+        <source>Transparent</source>
+        <translation type="unfinished">Trong suốt</translation>
+    </message>
+    <message>
+        <source>Fill behind clips that don’t cover the whole screen.</source>
+        <translation type="unfinished">Tô lấp phía sau các clip không bao phủ toàn bộ màn hình.</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation type="unfinished">Độ mờ</translation>
+    </message>
+    <message>
+        <source>Blur scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Keep mask handles up</source>
         <translation>Giữ tay cầm mặt nạ luôn bật</translation>
     </message>
     <message>
         <source>Keep mask handles on the preview while another clip is selected</source>
         <translation>Giữ tay cầm mặt nạ trên xem trước khi clip khác được chọn</translation>
+    </message>
+</context>
+<context>
+    <name>PreviewOsdCluster</name>
+    <message>
+        <source>Save current frame as PNG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy current frame</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -19092,11 +22986,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>PreviewOsdGuidesButton</name>
     <message>
         <source>Guides</source>
-        <translation type="unfinished">Đường kẻ</translation>
+        <translation>Đường kẻ</translation>
     </message>
     <message>
         <source>Overlay safe areas and grids so titles and subjects stay framed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Phủ các vùng an toàn và lưới để tiêu đề và chủ thể luôn nằm gọn trong khung.</translation>
     </message>
 </context>
 <context>
@@ -19120,6 +23014,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <source>Zoom in</source>
         <translation>Phóng to</translation>
     </message>
+    <message>
+        <source>Fit and centre</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PreviewPanel</name>
@@ -19136,11 +23034,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>PreviewStatusLayer</name>
     <message>
         <source>Stale pre-render</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất trước đã cũ</translation>
     </message>
     <message>
         <source>Pre-rendered</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã kết xuất trước</translation>
     </message>
     <message>
         <source>Nothing to preview yet</source>
@@ -19262,8 +23160,12 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
 <context>
     <name>ProceduralConsolePanel</name>
     <message>
-        <source>Procedural console</source>
-        <translation>Bảng điều khiển thủ tục</translation>
+        <source>3D scene console</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the node</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Console</source>
@@ -19289,6 +23191,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
 <context>
     <name>ProceduralEditorController</name>
     <message>
+        <source>Unlock the track to edit this 3D scene.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D scene package &quot;%1&quot; not found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>procedural.json is not valid JSON: %1</source>
         <translation>procedural.json không phải là JSON hợp lệ: %1</translation>
     </message>
@@ -19303,6 +23213,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>%1 failed: %2</source>
         <translation>%1 thất bại: %2</translation>
+    </message>
+    <message>
+        <source>The parameters of this scene come from its scene graph and cannot be changed here</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>shader %1 compiled</source>
@@ -19321,8 +23235,20 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Áp dụng</translation>
     </message>
     <message>
+        <source>%1 saved to the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Check</source>
         <translation>Kiểm tra</translation>
+    </message>
+    <message>
+        <source>Choose “Run scene code” before duplicating a 3D scene that came with the project</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 copy</source>
@@ -19353,15 +23279,31 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Tạo</translation>
     </message>
     <message>
-        <source>Use letters, digits or underscores for a new shader name, not an existing one</source>
-        <translation>Sử dụng chữ cái, chữ số hoặc dấu gạch dưới cho tên shader mới, không dùng tên đã tồn tại</translation>
+        <source>Use letters, digits or underscores for a new file name, not an existing one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not import %1: unreadable or too large</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation type="unfinished">Xóa %1</translation>
     </message>
 </context>
 <context>
     <name>ProceduralEditorPanel</name>
     <message>
-        <source>Procedural code editor</source>
-        <translation>Trình chỉnh sửa mã thủ tục</translation>
+        <source>Import file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Images and models (%1)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 (read-only)</source>
@@ -19372,10 +23314,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Chọn một gói</translation>
     </message>
     <message>
-        <source>The package to edit. Selecting a procedural clip opens its package.</source>
-        <translation>Gói cần chỉnh sửa. Chọn một clip thủ tục sẽ mở gói của nó.</translation>
-    </message>
-    <message>
         <source>New</source>
         <translation>Mới</translation>
     </message>
@@ -19384,24 +23322,8 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Áp dụng hoặc hoàn nguyên các chỉnh sửa của bạn trước</translation>
     </message>
     <message>
-        <source>Create a minimal procedural package</source>
-        <translation>Tạo một gói thủ tục tối giản</translation>
-    </message>
-    <message>
-        <source>New procedural package</source>
-        <translation>Gói thủ tục mới</translation>
-    </message>
-    <message>
         <source>Duplicate to edit</source>
         <translation>Nhân bản để chỉnh sửa</translation>
-    </message>
-    <message>
-        <source>Copy this package to your own procedurals and edit the copy</source>
-        <translation>Sao chép gói này vào thủ tục của riêng bạn và chỉnh sửa bản sao</translation>
-    </message>
-    <message>
-        <source>Duplicate procedural to edit</source>
-        <translation>Nhân bản thủ tục để chỉnh sửa</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -19410,10 +23332,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Validate and install the package, then refresh the preview (Ctrl+S)</source>
         <translation>Xác thực và cài đặt gói, sau đó làm mới bản xem trước (Ctrl+S)</translation>
-    </message>
-    <message>
-        <source>Apply procedural code</source>
-        <translation>Áp dụng mã thủ tục</translation>
     </message>
     <message>
         <source>Check</source>
@@ -19464,20 +23382,120 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Hủy bỏ</translation>
     </message>
     <message>
-        <source>Add a shader pair</source>
-        <translation>Thêm một cặp shader</translation>
+        <source>3D scene code editor</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Shader name</source>
-        <translation>Tên shader</translation>
+        <source>The package to edit. Selecting a 3D scene opens its package.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Add</source>
-        <translation>Thêm</translation>
+        <source>Create a minimal 3D scene package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New 3D scene package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy this package to your own 3D scene packages and edit the copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duplicate 3D scene package to edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply 3D scene code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert to script</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit the code by hand. The node graph is deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert 3D scene graph to script</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy this package from the project to your library, so other projects can use it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save 3D scene package to library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your library has a different version of this package. Replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="unfinished">Thay thế</translation>
+    </message>
+    <message>
+        <source>Add a shader pair or include file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add shader</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a .vert and .frag pair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add include</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a .glsl file that shaders can #include</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assets</source>
+        <translation type="unfinished">Tài nguyên</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished">%1 · %2</translation>
+    </message>
+    <message>
+        <source>Remove from the package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy an image or .glb model into the package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import file into 3D scene package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a 3D scene, pick a package above, or create a new one.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 is read-only</source>
         <translation>%1 là chỉ đọc</translation>
+    </message>
+    <message>
+        <source>%1 - main.lua is made by the scene graph</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 - unapplied edits</source>
@@ -19487,10 +23505,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <source>No package open</source>
         <translation>Không có gói nào được mở</translation>
     </message>
-    <message>
-        <source>Select a procedural clip, pick a package above, or create a new one.</source>
-        <translation>Chọn một clip thủ tục, chọn một gói ở trên hoặc tạo một gói mới.</translation>
-    </message>
 </context>
 <context>
     <name>ProceduralInspector</name>
@@ -19499,16 +23513,48 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Gói &quot;%1&quot; chưa được cài đặt; clip sẽ không kết xuất gì cho đến khi nó quay trở lại.</translation>
     </message>
     <message>
-        <source>Edit package ↗</source>
+        <source>This 3D scene is waiting for permission. It contains code that came with the project and hasn’t run on this device. Run it only if you trust where the project came from.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run scene code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allows the code of every 3D scene in this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit package ↗</source>
+        <translation>Chỉnh sửa gói ↗</translation>
     </message>
     <message>
         <source>Package</source>
         <translation>Gói</translation>
     </message>
     <message>
-        <source>Procedural package</source>
-        <translation>Gói thủ tục</translation>
+        <source>3D scene package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a ready-made 3D scene for this clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace 3D scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D scene seed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D scene parameters</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The package that builds this clip&apos;s scene. Changing it resets the parameters.</source>
@@ -19523,31 +23569,69 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Hạt giống</translation>
     </message>
     <message>
-        <source>Procedural seed</source>
-        <translation>Hạt giống thủ tục</translation>
-    </message>
-    <message>
         <source>Parameters</source>
         <translation>Tham số</translation>
     </message>
+</context>
+<context>
+    <name>ProceduralPackageStore</name>
     <message>
-        <source>Procedural parameters</source>
-        <translation>Tham số thủ tục</translation>
+        <source>%1 is a link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the package is too large</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the folder is a link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the folder name isn’t usable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t copy %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t write %1</source>
+        <translation type="unfinished">Không thể ghi %1</translation>
     </message>
 </context>
 <context>
     <name>ProceduralParamsPanel</name>
     <message>
-        <source>Procedural parameters panel</source>
-        <translation>Bảng tham số thủ tục</translation>
+        <source>3D scene parameters panel</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Select a procedural clip</source>
-        <translation>Chọn một clip thủ tục</translation>
+        <source>Select a 3D scene</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pick a Procedural 3D clip on the timeline to edit its parameters here.</source>
-        <translation>Chọn một clip Thủ tục 3D trên dòng thời gian để chỉnh sửa các tham số của nó tại đây.</translation>
+        <source>Pick a 3D scene on the timeline to edit its parameters here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProceduralSceneFile</name>
+    <message>
+        <source>The 3D scene is too large to save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The script of this 3D scene was changed outside the graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene graph does not match its script</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t write %1: %2</source>
+        <translation type="unfinished">Không thể ghi %1: %2</translation>
     </message>
 </context>
 <context>
@@ -19559,6 +23643,18 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>This file isn’t a Drift project.</source>
         <translation>Tệp này không phải là một dự án Drift.</translation>
+    </message>
+    <message>
+        <source>This project was saved by a newer version of Drift. Update Drift to open it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None of the tracks in this project file can be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The project&apos;s manifest cannot be read.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -19608,6 +23704,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>dự án này đã được lưu bằng phiên bản mới hơn của Drift (định dạng %1) — cập nhật để mở nó</translation>
     </message>
     <message>
+        <source>project manifest has an addon that is not an object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>project blob table is not contiguous</source>
         <translation>bảng blob dự án không liền kề</translation>
     </message>
@@ -19620,8 +23720,16 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>tên mục nhập phương tiện dự án không có blob</translation>
     </message>
     <message>
+        <source>%1 did not read back as it was written; the disk may be failing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>unsafe file name in project: %1</source>
         <translation>tên tệp không an toàn trong dự án: %1</translation>
+    </message>
+    <message>
+        <source>the 3D scene packages in this project are too large</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>project file contains no timeline</source>
@@ -19632,32 +23740,20 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>tệp dự án bị cắt hoặc có dữ liệu theo dõi</translation>
     </message>
     <message>
-        <source>compressed block is too large</source>
-        <translation>khối nén quá lớn</translation>
+        <source>This is not a Drift project file, or it is damaged beyond reading.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>cannot compress %1</source>
-        <translation>không thể nén %1</translation>
+        <source>compressed block is too large</source>
+        <translation>khối nén quá lớn</translation>
     </message>
     <message>
         <source>project is too large to save</source>
         <translation>dự án quá lớn để lưu</translation>
     </message>
     <message>
-        <source>cannot compress the project manifest</source>
-        <translation>không thể nén bảng kê dự án</translation>
-    </message>
-    <message>
         <source>cannot write %1</source>
         <translation>không thể ghi %1</translation>
-    </message>
-    <message>
-        <source>cannot write the project manifest</source>
-        <translation>không thể ghi bản kê dự án</translation>
-    </message>
-    <message>
-        <source>cannot write project data</source>
-        <translation>không thể ghi dữ liệu dự án</translation>
     </message>
     <message>
         <source>Cancelled</source>
@@ -19666,10 +23762,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>cannot read %1</source>
         <translation>không thể đọc %1</translation>
-    </message>
-    <message>
-        <source>%1 changed while saving</source>
-        <translation>%1 đã thay đổi trong khi lưu</translation>
     </message>
     <message>
         <source>cannot finish writing %1</source>
@@ -19694,6 +23786,13 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Couldn’t create %1</source>
         <translation>Không thể tạo %1</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectDependencies</name>
+    <message>
+        <source>Captions</source>
+        <translation type="unfinished">Phụ đề</translation>
     </message>
 </context>
 <context>
@@ -19735,126 +23834,38 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Đã lưu một bản sao</translation>
     </message>
     <message>
-        <source>Couldn’t write %1: %2</source>
-        <translation>Không thể ghi %1: %2</translation>
-    </message>
-    <message>
-        <source>Project JSON saved</source>
-        <translation>Đã lưu dự án JSON</translation>
-    </message>
-    <message>
         <source>Still opening a project — try again in a moment.</source>
         <translation>Vẫn đang mở một dự án — hãy thử lại sau giây lát.</translation>
     </message>
-    <message numerus="yes">
-        <source>Project imported: %1. %n effect(s), transition(s) or generated clip(s) have no Drift equivalent and were left out.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-        </translation>
-    </message>
     <message>
-        <source>Project imported: %1</source>
+        <source>Recovered unsaved work. The files it replaces in the project folder are in .drift/conflicts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>OpenTimelineIO imported: %1. %n effect(s), transition(s) or unlinked item(s) have no Drift equivalent and were left out.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>Project JSON loaded, but %n media file(s) could not be found</source>
+        <source>Relinked %n clip(s) to ProRes transcodes</source>
         <translation>
-            <numerusform>Đã tải JSON dự án, nhưng không tìm thấy %n tệp phương tiện</numerusform>
+            <numerusform>Đã liên kết lại %n clip với bản chuyển mã ProRes</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>Project JSON loaded</source>
-        <translation>Đã tải dự án JSON</translation>
-    </message>
-    <message>
-        <source>Failed to open Premiere Pro project</source>
-        <translation>Không mở được dự án Premiere Pro</translation>
     </message>
     <message>
         <source>This project uses %1 effects, transitions or animations that aren’t installed (%2%3) — they won’t show. Open Extras to install them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dự án này sử dụng %1 hiệu ứng, chuyển cảnh hoặc hoạt ảnh chưa được cài đặt (%2%3) — chúng sẽ không hiển thị. Mở Tiện ích bổ sung để cài đặt chúng.</translation>
     </message>
     <message>
         <source>Not enough memory to save the project</source>
-        <translation type="unfinished"></translation>
+        <translation>Không đủ bộ nhớ để lưu dự án</translation>
     </message>
     <message>
         <source>Couldn’t save the project: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể lưu dự án: %1</translation>
     </message>
     <message>
         <source>Couldn’t save the project</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể lưu dự án</translation>
     </message>
     <message>
         <source>Project saved without its undo history: the history was too large to save</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Couldn’t write %1</source>
-        <translation>Không thể ghi %1</translation>
-    </message>
-    <message>
-        <source>Couldn’t read %1</source>
-        <translation>Không thể đọc %1</translation>
-    </message>
-    <message>
-        <source>Premiere Pro project imported: %1</source>
-        <translation>Dự án Premiere Pro đã nhập: %1</translation>
-    </message>
-    <message>
-        <source>That template location isn’t valid</source>
-        <translation>Vị trí mẫu đó không hợp lệ</translation>
-    </message>
-    <message>
-        <source>Failed to unpack Motion Graphics Template</source>
-        <translation>Không thể giải nén Mẫu đồ họa chuyển động</translation>
-    </message>
-    <message>
-        <source>Failed to apply template to project</source>
-        <translation>Không thể áp dụng mẫu cho dự án</translation>
-    </message>
-    <message>
-        <source>Import template: %1</source>
-        <translation>Nhập mẫu: %1</translation>
-    </message>
-    <message>
-        <source>Template imported: %1</source>
-        <translation>Mẫu đã nhập: %1</translation>
-    </message>
-    <message>
-        <source>Failed to open Kdenlive / MLT project</source>
-        <translation>Không mở được dự án Kdenlive / MLT</translation>
-    </message>
-    <message>
-        <source>Failed to open DaVinci Resolve project / timeline</source>
-        <translation>Không thể mở dự án / dòng thời gian DaVinci Resolve</translation>
-    </message>
-    <message>
-        <source>DaVinci Resolve project imported: %1</source>
-        <translation>Dự án DaVinci Resolve đã được nhập: %1</translation>
-    </message>
-    <message>
-        <source>Failed to open Edit Decision List (.edl)</source>
-        <translation>Không mở được Danh sách Quyết định Chỉnh sửa (.edl)</translation>
-    </message>
-    <message>
-        <source>EDL imported: %1</source>
-        <translation>EDL đã nhập: %1</translation>
-    </message>
-    <message>
-        <source>Failed to open OpenTimelineIO (.otio) sequence</source>
-        <translation>Không mở được chuỗi OpenTimelineIO (.otio)</translation>
-    </message>
-    <message>
-        <source>OpenTimelineIO imported: %1</source>
-        <translation>OpenTimelineIO đã nhập: %1</translation>
+        <translation>Dự án đã được lưu không kèm lịch sử hoàn tác: lịch sử quá lớn để lưu</translation>
     </message>
     <message>
         <source>That folder isn’t valid</source>
@@ -19917,6 +23928,78 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Đang giải nén phương tiện dự án…</translation>
     </message>
     <message>
+        <source>Couldn’t prepare the project for saving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 files open from File › Import/Export…</source>
+        <translation>Các tệp %1 mở từ Tệp › Nhập/Xuất…</translation>
+    </message>
+    <message numerus="yes">
+        <source>Imported %1 — %n item(s) left out. See Import/Export for details.</source>
+        <translation>
+            <numerusform>Đã nhập %1 — %n mục bị bỏ qua. Xem Nhập/Xuất để biết chi tiết.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Imported %1</source>
+        <translation>Đã nhập %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n media file(s) could not be found.</source>
+        <translation>
+            <numerusform>Không tìm thấy %n tệp phương tiện.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Parts of this project are damaged and were left out. The file is unchanged; saving asks for a new place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file was damaged and has been read from its second copy. Save the project to repair it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n embedded media file(s) are damaged and show as offline: %1.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Added fonts from the project: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not embedded: %1. The font&apos;s licence forbids it, so it has to be installed where the project is opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 isn’t a project folder (there is no project.json in it)</source>
+        <translation>%1 không phải là thư mục dự án (không có tệp project.json bên trong)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Project folder loaded, but %n media file(s) could not be found</source>
+        <translation>
+            <numerusform>Đã tải thư mục dự án, nhưng không tìm thấy %n tệp phương tiện</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Project folder loaded</source>
+        <translation>Đã tải thư mục dự án</translation>
+    </message>
+    <message>
+        <source>Detach generated items</source>
+        <translation>Tách các mục đã tạo</translation>
+    </message>
+    <message>
+        <source>Detach clip</source>
+        <translation>Tách clip</translation>
+    </message>
+    <message>
+        <source>Exported %1</source>
+        <translation>Đã xuất %1</translation>
+    </message>
+    <message>
         <source>No recovery file found</source>
         <translation>Không tìm thấy tệp khôi phục</translation>
     </message>
@@ -19925,149 +24008,335 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Đã khôi phục công việc chưa lưu</translation>
     </message>
     <message>
+        <source>Couldn’t read the recovery file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That earlier version is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restored an earlier version, unsaved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bin folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Markers</source>
+        <translation type="unfinished">Điểm đánh dấu</translation>
+    </message>
+    <message>
+        <source>Guides</source>
+        <translation type="unfinished">Đường kẻ</translation>
+    </message>
+    <message>
+        <source>Beat maps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editor state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Media entry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transcript</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nested timeline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation type="unfinished">Clip</translation>
+    </message>
+    <message>
+        <source>Position and size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished">Tốc độ</translation>
+    </message>
+    <message>
+        <source>Audio settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fades</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished">Văn bản</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation type="unfinished">Phụ đề</translation>
+    </message>
+    <message>
+        <source>Shapes</source>
+        <translation type="unfinished">Hình dạng</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation type="unfinished">Hiệu ứng</translation>
+    </message>
+    <message>
+        <source>Masks</source>
+        <translation type="unfinished">Mặt nạ</translation>
+    </message>
+    <message>
+        <source>3D models</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D scene settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphic sources</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tracking</source>
+        <translation type="unfinished">Theo dõi</translation>
+    </message>
+    <message>
+        <source>Stabilization</source>
+        <translation type="unfinished">Ổn định</translation>
+    </message>
+    <message>
+        <source>Cached previews</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File index</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 on track %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 (%n clip(s))</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Discarded unsaved work from the last session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Started new session</source>
         <translation>Bắt đầu phiên mới</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectFolderBanner</name>
+    <message>
+        <source>Project folder — %1</source>
+        <translation>Thư mục dự án — %1</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Bỏ qua</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectFolderController</name>
+    <message>
+        <source>%1 was changed on disk while you edited it; the version on disk was kept and yours is in .drift/conflicts</source>
+        <translation>%1 đã bị thay đổi trên ổ đĩa trong khi bạn đang chỉnh sửa; phiên bản trên ổ đĩa được giữ lại và bản của bạn nằm trong .drift/conflicts</translation>
+    </message>
+    <message numerus="yes">
+        <source> and %n more</source>
+        <translation>
+            <numerusform> và %n mục khác</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The project folder has no project.json (moved or deleted?)</source>
+        <translation>Thư mục dự án không có tệp project.json (đã bị di chuyển hoặc xóa?)</translation>
+    </message>
+    <message>
+        <source>External edit: %1</source>
+        <translation>Chỉnh sửa từ bên ngoài: %1</translation>
+    </message>
+    <message>
+        <source>Template render finished</source>
+        <translation>Kết xuất mẫu hoàn tất</translation>
+    </message>
+    <message>
+        <source>Template render failed</source>
+        <translation>Kết xuất mẫu thất bại</translation>
+    </message>
+    <message>
+        <source>Could not start the renderer</source>
+        <translation>Không thể khởi chạy trình kết xuất</translation>
+    </message>
+    <message>
+        <source>Rendering a template needs a desktop build</source>
+        <translation>Việc kết xuất một mẫu cần phiên bản dành cho máy tính</translation>
+    </message>
+    <message>
+        <source>%1 already exists and isn’t empty</source>
+        <translation>%1 đã tồn tại và không trống</translation>
+    </message>
+    <message>
+        <source>Saved as project folder %1</source>
+        <translation>Đã lưu thành thư mục dự án %1</translation>
     </message>
 </context>
 <context>
     <name>ProjectHealthDialog</name>
     <message>
         <source>Missing media</source>
-        <translation type="unfinished"></translation>
+        <translation>Thiếu phương tiện</translation>
     </message>
     <message>
         <source>Missing asset</source>
-        <translation type="unfinished"></translation>
+        <translation>Thiếu tài nguyên</translation>
     </message>
     <message>
         <source>Asset mismatch</source>
-        <translation type="unfinished"></translation>
+        <translation>Tài nguyên không khớp</translation>
     </message>
     <message>
         <source>Past end of media</source>
-        <translation type="unfinished"></translation>
+        <translation>Vượt quá cuối phương tiện</translation>
     </message>
     <message>
         <source>Orphaned effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiệu ứng mồ côi</translation>
     </message>
     <message>
         <source>Broken link</source>
-        <translation type="unfinished"></translation>
+        <translation>Liên kết bị hỏng</translation>
     </message>
     <message>
         <source>Dangling transition</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển cảnh lơ lửng</translation>
     </message>
     <message>
         <source>Empty lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Làn trống</translation>
     </message>
     <message>
         <source>Overlap</source>
-        <translation type="unfinished">Chồng lớp</translation>
+        <translation>Chồng lớp</translation>
     </message>
     <message>
         <source>Unused asset</source>
-        <translation type="unfinished"></translation>
+        <translation>Tài nguyên không dùng</translation>
     </message>
     <message>
         <source>Project health</source>
-        <translation type="unfinished"></translation>
+        <translation>Tình trạng dự án</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Đóng</translation>
+        <translation>Đóng</translation>
     </message>
     <message numerus="yes">
         <source>Relinked %n file(s), %1 still missing</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã liên kết lại %n tệp, vẫn còn thiếu %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Relinked %n file(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Đã liên kết lại %n tệp</numerusform>
         </translation>
     </message>
     <message>
         <source>Search folder for missing media</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm phương tiện bị thiếu trong thư mục</translation>
     </message>
     <message>
         <source>Remove unused assets</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tài nguyên không dùng</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
     <message numerus="yes">
         <source>Removed %n asset(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã xóa %n tài nguyên</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>These %n asset(s) are not used by any clip. Removing them can be undone.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n tài nguyên này không được clip nào sử dụng. Có thể hoàn tác việc xóa chúng.</numerusform>
         </translation>
     </message>
     <message>
         <source>Relink folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Liên kết lại thư mục</translation>
     </message>
     <message>
         <source>Relink</source>
-        <translation type="unfinished">Liên kết lại</translation>
+        <translation>Liên kết lại</translation>
     </message>
     <message>
         <source>Missing files under the old folder are pointed at the same place under the new one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các tệp bị thiếu trong thư mục cũ sẽ được trỏ tới cùng vị trí trong thư mục mới.</translation>
     </message>
     <message>
         <source>Old folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Thư mục cũ</translation>
     </message>
     <message>
         <source>D:/footage</source>
-        <translation type="unfinished"></translation>
+        <translation>D:/footage</translation>
     </message>
     <message>
         <source>New folder</source>
-        <translation type="unfinished">Thư mục mới</translation>
+        <translation>Thư mục mới</translation>
     </message>
     <message>
         <source>Browse…</source>
-        <translation type="unfinished"></translation>
+        <translation>Duyệt…</translation>
     </message>
     <message>
         <source>No problems found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không phát hiện vấn đề nào.</translation>
     </message>
     <message numerus="yes">
         <source>%n finding(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n vấn đề được tìm thấy</numerusform>
         </translation>
     </message>
     <message>
         <source>(first %1 listed)</source>
-        <translation type="unfinished"></translation>
+        <translation>(hiển thị %1 mục đầu tiên)</translation>
     </message>
     <message>
         <source>Remove unused assets…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tài nguyên không dùng…</translation>
     </message>
     <message>
         <source>Relink folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Liên kết lại thư mục…</translation>
     </message>
     <message>
         <source>Search folder for missing media…</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm phương tiện bị thiếu trong thư mục…</translation>
     </message>
 </context>
 <context>
@@ -20191,47 +24460,47 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Select a clip to…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip để…</translation>
     </message>
     <message>
         <source>Captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Phụ đề</translation>
     </message>
     <message>
         <source>Open the subtitle cues to generate or edit captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở các đoạn phụ đề để tạo hoặc chỉnh sửa phụ đề</translation>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished">Tốc độ</translation>
+        <translation>Tốc độ</translation>
     </message>
     <message>
         <source>Select the clip at the playhead and open its Speed tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn clip tại đầu phát và mở thẻ Tốc độ của nó</translation>
     </message>
     <message>
         <source>Look</source>
-        <translation type="unfinished"></translation>
+        <translation>Giao diện màu</translation>
     </message>
     <message>
         <source>Select the clip at the playhead and open its Effects tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn clip tại đầu phát và mở thẻ Hiệu ứng của nó</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="unfinished">Văn bản</translation>
+        <translation>Văn bản</translation>
     </message>
     <message>
         <source>Select the clip at the playhead and open its Text tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn clip tại đầu phát và mở thẻ Văn bản của nó</translation>
     </message>
     <message>
         <source>Background</source>
-        <translation type="unfinished">Hình nền</translation>
+        <translation>Hình nền</translation>
     </message>
     <message>
         <source>Open Masking to remove or replace the background</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở Mặt nạ để xóa hoặc thay thế phông nền</translation>
     </message>
 </context>
 <context>
@@ -20242,7 +24511,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Name, notes and basic details of the clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tên, ghi chú và chi tiết cơ bản của clip.</translation>
     </message>
     <message>
         <source>Text</source>
@@ -20250,7 +24519,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Edit the words, font, colour and animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa chữ, phông chữ, màu sắc và hoạt ảnh.</translation>
     </message>
     <message>
         <source>Shape</source>
@@ -20258,7 +24527,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Fill, outline and corners of the shape.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tô màu, đường viền và góc bo của hình dạng.</translation>
     </message>
     <message>
         <source>Motion</source>
@@ -20266,7 +24535,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Edit the animated vector graphic.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa đồ họa vectơ động.</translation>
     </message>
     <message>
         <source>3D Model</source>
@@ -20274,7 +24543,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Position and light the 3D model.</source>
-        <translation type="unfinished"></translation>
+        <translation>Định vị và chiếu sáng mô hình 3D.</translation>
     </message>
     <message>
         <source>PDF</source>
@@ -20282,15 +24551,23 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Choose the pages to show.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Procedural</source>
-        <translation>Thủ tục</translation>
+        <translation>Chọn các trang cần hiển thị.</translation>
     </message>
     <message>
         <source>Adjust the generated visual.</source>
+        <translation>Điều chỉnh hình ảnh được tạo.</translation>
+    </message>
+    <message>
+        <source>3D scene</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Generator</source>
+        <translation>Trình tạo</translation>
+    </message>
+    <message>
+        <source>Adjust the generated picture.</source>
+        <translation>Điều chỉnh bức ảnh được tạo.</translation>
     </message>
     <message>
         <source>Subtitles</source>
@@ -20298,6 +24575,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Edit caption lines and their timing.</source>
+        <translation>Chỉnh sửa các dòng phụ đề và thời gian của chúng.</translation>
+    </message>
+    <message>
+        <source>Captions</source>
+        <translation type="unfinished">Phụ đề</translation>
+    </message>
+    <message>
+        <source>Pick an animated caption style.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -20306,7 +24591,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Move, scale, rotate and crop the clip on the canvas.</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển, thu phóng, xoay và cắt khung clip trên canvas.</translation>
     </message>
     <message>
         <source>Camera</source>
@@ -20314,6 +24599,22 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Pan, zoom and move the viewpoint.</source>
+        <translation>Lia, thu phóng và di chuyển góc nhìn.</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
+    </message>
+    <message>
+        <source>Aim and colour a light for the 3D clips.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what surrounds the 3D clips and lights them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -20322,7 +24623,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Smooth out shaky handheld footage.</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm mượt cảnh quay cầm tay bị rung.</translation>
     </message>
     <message>
         <source>Animation</source>
@@ -20330,7 +24631,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Add intro, outro and looping motion.</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm chuyển động mở đầu, kết thúc và lặp lại.</translation>
     </message>
     <message>
         <source>Audio</source>
@@ -20338,7 +24639,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Volume, fades, noise removal and ducking.</source>
-        <translation type="unfinished"></translation>
+        <translation>Âm lượng, làm mờ dần, khử nhiễu và tự động giảm âm nền.</translation>
     </message>
     <message>
         <source>Speed</source>
@@ -20346,7 +24647,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Slow down, speed up, reverse or ramp the speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm chậm, tăng tốc, đảo ngược hoặc tạo đường dốc tốc độ.</translation>
     </message>
     <message>
         <source>Blending</source>
@@ -20354,7 +24655,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Opacity and how the clip mixes with layers below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Độ mờ đục và cách clip hòa trộn với các lớp bên dưới.</translation>
     </message>
     <message>
         <source>Masks</source>
@@ -20362,7 +24663,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Show only part of the clip, or remove its background.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉ hiển thị một phần của clip hoặc xóa phông nền.</translation>
     </message>
     <message>
         <source>Effects</source>
@@ -20370,7 +24671,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Filters, blurs and colour looks on this clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ lọc, làm mờ và bộ màu trên clip này.</translation>
     </message>
     <message>
         <source>Audio FX</source>
@@ -20378,7 +24679,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Echo, EQ and other sound effects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiếng vang, EQ và các hiệu ứng âm thanh khác.</translation>
     </message>
     <message>
         <source>Transition</source>
@@ -20386,15 +24687,15 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>How this clip blends into the next one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cách clip này chuyển tiếp sang clip tiếp theo.</translation>
     </message>
     <message>
         <source>Move the playhead over a clip first</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển đầu phát qua một clip trước</translation>
     </message>
     <message>
         <source>The clip at the playhead has no %1 tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip tại đầu phát không có thẻ %1</translation>
     </message>
     <message>
         <source>Select a clip to edit its %1</source>
@@ -20421,11 +24722,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>PropertiesSuggestionStrip</name>
     <message>
         <source>Do it</source>
-        <translation type="unfinished"></translation>
+        <translation>Thực hiện</translation>
     </message>
     <message>
         <source>Not now</source>
-        <translation type="unfinished">Không phải bây giờ</translation>
+        <translation>Không phải bây giờ</translation>
     </message>
 </context>
 <context>
@@ -20448,7 +24749,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Reset %1</source>
-        <translation type="unfinished">Đặt lại %1</translation>
+        <translation>Đặt lại %1</translation>
     </message>
     <message>
         <source>Easing: %1 — click to change</source>
@@ -20459,16 +24760,12 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Keyframe trước</translation>
     </message>
     <message>
-        <source>Remove %1&apos;s keyframe at the playhead</source>
-        <translation>Xóa keyframe của %1 tại đầu phát</translation>
-    </message>
-    <message>
-        <source>Add a keyframe for %1 at the playhead</source>
-        <translation>Thêm keyframe cho %1 tại đầu phát</translation>
-    </message>
-    <message>
         <source>Next keyframe</source>
         <translation>Keyframe kế tiếp</translation>
+    </message>
+    <message>
+        <source>Whole turns: drag to add or remove turns, click to type a count</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Drag to adjust, click to type an exact %1</source>
@@ -20705,12 +25002,96 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>A%1</translation>
     </message>
     <message>
+        <source>%1 is damaged in the archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not a valid ZIP archive</source>
         <translation>Không phải là kho lưu trữ ZIP hợp lệ</translation>
     </message>
     <message>
+        <source>%1 is too large</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 uses an unsupported compression method</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsafe file name in archive: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is in the archive twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read all of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write the archive: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>MOGRT archive is empty or invalid</source>
         <translation>Kho lưu trữ MOGRT trống hoặc không hợp lệ</translation>
+    </message>
+    <message>
+        <source>The archive has no definition.json or manifest.xml, so it is not a Premiere motion graphics template.</source>
+        <translation>Tệp lưu trữ không có definition.json hoặc manifest.xml, nên đây không phải là mẫu đồ họa chuyển động Premiere.</translation>
+    </message>
+    <message>
+        <source>The template size was not found; 1920x1080 was assumed.</source>
+        <translation>Không tìm thấy kích thước mẫu; đã giả định 1920x1080.</translation>
+    </message>
+    <message>
+        <source>The template frame rate was not found; 30 fps was assumed.</source>
+        <translation>Không tìm thấy tốc độ khung hình của mẫu; đã giả định 30 fps.</translation>
+    </message>
+    <message>
+        <source>The template duration was not found; 5 seconds was assumed.</source>
+        <translation>Không tìm thấy thời lượng mẫu; đã giả định 5 giây.</translation>
+    </message>
+    <message>
+        <source>The bundled Premiere project is imported as tracks. Its effects, transitions and keyframes are not reproduced.</source>
+        <translation>Dự án Premiere đi kèm được nhập dưới dạng các track. Hiệu ứng, chuyển cảnh và keyframe của nó không được tái tạo.</translation>
+    </message>
+    <message>
+        <source>Text properties are not applied when the template bundles a Premiere project.</source>
+        <translation>Thuộc tính văn bản không được áp dụng khi mẫu đi kèm một dự án Premiere.</translation>
+    </message>
+    <message>
+        <source>Media files are added to the bin only, not placed on the timeline.</source>
+        <translation>Các tệp phương tiện chỉ được thêm vào kho phương tiện, không được đặt lên dòng thời gian.</translation>
+    </message>
+    <message>
+        <source>Text is placed at a guessed position and size. The template&apos;s layout, font weight and animation are not reproduced.</source>
+        <translation>Văn bản được đặt ở vị trí và kích thước ước đoán. Bố cục, độ đậm phông chữ và hoạt ảnh của mẫu không được tái tạo.</translation>
+    </message>
+    <message>
+        <source>Image controls are not applied.</source>
+        <translation>Các điều khiển hình ảnh không được áp dụng.</translation>
+    </message>
+    <message>
+        <source>Controls of type &quot;%1&quot; are not applied.</source>
+        <translation>Các điều khiển thuộc loại &quot;%1&quot; không được áp dụng.</translation>
+    </message>
+    <message>
+        <source>The template size and frame rate are applied only to an empty project.</source>
+        <translation>Kích thước và tốc độ khung hình của mẫu chỉ được áp dụng cho một dự án trống.</translation>
+    </message>
+    <message>
+        <source>The template has no text or media that this import can use.</source>
+        <translation>Mẫu không có văn bản hoặc phương tiện nào mà lần nhập này có thể sử dụng.</translation>
     </message>
     <message>
         <source>Could not open file: %1</source>
@@ -20735,14 +25116,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Root element is &lt;%1&gt;, expected &lt;fcpxml&gt;</source>
         <translation>Phần tử gốc là &lt;%1&gt;, được cần là &lt;fcpxml&gt;</translation>
-    </message>
-    <message>
-        <source>Cannot open DaVinci Resolve project archive: %1</source>
-        <translation>Không thể mở kho lưu trữ dự án DaVinci Resolve: %1</translation>
-    </message>
-    <message>
-        <source>DaVinci Resolve project archive is empty or invalid</source>
-        <translation>Kho lưu trữ dự án DaVinci Resolve trống hoặc không hợp lệ</translation>
     </message>
     <message>
         <source>No edit events found in EDL</source>
@@ -20810,26 +25183,170 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Release to delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Thả ra để xóa</translation>
     </message>
     <message>
         <source>In %1 → Out %2</source>
-        <translation type="unfinished">Vào %1 → Ra %2</translation>
+        <translation>Vào %1 → Ra %2</translation>
+    </message>
+    <message>
+        <source>Note %1 (ch %2)</source>
+        <translation>Nốt %1 (kênh %2)</translation>
+    </message>
+    <message>
+        <source>Pitch bend (ch %1)</source>
+        <translation>Uốn cao độ (kênh %1)</translation>
+    </message>
+    <message>
+        <source>NRPN %1 (ch %2)</source>
+        <translation>NRPN %1 (kênh %2)</translation>
+    </message>
+    <message>
+        <source>CC %1 fine (ch %2)</source>
+        <translation>CC %1 tinh chỉnh (kênh %2)</translation>
+    </message>
+    <message>
+        <source>CC %1 (ch %2)</source>
+        <translation>CC %1 (kênh %2)</translation>
+    </message>
+    <message>
+        <source>Fader %1</source>
+        <translation>Cần gạt %1</translation>
+    </message>
+    <message>
+        <source>V-pot %1</source>
+        <translation>V-pot %1</translation>
+    </message>
+    <message>
+        <source>Master fader</source>
+        <translation>Cần gạt chính</translation>
+    </message>
+    <message>
+        <source>Jog wheel</source>
+        <translation>Bánh xe jog</translation>
+    </message>
+    <message>
+        <source>Select %1</source>
+        <translation>Chọn %1</translation>
+    </message>
+    <message>
+        <source>Mute %1</source>
+        <translation>Tắt tiếng %1</translation>
+    </message>
+    <message>
+        <source>Solo %1</source>
+        <translation>Độc tấu %1</translation>
+    </message>
+    <message>
+        <source>Rec %1</source>
+        <translation>Ghi %1</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Phát</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Dừng</translation>
+    </message>
+    <message>
+        <source>Step back</source>
+        <translation>Lùi lại</translation>
+    </message>
+    <message>
+        <source>Step forward</source>
+        <translation>Tiến tới</translation>
+    </message>
+    <message>
+        <source>%1 trackball X</source>
+        <translation>Bi xoay %1 X</translation>
+    </message>
+    <message>
+        <source>%1 trackball Y</source>
+        <translation>Bi xoay %1 Y</translation>
+    </message>
+    <message>
+        <source>%1 ring</source>
+        <translation>Vòng xoay %1</translation>
+    </message>
+    <message>
+        <source>Look pad X</source>
+        <translation>Bàn xoay góc nhìn X</translation>
+    </message>
+    <message>
+        <source>Look pad Y</source>
+        <translation>Bàn xoay góc nhìn Y</translation>
+    </message>
+    <message>
+        <source>Gyro yaw</source>
+        <translation>Xoay ngang con quay (Yaw)</translation>
+    </message>
+    <message>
+        <source>Gyro pitch</source>
+        <translation>Nghiêng dọc con quay (Pitch)</translation>
+    </message>
+    <message>
+        <source>Not a valid VEGAS Pro project file</source>
+        <translation>Không phải tệp dự án VEGAS Pro hợp lệ</translation>
+    </message>
+    <message>
+        <source>The VEGAS Pro project header is corrupted</source>
+        <translation>Phần đầu tệp dự án VEGAS Pro bị hỏng</translation>
+    </message>
+    <message>
+        <source>No timeline tracks found in the VEGAS Pro project</source>
+        <translation>Không tìm thấy track dòng thời gian nào trong dự án VEGAS Pro</translation>
+    </message>
+    <message>
+        <source>ZIP archive is empty</source>
+        <translation>Tệp nén ZIP bị trống</translation>
+    </message>
+    <message>
+        <source>The file could not be scanned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output folder could not be created.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decoding the audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing could be decoded from that file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Separating the vocals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finding the beats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finding the rhythm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move node</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>QuickAddPopup</name>
     <message>
         <source>Add and connect…</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm và kết nối…</translation>
     </message>
     <message>
         <source>Search nodes…</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm nút…</translation>
     </message>
     <message>
         <source>No matching nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có nút nào khớp</translation>
     </message>
 </context>
 <context>
@@ -20882,267 +25399,267 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>QuickSetupAgenticPage</name>
     <message>
         <source>None</source>
-        <translation type="unfinished">Không</translation>
+        <translation>Không</translation>
     </message>
     <message>
         <source>Hide the AI workspaces and the Ask button</source>
-        <translation type="unfinished"></translation>
+        <translation>Ẩn các không gian làm việc AI và nút Hỏi</translation>
     </message>
     <message>
         <source>Some</source>
-        <translation type="unfinished"></translation>
+        <translation>Một ít</translation>
     </message>
     <message>
         <source>Keep AI tools and Ask within reach</source>
-        <translation type="unfinished"></translation>
+        <translation>Giữ công cụ AI và nút Hỏi trong tầm tay</translation>
     </message>
     <message>
         <source>Lots</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhiều</translation>
     </message>
     <message>
         <source>AI agents are part of how I edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Các tác nhân AI là một phần trong cách tôi chỉnh sửa</translation>
     </message>
     <message>
         <source>Will you work with AI agents?</source>
-        <translation type="unfinished"></translation>
+        <translation>Bạn sẽ làm việc với các tác nhân AI chứ?</translation>
     </message>
     <message>
         <source>Drift can be driven by assistants such as Claude through MCP. Choose how much of that to show.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drift có thể được điều khiển bởi các trợ lý như Claude thông qua MCP. Chọn mức độ hiển thị các tính năng đó.</translation>
     </message>
 </context>
 <context>
     <name>QuickSetupDownloads</name>
     <message>
         <source>Needs a newer version of Drift.</source>
-        <translation type="unfinished">Cần một phiên bản mới hơn của Drift.</translation>
+        <translation>Cần một phiên bản mới hơn của Drift.</translation>
     </message>
     <message>
         <source>Not available in the download store.</source>
-        <translation type="unfinished">Không có sẵn trong cửa hàng tải xuống.</translation>
+        <translation>Không có sẵn trong cửa hàng tải xuống.</translation>
     </message>
     <message>
         <source>The download failed.</source>
-        <translation type="unfinished">Tải xuống không thành công.</translation>
+        <translation>Tải xuống không thành công.</translation>
     </message>
 </context>
 <context>
     <name>QuickSetupExperiencePage</name>
     <message>
         <source>First time</source>
-        <translation type="unfinished"></translation>
+        <translation>Lần đầu tiên</translation>
     </message>
     <message>
         <source>Fewer workspaces, labelled tabs and hints as you go</source>
-        <translation type="unfinished"></translation>
+        <translation>Ít không gian làm việc hơn, các thẻ có nhãn và gợi ý trong quá trình làm</translation>
     </message>
     <message>
         <source>Some experience</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã có chút kinh nghiệm</translation>
     </message>
     <message>
         <source>All the usual tools, labels and hints</source>
-        <translation type="unfinished"></translation>
+        <translation>Tất cả các công cụ thông thường, nhãn và gợi ý</translation>
     </message>
     <message>
         <source>Pro</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyên nghiệp</translation>
     </message>
     <message>
         <source>Every workspace, compact tabs and no hints</source>
-        <translation type="unfinished"></translation>
+        <translation>Mọi không gian làm việc, thẻ thu gọn và không có gợi ý</translation>
     </message>
     <message>
         <source>How much editing have you done?</source>
-        <translation type="unfinished"></translation>
+        <translation>Bạn đã chỉnh sửa video nhiều chưa?</translation>
     </message>
     <message>
         <source>This decides how much Drift shows at first. Anything hidden stays reachable from search (Ctrl+K) and in Settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lựa chọn này quyết định mức độ Drift hiển thị ban đầu. Mọi thứ bị ẩn vẫn truy cập được từ tìm kiếm (Ctrl+K) và trong Cài đặt.</translation>
     </message>
 </context>
 <context>
     <name>QuickSetupFinishPage</name>
     <message>
         <source>YouTube</source>
-        <translation type="unfinished">YouTube</translation>
+        <translation>YouTube</translation>
     </message>
     <message>
         <source>Shorts</source>
-        <translation type="unfinished"></translation>
+        <translation>Video ngắn</translation>
     </message>
     <message>
         <source>Films</source>
-        <translation type="unfinished"></translation>
+        <translation>Phim</translation>
     </message>
     <message>
         <source>Podcasts</source>
-        <translation type="unfinished"></translation>
+        <translation>Podcast</translation>
     </message>
     <message>
         <source>Tutorials</source>
-        <translation type="unfinished"></translation>
+        <translation>Hướng dẫn</translation>
     </message>
     <message>
         <source>First time</source>
-        <translation type="unfinished"></translation>
+        <translation>Lần đầu tiên</translation>
     </message>
     <message>
         <source>Some experience</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã có chút kinh nghiệm</translation>
     </message>
     <message>
         <source>Pro</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyên nghiệp</translation>
     </message>
     <message>
         <source>Start a YouTube project</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt đầu dự án YouTube</translation>
     </message>
     <message>
         <source>Start a vertical project</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt đầu dự án video dọc</translation>
     </message>
     <message>
         <source>Start a widescreen project</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt đầu dự án màn ảnh rộng</translation>
     </message>
     <message>
         <source>Start a podcast project</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt đầu dự án podcast</translation>
     </message>
     <message>
         <source>Start a tutorial project</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt đầu dự án hướng dẫn</translation>
     </message>
     <message>
         <source>You&apos;re all set</source>
-        <translation type="unfinished">Mọi thứ đã sẵn sàng</translation>
+        <translation>Mọi thứ đã sẵn sàng</translation>
     </message>
     <message>
         <source>Your Drift: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Drift của bạn: %1</translation>
     </message>
     <message>
         <source>Open the editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở trình chỉnh sửa</translation>
     </message>
     <message>
         <source>Add-ons installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã cài đặt các add-on</translation>
     </message>
     <message>
         <source>Installing add-ons: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang cài đặt add-on: %1 / %2</translation>
     </message>
     <message>
         <source>You can continue now. Downloads carry on in the editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bạn có thể tiếp tục ngay bây giờ. Quá trình tải xuống sẽ tiếp tục trong trình chỉnh sửa.</translation>
     </message>
     <message>
         <source>Couldn&apos;t reach the download store. Until the essentials are installed the editor will be missing basic effects, transitions and fonts. You can install them later from Extras.</source>
-        <translation type="unfinished">Không thể truy cập cửa hàng tải xuống. Cho đến khi các thành phần thiết yếu được cài đặt, trình chỉnh sửa sẽ thiếu các hiệu ứng cơ bản, chuyển cảnh và phông chữ. Bạn có thể cài đặt chúng sau từ mục Bổ trợ.</translation>
+        <translation>Không thể truy cập cửa hàng tải xuống. Cho đến khi các thành phần thiết yếu được cài đặt, trình chỉnh sửa sẽ thiếu các hiệu ứng cơ bản, chuyển cảnh và phông chữ. Bạn có thể cài đặt chúng sau từ mục Bổ trợ.</translation>
     </message>
     <message>
         <source>Some packs didn&apos;t install. Until they are, the editor will be missing basic effects, transitions and fonts. You can install them later from Extras.</source>
-        <translation type="unfinished">Một số gói không thể cài đặt. Cho đến khi chúng được cài đặt, trình chỉnh sửa sẽ thiếu các hiệu ứng cơ bản, chuyển cảnh và phông chữ. Bạn có thể cài đặt chúng sau từ mục Bổ trợ.</translation>
+        <translation>Một số gói không thể cài đặt. Cho đến khi chúng được cài đặt, trình chỉnh sửa sẽ thiếu các hiệu ứng cơ bản, chuyển cảnh và phông chữ. Bạn có thể cài đặt chúng sau từ mục Bổ trợ.</translation>
     </message>
     <message>
         <source>Retry</source>
-        <translation type="unfinished">Thử lại</translation>
+        <translation>Thử lại</translation>
     </message>
     <message>
         <source>Hide details</source>
-        <translation type="unfinished"></translation>
+        <translation>Ẩn chi tiết</translation>
     </message>
     <message>
         <source>Show details</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị chi tiết</translation>
     </message>
     <message>
         <source>Optional</source>
-        <translation type="unfinished">Tùy chọn</translation>
+        <translation>Tùy chọn</translation>
     </message>
     <message>
         <source>Drift will restart to apply the interface size. Downloads still running will stop and can be resumed from Extras.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drift sẽ khởi động lại để áp dụng kích thước giao diện. Các lượt tải xuống đang chạy sẽ dừng lại và có thể tiếp tục từ mục Tiện ích bổ sung.</translation>
     </message>
     <message>
         <source>Drift will restart to apply the interface size.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drift sẽ khởi động lại để áp dụng kích thước giao diện.</translation>
     </message>
     <message>
         <source>Just open the editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉ mở trình chỉnh sửa</translation>
     </message>
     <message>
         <source>Questions or ideas?</source>
-        <translation type="unfinished"></translation>
+        <translation>Có câu hỏi hay ý tưởng?</translation>
     </message>
     <message>
         <source>Join our Discord</source>
-        <translation type="unfinished">Tham gia Discord của chúng tôi</translation>
+        <translation>Tham gia Discord của chúng tôi</translation>
     </message>
     <message>
         <source>If Drift crashes, it sends an error report to help fix it. No project files or media are included. You can turn this off in Settings.</source>
-        <translation type="unfinished">Nếu Drift gặp sự cố, ứng dụng sẽ gửi báo cáo lỗi để giúp khắc phục. Không bao gồm tệp dự án hoặc phương tiện. Bạn có thể tắt tính năng này trong Cài đặt.</translation>
+        <translation>Nếu Drift gặp sự cố, ứng dụng sẽ gửi báo cáo lỗi để giúp khắc phục. Không bao gồm tệp dự án hoặc phương tiện. Bạn có thể tắt tính năng này trong Cài đặt.</translation>
     </message>
 </context>
 <context>
     <name>QuickSetupMakePage</name>
     <message>
         <source>YouTube videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Video YouTube</translation>
     </message>
     <message>
         <source>Long videos in widescreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Video dài ở khung hình rộng</translation>
     </message>
     <message>
         <source>Shorts and Reels</source>
-        <translation type="unfinished"></translation>
+        <translation>Shorts và Reels</translation>
     </message>
     <message>
         <source>Vertical videos for phones</source>
-        <translation type="unfinished"></translation>
+        <translation>Video dọc cho điện thoại</translation>
     </message>
     <message>
         <source>Films</source>
-        <translation type="unfinished"></translation>
+        <translation>Phim</translation>
     </message>
     <message>
         <source>Cinematic edits and color grading</source>
-        <translation type="unfinished"></translation>
+        <translation>Dựng phim điện ảnh và chỉnh màu</translation>
     </message>
     <message>
         <source>Podcasts</source>
-        <translation type="unfinished"></translation>
+        <translation>Podcast</translation>
     </message>
     <message>
         <source>Talking heads, captions and clean audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Quay người nói, phụ đề và âm thanh sạch</translation>
     </message>
     <message>
         <source>Tutorials</source>
-        <translation type="unfinished"></translation>
+        <translation>Hướng dẫn</translation>
     </message>
     <message>
         <source>Screen recordings and walkthroughs</source>
-        <translation type="unfinished"></translation>
+        <translation>Quay màn hình và video chỉ dẫn</translation>
     </message>
     <message>
         <source>What do you make?</source>
-        <translation type="unfinished"></translation>
+        <translation>Bạn tạo nội dung gì?</translation>
     </message>
     <message>
         <source>Drift sets up new projects, the workspace and suggested add-ons to match. You can skip this and change it later in Settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drift thiết lập dự án mới, không gian làm việc và các add-on gợi ý cho phù hợp. Bạn có thể bỏ qua bước này và thay đổi sau trong Cài đặt.</translation>
     </message>
     <message>
         <source>Skip</source>
-        <translation type="unfinished">Bỏ qua</translation>
+        <translation>Bỏ qua</translation>
     </message>
 </context>
 <context>
@@ -21164,7 +25681,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Drift looks cramped or oversized at this screen resolution. We picked a size that fits; change it if you like.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drift trông chật chội hoặc quá lớn ở độ phân giải màn hình này. Chúng tôi đã chọn kích thước phù hợp; hãy đổi nếu bạn muốn.</translation>
     </message>
     <message>
         <source>Windows</source>
@@ -21194,7 +25711,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Choose how Drift looks, and an accent colour. You can change both any time in Settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn giao diện cho Drift và màu nhấn. Bạn có thể thay đổi cả hai bất cứ lúc nào trong Cài đặt.</translation>
     </message>
     <message>
         <source>Match system</source>
@@ -21218,7 +25735,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Accent colour</source>
-        <translation type="unfinished">Màu nhấn</translation>
+        <translation>Màu nhấn</translation>
     </message>
 </context>
 <context>
@@ -21262,31 +25779,51 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>New project</source>
-        <translation type="unfinished">Dự án mới</translation>
+        <translation>Dự án mới</translation>
     </message>
     <message>
         <source>Open…</source>
+        <translation>Mở…</translation>
+    </message>
+    <message>
+        <source>Restore previous version…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Export video…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất video…</translation>
+    </message>
+    <message>
+        <source>Render queue…</source>
+        <translation>Hàng đợi kết xuất…</translation>
     </message>
     <message>
         <source>Import / Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập / Xuất</translation>
     </message>
     <message>
-        <source>Save project as JSON…</source>
-        <translation type="unfinished"></translation>
+        <source>Open project folder…</source>
+        <translation>Mở thư mục dự án…</translation>
     </message>
     <message>
-        <source>Open project from JSON…</source>
-        <translation type="unfinished"></translation>
+        <source>Save as project folder…</source>
+        <translation>Lưu thành thư mục dự án…</translation>
+    </message>
+    <message>
+        <source>Export .drift bundle…</source>
+        <translation>Xuất gói .drift…</translation>
+    </message>
+    <message>
+        <source>Render with data…</source>
+        <translation>Kết xuất với dữ liệu…</translation>
+    </message>
+    <message>
+        <source>Import/Export…</source>
+        <translation>Nhập/Xuất…</translation>
     </message>
     <message>
         <source>Check for missing media…</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiểm tra phương tiện bị thiếu…</translation>
     </message>
     <message>
         <source>Save as…</source>
@@ -21295,14 +25832,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Save with media…</source>
         <translation>Lưu với phương tiện…</translation>
-    </message>
-    <message>
-        <source>Import Kdenlive / Shotcut project (experimental)…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Import OpenTimelineIO (.otio) (experimental)…</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Project properties…</source>
@@ -21386,6 +25915,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Phiên mới</translation>
     </message>
     <message>
+        <source>Discard</source>
+        <translation type="unfinished">Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>Earlier sessions had unsaved changes. Choose one to restore or discard.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Your last session had unsaved changes. You can restore them or start a new empty session.</source>
         <translation>Phiên cuối cùng của bạn có những thay đổi chưa được lưu. Bạn có thể khôi phục chúng hoặc bắt đầu một phiên trống mới.</translation>
     </message>
@@ -21396,6 +25933,178 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Auto-saved: %1</source>
         <translation>Tự động lưu: %1</translation>
+    </message>
+</context>
+<context>
+    <name>RecoveryStore</name>
+    <message>
+        <source>Couldn’t read the saved copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write to the location you picked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The saved file does not match what was written. Your project is safe in the recovery list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RenderQueueDialog</name>
+    <message>
+        <source>Render queue</source>
+        <translation>Hàng đợi kết xuất</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Đang chờ</translation>
+    </message>
+    <message>
+        <source>Queued</source>
+        <translation>Đã xếp hàng đợi</translation>
+    </message>
+    <message>
+        <source>Rendering</source>
+        <translation>Đang kết xuất</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Hoàn tất</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Thất bại</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Đã hủy</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>Hàng đợi</translation>
+    </message>
+    <message>
+        <source>Farm</source>
+        <translation>Cụm máy</translation>
+    </message>
+    <message>
+        <source>Start all</source>
+        <translation>Bắt đầu tất cả</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Tạm dừng</translation>
+    </message>
+    <message>
+        <source>Finish the current render, then hold the rest</source>
+        <translation>Hoàn thành lần kết xuất hiện tại, rồi tạm giữ phần còn lại</translation>
+    </message>
+    <message>
+        <source>Clear finished</source>
+        <translation>Đã xóa xong</translation>
+    </message>
+    <message>
+        <source>Start immediately</source>
+        <translation>Bắt đầu ngay lập tức</translation>
+    </message>
+    <message>
+        <source>Render in a separate process</source>
+        <translation>Kết xuất trong tiến trình riêng biệt</translation>
+    </message>
+    <message>
+        <source>Nothing queued. Choose Add to queue in the Export dialog to render in the background.</source>
+        <translation>Chưa có gì trong hàng đợi. Chọn Thêm vào hàng đợi trong hộp thoại Xuất để kết xuất ở chế độ nền.</translation>
+    </message>
+    <message>
+        <source>%1 %2%</source>
+        <translation>%1 %2%</translation>
+    </message>
+    <message>
+        <source>Farm %1/%2</source>
+        <translation>Cụm máy %1/%2</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Bắt đầu</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>Giữ</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Thử lại</translation>
+    </message>
+    <message>
+        <source>Show the file</source>
+        <translation>Hiển thị tệp</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Chuyển lên</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Chuyển xuống</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>Coordinator listening on %1</source>
+        <translation>Trình điều phối đang lắng nghe tại %1</translation>
+    </message>
+    <message>
+        <source>The render farm is off. Turn it on in Settings, Render farm.</source>
+        <translation>Cụm máy kết xuất đang tắt. Bật nó trong Cài đặt, Cụm máy kết xuất.</translation>
+    </message>
+    <message>
+        <source>Token: %1</source>
+        <translation>Mã thông báo: %1</translation>
+    </message>
+    <message>
+        <source>Copy token</source>
+        <translation>Sao chép mã thông báo</translation>
+    </message>
+    <message>
+        <source>No workers yet. On another computer run: drift --headless --farm-worker %1 --token &lt;token&gt;</source>
+        <translation>Chưa có máy trạm nào. Trên máy tính khác hãy chạy: drift --headless --farm-worker %1 --token &lt;token&gt;</translation>
+    </message>
+    <message>
+        <source>%1 · %2%</source>
+        <translation>%1 · %2%</translation>
+    </message>
+    <message>
+        <source>Idle</source>
+        <translation>Nhàn rỗi</translation>
+    </message>
+    <message>
+        <source>%1 fps</source>
+        <translation>%1 fps</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n done</source>
+        <translation>
+            <numerusform>Đã xong %n</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -21575,6 +26284,37 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>RestoreVersionDialog</name>
+    <message>
+        <source>Restore previous version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation type="unfinished">Khôi phục</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished">Đóng</translation>
+    </message>
+    <message>
+        <source>The chosen version opens as unsaved work. The project file is not changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are no earlier versions of this project yet. One is kept each time you save over it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation type="unfinished">%1 — %2</translation>
+    </message>
+</context>
+<context>
     <name>RestoreWindow</name>
     <message>
         <source>Enhance video</source>
@@ -21680,6 +26420,82 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>SavedTextStyleDialog</name>
+    <message>
+        <source>Update “%1”?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply updated “%1” style?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update text elements using “%1”?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Updating this style will overwrite the shared style “%1”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply the updated style to other text elements in this project that use it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply the latest saved style to text elements in this project that reference it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip text elements with local style changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 text element will update.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n text elements will update.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 text element with local changes will be skipped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n text elements with local changes will be skipped.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>SceneCodeBanner</name>
+    <message numerus="yes">
+        <source>%n 3D scene(s) in this project contain code that hasn’t run on this device. Run it only if you trust where the project came from.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation type="unfinished">Không phải bây giờ</translation>
+    </message>
+    <message>
+        <source>Run scene code</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SceneDetectController</name>
     <message>
         <source>Already looking for scenes</source>
@@ -21717,26 +26533,2267 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>No scene cuts fall inside this clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có điểm cắt cảnh nào nằm trong clip này</translation>
     </message>
     <message numerus="yes">
         <source>Split into %n scene(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Đã tách thành %n cảnh</numerusform>
         </translation>
     </message>
     <message>
         <source>Scene</source>
-        <translation type="unfinished"></translation>
+        <translation>Cảnh</translation>
     </message>
     <message numerus="yes">
         <source>Added %n marker(s)</source>
+        <translation>
+            <numerusform>Đã thêm %n điểm đánh dấu</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No new markers to add</source>
+        <translation>Không có điểm đánh dấu mới nào để thêm</translation>
+    </message>
+</context>
+<context>
+    <name>SceneExposedList</name>
+    <message>
+        <source>Nothing exposed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No graph open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press the diamond on a node&apos;s input to make it a setting of the clip.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation type="unfinished">Chuyển lên</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation type="unfinished">Chuyển xuống</translation>
+    </message>
+    <message>
+        <source>Stop exposing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation type="unfinished">Nhãn</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation type="unfinished">Nhóm</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Không</translation>
+    </message>
+    <message>
+        <source>Minimum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished">Mặc định</translation>
+    </message>
+</context>
+<context>
+    <name>SceneGraph</name>
+    <message>
+        <source>Geometry</source>
+        <translation type="unfinished">Hình học</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation type="unfinished">Điểm</translation>
+    </message>
+    <message>
+        <source>Clones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
+    </message>
+    <message>
+        <source>Environment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation type="unfinished">Camera</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vector</source>
+        <translation type="unfinished">Véc-tơ</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished">Màu</translation>
+    </message>
+    <message>
+        <source>On or off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Drift does not know this node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Materials</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation type="unfinished">Cảnh</translation>
+    </message>
+    <message>
+        <source>Script</source>
+        <translation type="unfinished">Tập lệnh</translation>
+    </message>
+    <message>
+        <source>%1 is longer than %2 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not an object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: &quot;%2&quot; is missing or has the wrong type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2, and the limit is %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>nodes[%1] has an invalid id</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The position of &quot;%1&quot; is out of range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bytes of code in &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inputs of &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outputs of &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 does not name a socket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 names the node &quot;%2&quot;, which does not exist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is there twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Links into &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposed inputs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: &quot;min&quot; is above &quot;max&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: &quot;%2&quot; is exposed twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: the key is invalid or reserved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: the key &quot;%2&quot; is there twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>scene.json exceeds the %1 KiB limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>scene.json is not valid JSON: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>scene.json has no valid &quot;format&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Made with a newer Drift</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>scene.json has a number that is out of range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nodes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The node id &quot;%1&quot; is there twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scene has exactly one Output, and this one has %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perlin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simplex</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow resolution</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Metallic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Index of refraction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glow color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation type="unfinished">Độ mờ</translation>
+    </message>
+    <message>
+        <source>Tones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Darkest tone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glow strength</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill opacity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plastic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brushed metal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chrome</source>
+        <translation type="unfinished">Kim loại bóng</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neon</source>
+        <translation type="unfinished">Neon</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation type="unfinished">Preset</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Không</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One number, to feed several inputs or to expose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Combine vector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A vector from three numbers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation type="unfinished">X</translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation type="unfinished">Y</translation>
+    </message>
+    <message>
+        <source>Z</source>
+        <translation type="unfinished">Z</translation>
+    </message>
+    <message>
+        <source>Split vector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The three numbers of a vector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One color, to feed several inputs or to expose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seconds since the start of the clip, times the speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished">Tốc độ</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished">Độ lệch</translation>
+    </message>
+    <message>
+        <source>Math</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calculates with one or two numbers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A</source>
+        <translation type="unfinished">A</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation type="unfinished">B</translation>
+    </message>
+    <message>
+        <source>Operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished">Thêm</translation>
+    </message>
+    <message>
+        <source>Subtract</source>
+        <translation type="unfinished">Loại trừ</translation>
+    </message>
+    <message>
+        <source>Multiply</source>
+        <translation type="unfinished">Hòa trộn</translation>
+    </message>
+    <message>
+        <source>Divide</source>
+        <translation type="unfinished">Chia</translation>
+    </message>
+    <message>
+        <source>Modulo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sine of A in degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cosine of A in degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Absolute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation type="unfinished">Tiếng ồn</translation>
+    </message>
+    <message>
+        <source>A smooth random number for a position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished">Vị trí</translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detail</source>
+        <translation type="unfinished">Chi tiết</translation>
+    </message>
+    <message>
+        <source>Amplitude</source>
+        <translation type="unfinished">Biên độ</translation>
+    </message>
+    <message>
+        <source>Remap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves a number from one range to another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From minimum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From maximum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To minimum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To maximum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clamp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Begins at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ends at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hold the other end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A flat rectangle facing the viewer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished">Chiều rộng</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished">Chiều cao</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation type="unfinished">Cột</translation>
+    </message>
+    <message>
+        <source>Rows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A box with sharp edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished">Độ sâu</translation>
+    </message>
+    <message>
+        <source>Sphere</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A ball</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Bán kính</translation>
+    </message>
+    <message>
+        <source>Segments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seed</source>
+        <translation type="unfinished">Hạt giống</translation>
+    </message>
+    <message>
+        <source>Canvas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The size of the video frame in pixels, to fit a scene to it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cylinder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An upright cylinder with caps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Torus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A ring lying flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished">Độ dày</translation>
+    </message>
+    <message>
+        <source>Sides</source>
+        <translation type="unfinished">Số cạnh</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation type="unfinished">Dòng</translation>
+    </message>
+    <message>
+        <source>A thin line between two positions, or through points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished">Bắt đầu</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation type="unfinished">Kết thúc</translation>
+    </message>
+    <message>
+        <source>glTF model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A .glb file of the scene, with its materials</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation type="unfinished">Tệp</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished">Văn bản</translation>
+    </message>
+    <message>
+        <source>Letters with depth and a bevelled edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bevel material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation type="unfinished">Phông chữ</translation>
+    </message>
+    <message>
+        <source>Weight</source>
+        <translation type="unfinished">Khối lượng</translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation type="unfinished">Chữ nghiêng</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished">Kích thước</translation>
+    </message>
+    <message>
+        <source>Alignment</source>
+        <translation type="unfinished">Căn chỉnh</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished">Trái</translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <translation type="unfinished">Giữa</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished">Phải</translation>
+    </message>
+    <message>
+        <source>Bevel</source>
+        <translation type="unfinished">Vát góc</translation>
+    </message>
+    <message>
+        <source>Bevel segments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Points in rows and columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Points from geometry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The positions of all vertices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws points as small dots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation type="unfinished">Chuyển đổi</translation>
+    </message>
+    <message>
+        <source>Moves, rotates and scales</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation</source>
+        <translation type="unfinished">Xoay</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation type="unfinished">Tỷ lệ</translation>
+    </message>
+    <message>
+        <source>Displace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pushes the surface in and out with noise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Amount</source>
+        <translation type="unfinished">Lượng</translation>
+    </message>
+    <message>
+        <source>Bump size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Twist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns geometry about an axis, more and more along it. Needs segments along the axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bend</source>
+        <translation type="unfinished">Uốn cong</translation>
+    </message>
+    <message>
+        <source>Bends geometry into an arc. Needs segments along the axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Taper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes geometry thinner or thicker toward one end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale at the end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smooth normals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shades the surface as if it were round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation type="unfinished">Hợp nhất</translation>
+    </message>
+    <message>
+        <source>Several geometries as one, each with its materials</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gives geometry a material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only parts without a material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ink outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws an ink line around closed shapes. Goes after Set material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Added scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full up to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Times field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <translation type="unfinished">Mượt</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation type="unfinished">Đảo ngược</translation>
+    </message>
+    <message>
+        <source>Cloner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeats geometry at every place of a layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places for clones in columns, rows and layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation type="unfinished">Lớp</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation type="unfinished">Khoảng cách</translation>
+    </message>
+    <message>
+        <source>Row</source>
+        <translation type="unfinished">Dòng</translation>
+    </message>
+    <message>
+        <source>Places for clones one after the other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation type="unfinished">Vòng tròn</translation>
+    </message>
+    <message>
+        <source>Places for clones on a circle that faces the viewer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sweep</source>
+        <translation type="unfinished">Quét</translation>
+    </message>
+    <message>
+        <source>Turn outward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Random places for clones on geometry, even over its area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stand on the surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places for clones evenly along a line through points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn along the path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start again at the end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plain effector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves, turns and grows all clones, or those a field reaches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step effector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes the clones little by little, from the first to the last</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Random effector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes every clone by its own random amount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Noise effector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes the clones in soft waves; animate the offset to make them flow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wave size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color effector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colors the clones, or those a field reaches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sphere field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limits an effector to a ball: full in its center, nothing outside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Box field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limits an effector to a box: full in its center, nothing outside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linear field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lets an effector grow from nothing at one position to full at another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished">Từ</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished">Đến</translation>
+    </message>
+    <message>
+        <source>PBR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A realistic surface: metal, plastic, glass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Matcap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fixed studio shading that ignores lights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation type="unfinished">Hình ảnh</translation>
+    </message>
+    <message>
+        <source>Toon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cartoon shading in flat bands</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A plain color without shading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wireframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the edges of the triangles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation type="unfinished">Phạm vi</translation>
+    </message>
+    <message>
+        <source>Shadow</source>
+        <translation type="unfinished">Bóng</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation type="unfinished">Mục tiêu</translation>
+    </message>
+    <message>
+        <source>Point light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shines in all directions from one position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Directional light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shines everywhere from one direction, like the sun</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation type="unfinished">Hướng</translation>
+    </message>
+    <message>
+        <source>Spot light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A cone of light from a position to a target</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished">Góc</translation>
+    </message>
+    <message>
+        <source>Light and reflections from all around</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lighting</source>
+        <translation type="unfinished">Ánh sáng</translation>
+    </message>
+    <message>
+        <source>Studio</source>
+        <translation type="unfinished">Studio</translation>
+    </message>
+    <message>
+        <source>Three-point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sunset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A camera of its own, which makes the clip a flat layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Field of view</source>
+        <translation type="unfinished">Trường nhìn</translation>
+    </message>
+    <message>
+        <source>Roll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your own Lua code, with the inputs and outputs you give it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code</source>
+        <translation type="unfinished">Mã nguồn</translation>
+    </message>
+    <message>
+        <source>Inputs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outputs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation type="unfinished">Đầu ra</translation>
+    </message>
+    <message>
+        <source>What the clip shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposure</source>
+        <translation type="unfinished">Độ phơi sáng</translation>
+    </message>
+    <message>
+        <source>Bloom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bloom threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bloom radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tone map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ACES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AgX</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sockets must be a list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A Script has at most %1 of these sockets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a valid socket id, or is there twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The socket &quot;%1&quot; has no valid type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The label of &quot;%1&quot; is too long</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be a number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be a whole number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be from %2 to %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be %2 or more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be [x, y, z]</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be a color as &quot;#rrggbb&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be true or false</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; takes a wire, not a value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be one of: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be a file name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The code exceeds the %1 KiB limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The text exceeds %1 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The text has control characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be a font family name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; must be a number from %2 to %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; does not name a socket; write &quot;node.socket&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no node &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no input &quot;%2&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The text is longer than %1 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The position is out of range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no node type &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scene has exactly one Output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scene has at most %1 nodes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a valid node id: use a-z, 0-9 and _</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is already a node &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give both x and y, or neither</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Drift does not know the node type of &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no option &quot;%2&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Output cannot be deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give x and y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no output &quot;%2&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; takes %2, not %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only a list input takes an index, from 0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is exposed. Unexpose it first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This wire would make &quot;%1&quot; feed itself</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Too many wires into &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scene has at most %1 wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no such wire into &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Several wires go into &quot;%1&quot;; say with &quot;from&quot; which one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; cannot be exposed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is connected. Disconnect it first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only a number has a range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The key &quot;%1&quot; is fixed; change the label instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is already exposed as &quot;%2&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scene exposes at most %1 inputs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The key &quot;%1&quot; is invalid, reserved or in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The range of &quot;%1&quot; is empty or goes beyond what the input takes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No input is exposed as &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) use the parameter &quot;%1&quot;</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <source>No new markers to add</source>
+        <source>Tint</source>
+        <translation type="unfinished">Sắc thái</translation>
+    </message>
+    <message>
+        <source>A batch has 1 to %1 operations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene exceeds the %1 KiB limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing is connected to &quot;%1&quot;, so this node gives nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No model file is chosen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With its own camera the clip is a flat layer: it shares no depth with other 3D clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 lights are connected, and only the first 8 shine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No text is written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scene has only one Output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene has no Output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Drift does not know the node type &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The node id is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; takes only one wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>line %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Drift does not know &quot;%1&quot; of this node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene has no file &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scene has at most %1 texts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This node feeds itself</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is both exposed and connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The generated script exceeds the %1 KiB limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene takes too long to build</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene takes too long to build. It got as far as this node, which need not be the slow one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene is over budget here: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit by an agent</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneGraphController</name>
+    <message>
+        <source>The script could not be restored from the graph.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Used by %n clip(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1, %2 animated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Xóa</translation>
+    </message>
+    <message>
+        <source>Move nodes</source>
+        <translation type="unfinished">Di chuyển các nút</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation type="unfinished">Kết nối</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation type="unfinished">Ngắt kết nối</translation>
+    </message>
+    <message>
+        <source>Delete nodes</source>
+        <translation type="unfinished">Xóa các nút</translation>
+    </message>
+    <message>
+        <source>Duplicate nodes</source>
+        <translation type="unfinished">Nhân đôi các nút</translation>
+    </message>
+    <message>
+        <source>Paste nodes</source>
+        <translation type="unfinished">Dán các nút</translation>
+    </message>
+    <message>
+        <source>Add node</source>
+        <translation type="unfinished">Thêm nút</translation>
+    </message>
+    <message>
+        <source>Change %1</source>
+        <translation type="unfinished">Thay đổi %1</translation>
+    </message>
+    <message>
+        <source>Rename node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply or revert the edits in the code panel first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disconnect all</source>
+        <translation type="unfinished">Ngắt tất cả kết nối</translation>
+    </message>
+    <message>
+        <source>Line %1: %2</source>
+        <translation type="unfinished">Dòng %1: %2</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Không</translation>
+    </message>
+    <message>
+        <source>Expose</source>
+        <translation type="unfinished">Hiển thị</translation>
+    </message>
+    <message>
+        <source>Unexpose</source>
+        <translation type="unfinished">Bỏ hiển thị</translation>
+    </message>
+    <message>
+        <source>Select a 3D scene clip to add a keyframe.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add keyframe</source>
+        <translation type="unfinished">Thêm keyframe</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished">%1 · %2</translation>
+    </message>
+    <message>
+        <source>Reorder parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change sockets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scene %1</source>
+        <translation type="unfinished">Phân cảnh %1</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation type="unfinished">Cảnh</translation>
+    </message>
+    <message>
+        <source>Choose “Run scene code” before copying this 3D scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 copy</source>
+        <translation type="unfinished">%1 sao chép</translation>
+    </message>
+    <message>
+        <source>Convert to script? The node graph is deleted for good.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert</source>
+        <translation type="unfinished">Chuyển đổi</translation>
+    </message>
+    <message>
+        <source>Restore the script from the graph? The changes made to the script are lost.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation type="unfinished">Khôi phục</translation>
+    </message>
+</context>
+<context>
+    <name>SceneGraphPanel</name>
+    <message>
+        <source>3D scene graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Used by %n clip(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Make a copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give the selected clip its own copy of this scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished">Thêm</translation>
+    </message>
+    <message>
+        <source>Add a node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit the graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished">Hoàn tác</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation type="unfinished">Khôi phục</translation>
+    </message>
+    <message>
+        <source>View code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the Lua this graph makes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a 3D scene clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Or start a new one: build it from nodes, or change a ready-made scene.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New script</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This scene is a script</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The graph is not open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Showing the last working version. %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show node</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneInputRow</name>
+    <message>
+        <source>%1 (%2)</source>
+        <translation type="unfinished">%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Scale all axes together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyframe this input. Right-click or hold for more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop exposing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expose</source>
+        <translation type="unfinished">Hiển thị</translation>
+    </message>
+    <message>
+        <source>Keyframe this input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop exposing %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expose %1 only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation type="unfinished">Ngắt kết nối</translation>
+    </message>
+    <message>
+        <source>Not connected. Takes: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change %1</source>
+        <translation type="unfinished">Thay đổi %1</translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation type="unfinished">%1 %2</translation>
+    </message>
+</context>
+<context>
+    <name>SceneInspectorPanel</name>
+    <message>
+        <source>3D scene inspector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Node</source>
+        <translation type="unfinished">Nút</translation>
+    </message>
+    <message>
+        <source>Exposed</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneLightOverlay</name>
+    <message>
+        <source>Aim light</source>
+        <translation type="unfinished">Ánh sáng định hướng</translation>
+    </message>
+</context>
+<context>
+    <name>SceneLightingRow</name>
+    <message>
+        <source>%1×</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scene lights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scene lights on a 3D clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Instead of own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the light clips on the timeline do to this clip: nothing, shine on top of its own lights, or replace them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Casts shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on scene lights to let this clip throw shadows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whether this clip throws a shadow onto other clips that take scene lights. A clip fainter than half opacity throws none.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tone map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tone map of a lit 3D clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ACES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AgX</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Không</translation>
+    </message>
+    <message>
+        <source>Turn on scene lights to tone this clip&apos;s light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How bright scene light turns into colour: ACES and AgX roll highlights off, None lets them clip to white</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposure of a lit 3D clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposure: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposure</source>
+        <translation type="unfinished">Độ phơi sáng</translation>
+    </message>
+</context>
+<context>
+    <name>SceneNodeInspector</name>
+    <message>
+        <source>Select a node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No graph open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its settings show here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Node name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneOptionRow</name>
+    <message>
+        <source>Models (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Images (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import file</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneScriptEditor</name>
+    <message>
+        <source>Socket name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Socket type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove socket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inputs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outputs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code (Ctrl+Enter applies)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Script code</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneStateBanners</name>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>This script was changed outside the graph.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert to script</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore from graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The node graph cannot be read: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This scene was made with a newer Drift. Update Drift to edit its graph.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This 3D scene contains code that hasn’t run on this device. Run it only if you trust where the project came from. Until then the graph can only be looked at.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run scene code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allows the code of every 3D scene in this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editing this project&apos;s copy. The one in your library is unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneTemplateCard</name>
+    <message>
+        <source>Your library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adjustable: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneTemplateController</name>
+    <message>
+        <source>Backgrounds</source>
+        <translation type="unfinished">Hình nền</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation type="unfinished">Chuyển động</translation>
+    </message>
+    <message>
+        <source>Accents</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your library</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneTemplateService</name>
+    <message>
+        <source>There is no 3D scene template &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The open 3D scene could not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unknown param &quot;%1&quot;</source>
+        <translation type="unfinished">tham số không xác định &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>The clip is not a 3D scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SceneTemplates</name>
+    <message>
+        <source>Studio stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A curved backdrop and a turning pedestal under a key light. Put a 3D text clip or a model above it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backdrop color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pedestal color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kinetic grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A wall of cubes moving in a wave with a two-color gradient, for titles and intros.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wave height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wave speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cube size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neon ring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A spinning ring of glowing dots on a transparent background, for loaders and logo frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glow color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Bán kính</translation>
+    </message>
+    <message>
+        <source>Spin speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glow</source>
+        <translation type="unfinished">Phát sáng</translation>
+    </message>
+    <message>
+        <source>Toon float</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cartoon balls, cubes and rings with ink outlines, drifting slowly.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color 3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drift speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retro horizon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A neon wireframe landscape rolling towards the viewer under a glowing sun.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sun color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hills</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished">Tốc độ</translation>
+    </message>
+</context>
+<context>
+    <name>SceneTemplatesTab</name>
+    <message>
+        <source>Search 3D scenes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replacing “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>No 3D scenes match “%1”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save a scene to your library in the scene maker to see it here.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -21775,19 +28832,19 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Split at scenes</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách theo cảnh</translation>
     </message>
     <message>
         <source>Cut the selected clip at every detected shot boundary</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt clip đã chọn tại mọi ranh giới cảnh đã phát hiện</translation>
     </message>
     <message>
         <source>Add markers at scenes</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm điểm đánh dấu tại các cảnh</translation>
     </message>
     <message>
         <source>Drop a timeline marker at every detected shot boundary</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt một điểm đánh dấu dòng thời gian tại mọi ranh giới cảnh đã phát hiện</translation>
     </message>
     <message>
         <source>Identify objects</source>
@@ -21897,63 +28954,63 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>SearchIndex</name>
     <message>
         <source>Ask: “%1”</source>
-        <translation type="unfinished"></translation>
+        <translation>Hỏi: “%1”</translation>
     </message>
     <message>
         <source>Run as an editing command</source>
-        <translation type="unfinished"></translation>
+        <translation>Chạy dưới dạng lệnh chỉnh sửa</translation>
     </message>
     <message>
         <source>Install the Command Bar Model to run commands like this</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt Mô hình thanh lệnh để chạy các lệnh như thế này</translation>
     </message>
     <message>
         <source>Install the Command Bar Model to run editing commands</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt Mô hình thanh lệnh để chạy các lệnh chỉnh sửa</translation>
     </message>
     <message>
         <source>A small local model, about 490 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>Một mô hình cục bộ nhỏ gọn, khoảng 490 MB</translation>
     </message>
     <message>
         <source>Split it at the playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách clip tại đầu phát</translation>
     </message>
     <message>
         <source>Fade in over half a second</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm mờ dần vào trong nửa giây</translation>
     </message>
     <message>
         <source>Fade out for 1.5 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm mờ dần ra trong 1,5 giây</translation>
     </message>
     <message>
         <source>Make it black and white</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển sang đen trắng</translation>
     </message>
     <message>
         <source>Speed this up to 1.5x</source>
-        <translation type="unfinished"></translation>
+        <translation>Tăng tốc lên 1.5x</translation>
     </message>
     <message>
         <source>Set the volume to 50%</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt âm lượng thành 50%</translation>
     </message>
     <message>
         <source>Mute this clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Tắt tiếng clip này</translation>
     </message>
     <message>
         <source>Add a title that says Hello</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm tiêu đề có nội dung Xin chào</translation>
     </message>
     <message>
         <source>Go to 10 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Đi tới giây thứ 10</translation>
     </message>
     <message>
         <source>Jump to the start</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhảy về đầu</translation>
     </message>
     <message>
         <source>Not available now</source>
@@ -21981,11 +29038,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Pre-rendered sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Các đoạn đã kết xuất trước</translation>
     </message>
     <message>
         <source>Install</source>
-        <translation type="unfinished">Cài đặt</translation>
+        <translation>Cài đặt</translation>
     </message>
     <message>
         <source>Crop video</source>
@@ -22139,7 +29196,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Remove background</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa nền</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -22190,7 +29247,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Remove background</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa nền</translation>
     </message>
     <message>
         <source>Could not create a cutout file</source>
@@ -22222,7 +29279,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Select a video or image clip to cut out</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip video hoặc hình ảnh để tách nền</translation>
     </message>
     <message>
         <source>That object mask changed while it was being refined</source>
@@ -22264,7 +29321,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>SegmentationWindow</name>
     <message>
         <source>Remove background</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa nền</translation>
     </message>
     <message>
         <source>Anything (click to pick)</source>
@@ -22414,11 +29471,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Commands in search (Ctrl+K)</source>
-        <translation type="unfinished"></translation>
+        <translation>Lệnh trong thanh tìm kiếm (Ctrl+K)</translation>
     </message>
     <message>
         <source>Type a sentence such as &quot;split at 12 seconds&quot; in search and run it as an editing command. Needs the Command Bar Model and llama.cpp runtime add-ons; runs on this device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập một câu như &quot;split at 12 seconds&quot; vào thanh tìm kiếm và chạy nó như một lệnh chỉnh sửa. Cần các add-on Mô hình thanh lệnh và môi trường chạy llama.cpp; chạy trực tiếp trên thiết bị này.</translation>
     </message>
     <message>
         <source>Cloud</source>
@@ -22572,7 +29629,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>This theme has a dark and a light variant, and follows your system’s light or dark setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Giao diện này có biến thể tối và sáng, đồng thời tuân theo cài đặt sáng hoặc tối của hệ thống.</translation>
     </message>
     <message>
         <source>Translucent windows</source>
@@ -22692,6 +29749,18 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <source>Audio device used for recording voiceovers onto audio tracks.</source>
         <translation>Thiết bị âm thanh được sử dụng để thu âm lồng tiếng vào các bản âm thanh.</translation>
     </message>
+    <message>
+        <source>Timeline</source>
+        <translation type="unfinished">Dòng thời gian</translation>
+    </message>
+    <message>
+        <source>Audio scrubbing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hear a short piece of the sound at each new position while you scrub the timeline or step through frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SettingsCloudProvidersSection</name>
@@ -22761,6 +29830,121 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>SettingsControllersPage</name>
+    <message>
+        <source>Controllers</source>
+        <translation>Tay cầm điều khiển</translation>
+    </message>
+    <message>
+        <source>Devices</source>
+        <translation>Thiết bị</translation>
+    </message>
+    <message>
+        <source>Use game controllers</source>
+        <translation>Dùng tay cầm chơi game</translation>
+    </message>
+    <message>
+        <source>Fly the 3D view and drive the timeline from a gamepad.</source>
+        <translation>Bay trong chế độ xem 3D và điều khiển dòng thời gian từ tay cầm chơi game.</translation>
+    </message>
+    <message>
+        <source>This build has no game controller support.</source>
+        <translation>Bản dựng này không hỗ trợ tay cầm chơi game.</translation>
+    </message>
+    <message>
+        <source>Connected controllers</source>
+        <translation>Tay cầm đã kết nối</translation>
+    </message>
+    <message>
+        <source>None found. Plug one in or pair it over Bluetooth.</source>
+        <translation>Không tìm thấy. Hãy cắm dây hoặc ghép nối qua Bluetooth.</translation>
+    </message>
+    <message>
+        <source> · gyro</source>
+        <translation> · con quay</translation>
+    </message>
+    <message>
+        <source> · rumble</source>
+        <translation> · rung</translation>
+    </message>
+    <message>
+        <source>Test</source>
+        <translation>Kiểm tra</translation>
+    </message>
+    <message>
+        <source>Move the sticks and press buttons to see what the editor receives.</source>
+        <translation>Di chuyển cần điều khiển và nhấn các nút để xem trình chỉnh sửa nhận được gì.</translation>
+    </message>
+    <message>
+        <source>Sticks</source>
+        <translation>Cần điều khiển</translation>
+    </message>
+    <message>
+        <source>Dead zone</source>
+        <translation>Vùng chết</translation>
+    </message>
+    <message>
+        <source>How far a stick must move before it counts. Raise it if the view drifts on its own.</source>
+        <translation>Khoảng di chuyển tối thiểu của cần điều khiển trước khi được tính. Tăng giá trị này nếu khung nhìn tự trôi.</translation>
+    </message>
+    <message>
+        <source>Response curve</source>
+        <translation>Đường cong phản hồi</translation>
+    </message>
+    <message>
+        <source>1 is linear. Higher values give finer control near the centre.</source>
+        <translation>1 là tuyến tính. Giá trị cao hơn cho phép điều khiển tinh tế hơn gần tâm.</translation>
+    </message>
+    <message>
+        <source>Look speed</source>
+        <translation>Tốc độ xoay nhìn</translation>
+    </message>
+    <message>
+        <source>Degrees per second at full right-stick deflection in 3D fly mode.</source>
+        <translation>Số độ mỗi giây khi gạt hết cần phải trong chế độ bay 3D.</translation>
+    </message>
+    <message>
+        <source>Motion and feedback</source>
+        <translation>Chuyển động và phản hồi</translation>
+    </message>
+    <message>
+        <source>Gyro aiming</source>
+        <translation>Ngắm bằng con quay hồi chuyển</translation>
+    </message>
+    <message>
+        <source>Tilt the controller to aim the camera in 3D fly mode.</source>
+        <translation>Nghiêng tay cầm để ngắm camera trong chế độ bay 3D.</translation>
+    </message>
+    <message>
+        <source>Gyro sensitivity</source>
+        <translation>Độ nhạy con quay hồi chuyển</translation>
+    </message>
+    <message>
+        <source>Scales how far the view turns for a given tilt.</source>
+        <translation>Điều chỉnh mức độ xoay góc nhìn tương ứng với độ nghiêng.</translation>
+    </message>
+    <message>
+        <source>Rumble feedback</source>
+        <translation>Phản hồi rung</translation>
+    </message>
+    <message>
+        <source>A short pulse when scrubbing crosses a cut or marker and when a gizmo snaps.</source>
+        <translation>Một nhịp rung ngắn khi tua kéo qua điểm cắt hoặc điểm đánh dấu và khi gizmo bắt dính.</translation>
+    </message>
+    <message>
+        <source>Button bindings</source>
+        <translation>Gán nút bấm</translation>
+    </message>
+    <message>
+        <source>Gamepad buttons are bound like keys, in the Keyboard shortcuts page: add a binding and press a controller button.</source>
+        <translation>Các nút tay cầm được gán giống như phím, trong trang Phím tắt: thêm một liên kết và nhấn một nút trên tay cầm.</translation>
+    </message>
+    <message>
+        <source>Open shortcuts</source>
+        <translation>Mở phím tắt</translation>
+    </message>
+</context>
+<context>
     <name>SettingsDialog</name>
     <message>
         <source>Settings</source>
@@ -22775,19 +29959,86 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>SettingsExportPage</name>
     <message>
         <source>Export</source>
-        <translation type="unfinished">Xuất</translation>
+        <translation>Xuất</translation>
     </message>
     <message>
         <source>Encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>Mã hóa</translation>
     </message>
     <message>
         <source>Prefer hardware encoder for new exports</source>
-        <translation type="unfinished">Ưu tiên bộ mã hóa phần cứng cho các lần xuất mới</translation>
+        <translation>Ưu tiên bộ mã hóa phần cứng cho các lần xuất mới</translation>
     </message>
     <message>
         <source>Start new exports on a GPU H.264 encoder when one is available. Faster, but quality per bitrate is usually lower than the default software encoder.</source>
-        <translation type="unfinished">Bắt đầu các lần xuất mới bằng bộ mã hóa GPU H.264 khi khả dụng. Nhanh hơn, nhưng chất lượng trên mỗi tốc độ bit thường thấp hơn bộ mã hóa phần mềm mặc định.</translation>
+        <translation>Bắt đầu các lần xuất mới bằng bộ mã hóa GPU H.264 khi khả dụng. Nhanh hơn, nhưng chất lượng trên mỗi tốc độ bit thường thấp hơn bộ mã hóa phần mềm mặc định.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsFarmPage</name>
+    <message>
+        <source>Render farm</source>
+        <translation>Cụm máy kết xuất</translation>
+    </message>
+    <message>
+        <source>Coordinator</source>
+        <translation>Trình điều phối</translation>
+    </message>
+    <message>
+        <source>Let other computers render for this one</source>
+        <translation>Cho phép các máy tính khác kết xuất giúp máy này</translation>
+    </message>
+    <message>
+        <source>Listens for render workers on your network. Jobs sent to the farm from the Export dialog are split up between them. Only turn this on in a network you trust.</source>
+        <translation>Lắng nghe các máy trạm kết xuất trên mạng của bạn. Các tác vụ gửi tới cụm máy từ hộp thoại Xuất sẽ được chia đều cho chúng. Chỉ bật tính năng này trong mạng bạn tin cậy.</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Cổng</translation>
+    </message>
+    <message>
+        <source>The TCP port workers connect to.</source>
+        <translation>Cổng TCP mà các máy trạm kết nối tới.</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>Mã thông báo</translation>
+    </message>
+    <message>
+        <source>Workers need this to join %1. Paste it on the worker with --token.</source>
+        <translation>Các máy trạm cần mã này để tham gia %1. Dán mã trên máy trạm bằng --token.</translation>
+    </message>
+    <message>
+        <source>Workers need this to join. Paste it on the worker with --token.</source>
+        <translation>Các máy trạm cần mã này để tham gia. Dán mã trên máy trạm bằng --token.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Sao chép</translation>
+    </message>
+    <message>
+        <source>New token</source>
+        <translation>Mã thông báo mới</translation>
+    </message>
+    <message>
+        <source>Workers using the old token are turned away the next time they connect</source>
+        <translation>Các máy trạm dùng mã thông báo cũ sẽ bị từ chối ở lần kết nối tiếp theo</translation>
+    </message>
+    <message>
+        <source>Worker</source>
+        <translation>Máy trạm</translation>
+    </message>
+    <message>
+        <source>Media cache size</source>
+        <translation>Kích thước bộ nhớ đệm phương tiện</translation>
+    </message>
+    <message>
+        <source>How much of a coordinator&apos;s media a worker started on this computer keeps for the next job, in GB. The least recently used files go first.</source>
+        <translation>Lượng phương tiện của trình điều phối mà một máy trạm chạy trên máy tính này giữ lại cho tác vụ tiếp theo, tính bằng GB. Các tệp ít dùng gần đây nhất sẽ bị xóa trước.</translation>
+    </message>
+    <message>
+        <source>GB</source>
+        <translation>GB</translation>
     </message>
 </context>
 <context>
@@ -22965,63 +30216,63 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>%1 — only while it is in focus</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — chỉ khi đang được tập trung</translation>
     </message>
     <message>
         <source>Click + to add a shortcut, × to remove. Esc cancels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp + để thêm phím tắt, × để xóa. Esc để hủy.</translation>
     </message>
     <message>
         <source>Shortcut preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Preset phím tắt</translation>
     </message>
     <message>
         <source>The set of keys your changes are applied on top of.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ phím mà các thay đổi của bạn được áp dụng chồng lên.</translation>
     </message>
     <message>
         <source>Reset to preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại về preset</translation>
     </message>
     <message>
         <source>Removes every change you made and restores the preset&apos;s keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa mọi thay đổi bạn đã thực hiện và khôi phục các phím của preset.</translation>
     </message>
     <message>
         <source>Shortcuts reset to the preset.</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã đặt lại phím tắt về preset.</translation>
     </message>
     <message>
         <source>Modified</source>
-        <translation type="unfinished">Đã thay đổi</translation>
+        <translation>Đã thay đổi</translation>
     </message>
     <message>
         <source>Reset this shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại phím tắt này</translation>
     </message>
     <message>
         <source>Reset shortcut for %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại phím tắt cho %1</translation>
     </message>
     <message>
         <source>Switch preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển đổi preset</translation>
     </message>
     <message>
         <source>You have changed some shortcuts. Keep those changes on top of the new preset, or discard them?</source>
-        <translation type="unfinished"></translation>
+        <translation>Bạn đã thay đổi một số phím tắt. Giữ các thay đổi đó trên preset mới, hay loại bỏ chúng?</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Hủy bỏ</translation>
+        <translation>Hủy bỏ</translation>
     </message>
     <message>
         <source>Discard my changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Loại bỏ các thay đổi của tôi</translation>
     </message>
     <message>
         <source>Keep my changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Giữ các thay đổi của tôi</translation>
     </message>
 </context>
 <context>
@@ -23032,11 +30283,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Network &amp; internet</source>
-        <translation type="unfinished"></translation>
+        <translation>Mạng &amp; internet</translation>
     </message>
     <message>
         <source>Internet proxy server</source>
-        <translation type="unfinished"></translation>
+        <translation>Máy chủ proxy internet</translation>
     </message>
     <message>
         <source>How Drift reaches the internet for downloads, updates, and online services. Applies immediately.</source>
@@ -23060,7 +30311,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Proxy server details</source>
-        <translation type="unfinished"></translation>
+        <translation>Chi tiết máy chủ proxy</translation>
     </message>
     <message>
         <source>Host and port of the proxy. The username and password are optional.</source>
@@ -23087,51 +30338,51 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>SettingsNotificationsPage</name>
     <message>
         <source>Notifications</source>
-        <translation type="unfinished">Thông báo</translation>
+        <translation>Thông báo</translation>
     </message>
     <message>
         <source>Extras</source>
-        <translation type="unfinished">Bổ trợ</translation>
+        <translation>Bổ trợ</translation>
     </message>
     <message>
         <source>Remind about essential packs</source>
-        <translation type="unfinished">Nhắc nhở về các gói thiết yếu</translation>
+        <translation>Nhắc nhở về các gói thiết yếu</translation>
     </message>
     <message>
         <source>Pulse the Extras icon when the video, transitions, and audio packs are not installed.</source>
-        <translation type="unfinished">Làm nhấp nháy biểu tượng Bổ trợ khi các gói video, chuyển cảnh và âm thanh chưa được cài đặt.</translation>
+        <translation>Làm nhấp nháy biểu tượng Bổ trợ khi các gói video, chuyển cảnh và âm thanh chưa được cài đặt.</translation>
     </message>
     <message>
         <source>Remind about pack updates</source>
-        <translation type="unfinished">Nhắc nhở về gói cập nhật</translation>
+        <translation>Nhắc nhở về gói cập nhật</translation>
     </message>
     <message>
         <source>Pulse the Extras icon when updates are available for packs you already have installed.</source>
-        <translation type="unfinished">Làm nhấp nháy biểu tượng Bổ trợ khi có bản cập nhật cho các gói bạn đã cài đặt.</translation>
+        <translation>Làm nhấp nháy biểu tượng Bổ trợ khi có bản cập nhật cho các gói bạn đã cài đặt.</translation>
     </message>
     <message>
         <source>Agents</source>
-        <translation type="unfinished">Trợ lý</translation>
+        <translation>Trợ lý</translation>
     </message>
     <message>
         <source>Notifications for agent actions</source>
-        <translation type="unfinished">Thông báo cho hành động của trợ lý</translation>
+        <translation>Thông báo cho hành động của trợ lý</translation>
     </message>
     <message>
         <source>Which pop-ups an agent&apos;s own edits show you. Errors always show.</source>
-        <translation type="unfinished">Những cửa sổ bật lên nào mà chỉnh sửa của trợ lý hiển thị cho bạn. Lỗi luôn hiển thị.</translation>
+        <translation>Những cửa sổ bật lên nào mà chỉnh sửa của trợ lý hiển thị cho bạn. Lỗi luôn hiển thị.</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished">Tất cả</translation>
+        <translation>Tất cả</translation>
     </message>
     <message>
         <source>Problems only</source>
-        <translation type="unfinished">Chỉ vấn đề</translation>
+        <translation>Chỉ vấn đề</translation>
     </message>
     <message>
         <source>None (errors still show)</source>
-        <translation type="unfinished">Không (lỗi vẫn hiển thị)</translation>
+        <translation>Không (lỗi vẫn hiển thị)</translation>
     </message>
 </context>
 <context>
@@ -23142,7 +30393,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Personalize</source>
-        <translation type="unfinished"></translation>
+        <translation>Cá nhân hóa</translation>
     </message>
     <message>
         <source>Appearance</source>
@@ -23161,8 +30412,16 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Phím tắt</translation>
     </message>
     <message>
+        <source>Control surfaces</source>
+        <translation>Bề mặt điều khiển</translation>
+    </message>
+    <message>
         <source>Preview</source>
         <translation>Xem trước</translation>
+    </message>
+    <message>
+        <source>Controllers</source>
+        <translation>Tay cầm điều khiển</translation>
     </message>
     <message>
         <source>Performance</source>
@@ -23170,11 +30429,15 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Storage &amp; media</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu trữ &amp; phương tiện</translation>
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished">Xuất</translation>
+        <translation>Xuất</translation>
+    </message>
+    <message>
+        <source>Render farm</source>
+        <translation>Cụm máy kết xuất</translation>
     </message>
     <message>
         <source>Audio</source>
@@ -23186,11 +30449,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Notifications</source>
-        <translation type="unfinished">Thông báo</translation>
+        <translation>Thông báo</translation>
     </message>
     <message>
         <source>Network &amp; internet</source>
-        <translation type="unfinished"></translation>
+        <translation>Mạng &amp; internet</translation>
     </message>
     <message>
         <source>About</source>
@@ -23245,59 +30508,59 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>Đồ họa</translation>
     </message>
     <message>
         <source>Faster preview (experimental)</source>
-        <translation type="unfinished">Xem trước nhanh hơn (thử nghiệm)</translation>
+        <translation>Xem trước nhanh hơn (thử nghiệm)</translation>
     </message>
     <message>
         <source>Can make playback smoother by keeping video on the graphics card. Turn it off if the picture looks wrong. Takes effect after restart.</source>
-        <translation type="unfinished">Có thể làm cho việc phát lại mượt mà hơn bằng cách giữ video trên card đồ họa. Tắt nó đi nếu hình ảnh có vẻ sai. Có hiệu lực sau khi khởi động lại.</translation>
+        <translation>Có thể làm cho việc phát lại mượt mà hơn bằng cách giữ video trên card đồ họa. Tắt nó đi nếu hình ảnh có vẻ sai. Có hiệu lực sau khi khởi động lại.</translation>
     </message>
     <message>
         <source>Graphics card</source>
-        <translation type="unfinished">Card đồ họa</translation>
+        <translation>Card đồ họa</translation>
     </message>
     <message>
         <source>Which graphics card Drift runs on. High performance keeps video decoded on an NVIDIA card on that card; power saving uses less battery. Takes effect after restart.</source>
-        <translation type="unfinished">Drift chạy trên card đồ họa nào? Hiệu suất cao giúp giải mã video trên thẻ NVIDIA trên thẻ đó; tiết kiệm năng lượng sử dụng ít pin hơn. Có hiệu lực sau khi khởi động lại.</translation>
+        <translation>Drift chạy trên card đồ họa nào? Hiệu suất cao giúp giải mã video trên thẻ NVIDIA trên thẻ đó; tiết kiệm năng lượng sử dụng ít pin hơn. Có hiệu lực sau khi khởi động lại.</translation>
     </message>
     <message>
         <source>Windows default</source>
-        <translation type="unfinished">Mặc định Windows</translation>
+        <translation>Mặc định Windows</translation>
     </message>
     <message>
         <source>Power saving (integrated GPU)</source>
-        <translation type="unfinished">Tiết kiệm năng lượng (GPU tích hợp)</translation>
+        <translation>Tiết kiệm năng lượng (GPU tích hợp)</translation>
     </message>
     <message>
         <source>High performance (discrete GPU)</source>
-        <translation type="unfinished">Hiệu suất cao (GPU rời)</translation>
+        <translation>Hiệu suất cao (GPU rời)</translation>
     </message>
     <message>
         <source>Choose which graphics card Drift runs on in Windows Settings, under Display &gt; Graphics. Takes effect after restart.</source>
-        <translation type="unfinished">Chọn card đồ họa mà Drift sử dụng trong Cài đặt Windows, trong mục Hiển thị &gt; Đồ họa. Thay đổi sẽ có hiệu lực sau khi khởi động lại.</translation>
+        <translation>Chọn card đồ họa mà Drift sử dụng trong Cài đặt Windows, trong mục Hiển thị &gt; Đồ họa. Thay đổi sẽ có hiệu lực sau khi khởi động lại.</translation>
     </message>
     <message>
         <source>Open graphics settings</source>
-        <translation type="unfinished">Mở cài đặt đồ họa</translation>
+        <translation>Mở cài đặt đồ họa</translation>
     </message>
     <message>
         <source>Advanced tuning</source>
-        <translation type="unfinished"></translation>
+        <translation>Tinh chỉnh nâng cao</translation>
     </message>
     <message>
         <source>Memory use and playback behaviour. The defaults suit most machines; changing them can make playback stutter or use far more memory. Most changes apply immediately.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mức sử dụng bộ nhớ và hành vi phát lại. Các giá trị mặc định phù hợp với hầu hết các máy; thay đổi chúng có thể khiến phát lại bị giật hoặc tốn nhiều bộ nhớ hơn. Hầu hết các thay đổi có hiệu lực ngay lập tức.</translation>
     </message>
     <message>
         <source>Hide</source>
-        <translation type="unfinished">Ẩn</translation>
+        <translation>Ẩn</translation>
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị</translation>
     </message>
     <message>
         <source>Playback</source>
@@ -23305,43 +30568,43 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Skip frames when playback falls behind</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ qua khung hình khi phát lại bị trễ</translation>
     </message>
     <message>
         <source>Skip frames that are late by more than</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ qua các khung hình bị trễ hơn</translation>
     </message>
     <message>
         <source>Playback buffer</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ đệm phát lại</translation>
     </message>
     <message>
         <source>Keep the playback buffer full</source>
-        <translation type="unfinished"></translation>
+        <translation>Luôn giữ đầy bộ đệm phát lại</translation>
     </message>
     <message>
         <source>Preview memory</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ nhớ xem trước</translation>
     </message>
     <message>
         <source>Scrubbing memory per clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ nhớ tua kéo cho mỗi clip</translation>
     </message>
     <message>
         <source>Effects workspace: buffer count</source>
-        <translation type="unfinished"></translation>
+        <translation>Không gian làm việc Hiệu ứng: số lượng bộ đệm</translation>
     </message>
     <message>
         <source>Effects workspace: video memory limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Không gian làm việc Hiệu ứng: giới hạn bộ nhớ video</translation>
     </message>
     <message>
         <source>Graphics card image cache: image count</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ nhớ đệm ảnh card đồ họa: số lượng ảnh</translation>
     </message>
     <message>
         <source>Graphics card image cache: video memory limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ nhớ đệm ảnh card đồ họa: giới hạn bộ nhớ video</translation>
     </message>
     <message>
         <source>Skip preview frames that finish this far behind the playhead, instead of showing them late. Can reduce slow-motion at clip cuts on slow machines. Off never drops a frame for being late.</source>
@@ -23416,143 +30679,143 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>SettingsPersonalizePage</name>
     <message>
         <source>Personalize</source>
-        <translation type="unfinished"></translation>
+        <translation>Cá nhân hóa</translation>
     </message>
     <message>
         <source>About you</source>
-        <translation type="unfinished"></translation>
+        <translation>Giới thiệu về bạn</translation>
     </message>
     <message>
         <source>What you make</source>
-        <translation type="unfinished"></translation>
+        <translation>Nội dung bạn tạo</translation>
     </message>
     <message>
         <source>Used to suggest sensible defaults for new projects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng để gợi ý các thiết lập mặc định hợp lý cho dự án mới.</translation>
     </message>
     <message>
         <source>Not set</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa đặt</translation>
     </message>
     <message>
         <source>YouTube videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Video YouTube</translation>
     </message>
     <message>
         <source>Shorts and Reels</source>
-        <translation type="unfinished"></translation>
+        <translation>Shorts và Reels</translation>
     </message>
     <message>
         <source>Films</source>
-        <translation type="unfinished"></translation>
+        <translation>Phim</translation>
     </message>
     <message>
         <source>Podcasts</source>
-        <translation type="unfinished"></translation>
+        <translation>Podcast</translation>
     </message>
     <message>
         <source>Tutorials</source>
-        <translation type="unfinished"></translation>
+        <translation>Hướng dẫn</translation>
     </message>
     <message>
         <source>Experience with video editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Kinh nghiệm chỉnh sửa video</translation>
     </message>
     <message>
         <source>First time hides the Studio workspaces. You can show any of them again below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lần đầu tiên sẽ ẩn các không gian làm việc Studio. Bạn có thể hiển thị lại bất kỳ mục nào bên dưới.</translation>
     </message>
     <message>
         <source>First time</source>
-        <translation type="unfinished"></translation>
+        <translation>Lần đầu tiên</translation>
     </message>
     <message>
         <source>Some experience</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã có chút kinh nghiệm</translation>
     </message>
     <message>
         <source>Pro</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyên nghiệp</translation>
     </message>
     <message>
         <source>Working with AI agents</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm việc với tác nhân AI</translation>
     </message>
     <message>
-        <source>None hides the AI and Procedural workspaces and the Ask button in the header.</source>
+        <source>None hides the AI workspace and the Ask button in the header.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Không</translation>
+        <translation>Không</translation>
     </message>
     <message>
         <source>Some</source>
-        <translation type="unfinished"></translation>
+        <translation>Một ít</translation>
     </message>
     <message>
         <source>Lots</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhiều</translation>
     </message>
     <message>
         <source>Look</source>
-        <translation type="unfinished"></translation>
+        <translation>Giao diện</translation>
     </message>
     <message>
         <source>Accent colour</source>
-        <translation type="unfinished">Màu nhấn</translation>
+        <translation>Màu nhấn</translation>
     </message>
     <message>
         <source>Colours buttons, selections and highlights on top of the current theme.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tô màu các nút, vùng chọn và phần đánh dấu nổi bật trên giao diện hiện tại.</translation>
     </message>
     <message>
         <source>Labels under panel tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhãn dưới các thẻ bảng</translation>
     </message>
     <message>
         <source>Show a name under each icon on the side tab rails.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị tên dưới mỗi biểu tượng trên thanh thẻ bên.</translation>
     </message>
     <message>
         <source>Hints</source>
-        <translation type="unfinished"></translation>
+        <translation>Gợi ý</translation>
     </message>
     <message>
         <source>Show hints</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị gợi ý</translation>
     </message>
     <message>
         <source>Short tips and suggestions that appear as you work.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các mẹo và đề xuất ngắn xuất hiện trong lúc bạn làm việc.</translation>
     </message>
     <message>
         <source>Reset dismissed tips</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại các mẹo đã ẩn</translation>
     </message>
     <message>
         <source>Bring back every tip and suggestion you closed. They reappear the next time you open the panel they belong to.</source>
-        <translation type="unfinished"></translation>
+        <translation>Khôi phục mọi mẹo và đề xuất bạn đã đóng. Chúng sẽ xuất hiện lại vào lần tới bạn mở bảng tương ứng.</translation>
     </message>
     <message>
         <source>Reset tips</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại mẹo</translation>
     </message>
     <message>
         <source>Tips will show again</source>
-        <translation type="unfinished"></translation>
+        <translation>Các mẹo sẽ hiển thị lại</translation>
     </message>
     <message>
         <source>Workspaces</source>
-        <translation type="unfinished">Vùng làm việc</translation>
+        <translation>Vùng làm việc</translation>
     </message>
     <message>
         <source>Workspaces in the switcher</source>
-        <translation type="unfinished"></translation>
+        <translation>Không gian làm việc trong bộ chuyển đổi</translation>
     </message>
     <message>
         <source>Hidden workspaces stay reachable from search (Ctrl+K) and their Alt+number shortcuts. Edit is always shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các không gian làm việc bị ẩn vẫn truy cập được từ tìm kiếm (Ctrl+K) và phím tắt Alt+số của chúng. Chỉnh sửa luôn được hiển thị.</translation>
     </message>
 </context>
 <context>
@@ -23618,6 +30881,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Mức độ làm mờ nền phía sau các clip.</translation>
     </message>
     <message>
+        <source>Blur scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the blurred background is zoomed in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Playback quality</source>
         <translation>Chất lượng phát lại</translation>
     </message>
@@ -23657,164 +30928,359 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <source>How video is decoded for preview. Software is smoother for most clips but uses more CPU. Hardware suits high-quality 4K.</source>
         <translation>Cách video được giải mã để xem trước. Phần mềm mượt mà hơn cho hầu hết các clip nhưng dùng nhiều CPU hơn. Phần cứng phù hợp với 4K chất lượng cao.</translation>
     </message>
+    <message>
+        <source>3D view</source>
+        <translation>Chế độ xem 3D</translation>
+    </message>
+    <message>
+        <source>Fly look</source>
+        <translation>Góc nhìn khi bay</translation>
+    </message>
+    <message>
+        <source>How the mouse turns the view in fly mode. Mouse look locks the pointer; steering turns toward the pointer and suits touchpads.</source>
+        <translation>Cách chuột xoay góc nhìn trong chế độ bay. Nhìn bằng chuột sẽ khóa con trỏ; điều hướng theo con trỏ sẽ xoay về phía con trỏ và phù hợp với bàn di chuột.</translation>
+    </message>
+    <message>
+        <source>Mouse look (locked pointer)</source>
+        <translation>Nhìn bằng chuột (khóa con trỏ)</translation>
+    </message>
+    <message>
+        <source>Steer toward pointer</source>
+        <translation>Điều hướng về phía con trỏ</translation>
+    </message>
+    <message>
+        <source>Recording smoothing</source>
+        <translation>Làm mượt bản ghi</translation>
+    </message>
+    <message>
+        <source>How much a recorded camera flight or clip motion is thinned into keyframes. Higher gives fewer, smoother keys.</source>
+        <translation>Mức độ rút gọn chuyển động bay của camera hoặc chuyển động clip đã ghi thành các keyframe. Giá trị cao hơn tạo ít key hơn và mượt hơn.</translation>
+    </message>
+    <message>
+        <source>Smoothing</source>
+        <translation>Làm mịn</translation>
+    </message>
 </context>
 <context>
     <name>SettingsStoragePage</name>
     <message>
         <source>Storage &amp; media</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 GB</source>
-        <translation type="unfinished">%1 GB</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation type="unfinished">%1 MB</translation>
-    </message>
-    <message>
-        <source>Cache</source>
-        <translation type="unfinished">Bộ nhớ đệm</translation>
-    </message>
-    <message>
-        <source>%1 used</source>
-        <translation type="unfinished">%1 đã dùng</translation>
-    </message>
-    <message>
-        <source>Clear cache</source>
-        <translation type="unfinished">Xóa bộ nhớ đệm</translation>
+        <translation>Lưu trữ &amp; phương tiện</translation>
     </message>
     <message>
         <source>Cache location</source>
-        <translation type="unfinished">Vị trí bộ nhớ đệm</translation>
+        <translation>Vị trí bộ nhớ đệm</translation>
     </message>
     <message>
         <source>%1. Takes effect after restart.</source>
-        <translation type="unfinished">%1. Có hiệu lực sau khi khởi động lại.</translation>
+        <translation>%1. Có hiệu lực sau khi khởi động lại.</translation>
     </message>
     <message>
         <source>Reset</source>
-        <translation type="unfinished">Đặt lại</translation>
+        <translation>Đặt lại</translation>
     </message>
     <message>
         <source>Change…</source>
-        <translation type="unfinished">Thay đổi…</translation>
+        <translation>Thay đổi…</translation>
     </message>
     <message>
         <source>Preview copies (proxies)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bản sao xem trước (proxy)</translation>
     </message>
     <message>
         <source>Use preview copies for playback</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng bản sao xem trước để phát lại</translation>
     </message>
     <message>
         <source>Play clips from their low-resolution preview copies (proxies) where one exists. Export always uses the original media.</source>
-        <translation type="unfinished"></translation>
+        <translation>Phát clip từ bản sao xem trước độ phân giải thấp (proxy) khi có sẵn. Quá trình xuất luôn dùng phương tiện gốc.</translation>
     </message>
     <message>
         <source>Suggest preview copies on import</source>
-        <translation type="unfinished"></translation>
+        <translation>Gợi ý tạo bản sao xem trước khi nhập</translation>
     </message>
     <message>
         <source>What to do when imported footage may preview slowly.</source>
-        <translation type="unfinished">Việc cần làm khi cảnh quay đã nhập có thể xem trước chậm.</translation>
+        <translation>Việc cần làm khi cảnh quay đã nhập có thể xem trước chậm.</translation>
     </message>
     <message>
         <source>Ask</source>
-        <translation type="unfinished">Hỏi</translation>
+        <translation>Hỏi</translation>
     </message>
     <message>
         <source>Always create preview copies</source>
-        <translation type="unfinished"></translation>
+        <translation>Luôn tạo bản sao xem trước</translation>
     </message>
     <message>
         <source>Never ask</source>
-        <translation type="unfinished">Không bao giờ hỏi</translation>
+        <translation>Không bao giờ hỏi</translation>
     </message>
     <message>
         <source>Preview copy resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Độ phân giải bản sao xem trước</translation>
     </message>
     <message>
         <source>Size of new preview copies. Copies made at another size are not used until you create them again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kích thước của các bản sao xem trước mới. Các bản sao được tạo ở kích thước khác sẽ không được dùng cho đến khi bạn tạo lại.</translation>
     </message>
     <message>
         <source>360p</source>
-        <translation type="unfinished">360p</translation>
+        <translation>360p</translation>
     </message>
     <message>
         <source>540p</source>
-        <translation type="unfinished">540p</translation>
+        <translation>540p</translation>
     </message>
     <message>
         <source>720p</source>
-        <translation type="unfinished">720p</translation>
+        <translation>720p</translation>
     </message>
     <message>
         <source>1080p</source>
-        <translation type="unfinished">1080p</translation>
+        <translation>1080p</translation>
+    </message>
+    <message>
+        <source>Save screen and camera recordings</source>
+        <translation>Lưu bản quay màn hình và camera</translation>
+    </message>
+    <message>
+        <source>Where Drift puts the recordings it makes. A recording is the only copy of what it caught, so Drift’s cache is not an option here — it gets cleared. Changing this doesn’t move recordings you already made.</source>
+        <translation>Nơi Drift lưu các bản ghi mà nó tạo ra. Bản ghi là bản sao duy nhất của nội dung đã quay, nên bộ nhớ đệm của Drift không phải là tùy chọn ở đây — vì nó sẽ bị dọn sạch. Thay đổi tùy chọn này không di chuyển các bản ghi bạn đã tạo trước đó.</translation>
+    </message>
+    <message>
+        <source>Folder for recordings</source>
+        <translation>Thư mục lưu bản ghi</translation>
+    </message>
+    <message>
+        <source>In my Movies folder</source>
+        <translation>Trong thư mục Phim của tôi</translation>
+    </message>
+    <message>
+        <source>Beside the project</source>
+        <translation>Bên cạnh dự án</translation>
+    </message>
+    <message>
+        <source>Until the project is saved, recordings go to your Movies folder.</source>
+        <translation>Cho đến khi dự án được lưu, các bản ghi sẽ vào thư mục Phim của bạn.</translation>
     </message>
     <message>
         <source>Save preview copies and reversed clips</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu bản sao xem trước và clip đảo ngược</translation>
     </message>
     <message>
         <source>Where Drift saves the files it makes from your media. Changing the folder doesn’t move or delete anything. Proxies in the previous folder are no longer found; choosing that folder again finds them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nơi Drift lưu các tệp nó tạo ra từ phương tiện của bạn. Thay đổi thư mục không di chuyển hay xóa bất cứ thứ gì. Các proxy trong thư mục trước sẽ không còn được tìm thấy; chọn lại thư mục đó sẽ tìm thấy chúng.</translation>
     </message>
     <message>
         <source>Folder for proxies</source>
-        <translation type="unfinished"></translation>
+        <translation>Thư mục lưu proxy</translation>
     </message>
     <message>
         <source>Beside the original</source>
-        <translation type="unfinished"></translation>
+        <translation>Bên cạnh tệp gốc</translation>
     </message>
     <message>
         <source>In Drift’s cache</source>
-        <translation type="unfinished"></translation>
+        <translation>Trong bộ nhớ đệm của Drift</translation>
     </message>
     <message>
         <source>In this folder…</source>
+        <translation>Trong thư mục này…</translation>
+    </message>
+    <message>
+        <source>Storage usage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What Drift keeps on this device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what to clear. Nothing is removed on its own.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No folder chosen</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa chọn thư mục</translation>
     </message>
     <message>
         <source>Choose…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn…</translation>
     </message>
     <message>
         <source>Drift’s files in this folder: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Các tệp của Drift trong thư mục này: %1</translation>
     </message>
     <message>
         <source>0 B</source>
-        <translation type="unfinished">0 B</translation>
+        <translation>0 B</translation>
     </message>
     <message>
         <source>Drift’s cache is pruned when it passes its size limit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bộ nhớ đệm của Drift sẽ được dọn bớt khi vượt quá giới hạn dung lượng.</translation>
     </message>
     <message>
         <source>Preview copy name patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Mẫu tên bản sao xem trước</translation>
     </message>
     <message>
         <source>Linking a proxy teaches Drift its name pattern. Proxies next to your media that match a pattern below link automatically.</source>
-        <translation type="unfinished">Liên kết một proxy sẽ giúp Drift nhận diện mẫu tên của nó. Các proxy nằm cạnh phương tiện của bạn khớp với một mẫu bên dưới sẽ tự động được liên kết.</translation>
+        <translation>Liên kết một proxy sẽ giúp Drift nhận diện mẫu tên của nó. Các proxy nằm cạnh phương tiện của bạn khớp với một mẫu bên dưới sẽ tự động được liên kết.</translation>
     </message>
     <message>
         <source>Remove pattern</source>
-        <translation type="unfinished">Xóa mẫu</translation>
+        <translation>Xóa mẫu</translation>
     </message>
     <message>
         <source>Reset to defaults</source>
-        <translation type="unfinished">Đặt lại về mặc định</translation>
+        <translation>Đặt lại về mặc định</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSurfacesPage</name>
+    <message>
+        <source>Control surfaces</source>
+        <translation>Bề mặt điều khiển</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Học lệnh</translation>
+    </message>
+    <message>
+        <source>Learn mode</source>
+        <translation>Chế độ học lệnh</translation>
+    </message>
+    <message>
+        <source>Click a parameter in the editor, such as a slider, a colour wheel or a mixer fader, then move a knob, fader or button on your device to bind it.</source>
+        <translation>Nhấp vào một tham số trong trình chỉnh sửa, như thanh trượt, bánh xe màu hoặc cần gạt bộ trộn, rồi di chuyển núm vặn, cần gạt hoặc nhấn nút trên thiết bị của bạn để gán.</translation>
+    </message>
+    <message>
+        <source>Waiting for a control. Move a fader or knob, or press a button, on a connected device.</source>
+        <translation>Đang chờ điều khiển. Di chuyển cần gạt hoặc núm vặn, hoặc nhấn nút trên thiết bị đang kết nối.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>MIDI</source>
+        <translation>MIDI</translation>
+    </message>
+    <message>
+        <source>MIDI controllers</source>
+        <translation>Bộ điều khiển MIDI</translation>
+    </message>
+    <message>
+        <source>Open every MIDI controller that is plugged in, including ones that appear later.</source>
+        <translation>Mở mọi bộ điều khiển MIDI được cắm vào, kể cả những thiết bị xuất hiện sau đó.</translation>
+    </message>
+    <message>
+        <source>Protocol: Mackie Control and HUI faders and buttons drive the mixer and transport, and follow the editor.</source>
+        <translation>Giao thức: các cần gạt và nút bấm Mackie Control và HUI điều khiển bộ trộn và trình phát, đồng thời đồng bộ theo trình chỉnh sửa.</translation>
+    </message>
+    <message>
+        <source>OSC</source>
+        <translation>OSC</translation>
+    </message>
+    <message>
+        <source>OSC control</source>
+        <translation>Điều khiển OSC</translation>
+    </message>
+    <message>
+        <source>Listen for OSC messages over UDP, for TouchOSC, Open Stage Control and scripts. Anything else a sender transmits shows up as a control to bind.</source>
+        <translation>Lắng nghe thông điệp OSC qua UDP, dành cho TouchOSC, Open Stage Control và các tập lệnh. Mọi tín hiệu khác mà thiết bị gửi truyền tới sẽ hiện ra như một điều khiển để gán.</translation>
+    </message>
+    <message>
+        <source>Listen port</source>
+        <translation>Cổng lắng nghe</translation>
+    </message>
+    <message>
+        <source>The UDP port Drift receives on.</source>
+        <translation>Cổng UDP mà Drift nhận dữ liệu.</translation>
+    </message>
+    <message>
+        <source>Feedback port</source>
+        <translation>Cổng phản hồi</translation>
+    </message>
+    <message>
+        <source>The UDP port on the sender&apos;s machine that Drift answers to.</source>
+        <translation>Cổng UDP trên máy gửi mà Drift phản hồi lại.</translation>
+    </message>
+    <message>
+        <source>Allowed hosts</source>
+        <translation>Máy chủ được phép</translation>
+    </message>
+    <message>
+        <source>One address or range per line, such as 192.168.1.40 or 10.0.0.0/24. Empty allows the local network only.</source>
+        <translation>Mỗi địa chỉ hoặc dải mạng trên một dòng, như 192.168.1.40 hoặc 10.0.0.0/24. Để trống sẽ chỉ cho phép mạng cục bộ.</translation>
+    </message>
+    <message>
+        <source>OSC problem</source>
+        <translation>Sự cố OSC</translation>
+    </message>
+    <message>
+        <source>Phone remote</source>
+        <translation>Điều khiển từ xa qua điện thoại</translation>
+    </message>
+    <message>
+        <source>Let a phone running Drift act as a jog wheel, fader bank and colour trackballs for this editor over your local network.</source>
+        <translation>Cho phép điện thoại chạy Drift đóng vai trò là bánh xe jog, dãy cần gạt và bi xoay chỉnh màu cho trình chỉnh sửa này qua mạng cục bộ.</translation>
+    </message>
+    <message>
+        <source>Pair a phone</source>
+        <translation>Ghép nối điện thoại</translation>
+    </message>
+    <message>
+        <source>Scan the code from the Drift app on your phone, or type the code into its Remote page. It works for a few minutes.</source>
+        <translation>Quét mã từ ứng dụng Drift trên điện thoại của bạn, hoặc nhập mã vào trang Điều khiển từ xa của ứng dụng. Mã có hiệu lực trong vài phút.</translation>
+    </message>
+    <message>
+        <source>Stop pairing</source>
+        <translation>Dừng ghép nối</translation>
+    </message>
+    <message>
+        <source>Pair phone</source>
+        <translation>Ghép nối điện thoại</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Đã kết nối</translation>
+    </message>
+    <message>
+        <source>Paired, not connected</source>
+        <translation>Đã ghép nối, chưa kết nối</translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>Quên</translation>
+    </message>
+    <message>
+        <source>Use this phone as a remote</source>
+        <translation>Dùng điện thoại này làm điều khiển từ xa</translation>
+    </message>
+    <message>
+        <source>Pair with Drift on your computer to jog, fly the 3D view and set colours from here.</source>
+        <translation>Ghép nối với Drift trên máy tính để tua jog, bay trong chế độ xem 3D và chỉnh màu từ đây.</translation>
+    </message>
+    <message>
+        <source>Open remote</source>
+        <translation>Mở điều khiển từ xa</translation>
+    </message>
+    <message>
+        <source>Devices</source>
+        <translation>Thiết bị</translation>
+    </message>
+    <message>
+        <source>No control surfaces</source>
+        <translation>Không có bề mặt điều khiển</translation>
+    </message>
+    <message>
+        <source>Plug in a MIDI controller, or enable OSC or the phone remote, and it appears here.</source>
+        <translation>Cắm bộ điều khiển MIDI, hoặc bật OSC hay điều khiển từ xa qua điện thoại, và nó sẽ xuất hiện ở đây.</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Chưa kết nối</translation>
     </message>
 </context>
 <context>
@@ -23883,7 +31349,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Tracks, or time when they fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Các track, hoặc thời gian khi vừa chỗ</translation>
     </message>
     <message>
         <source>Time (left and right)</source>
@@ -23911,31 +31377,31 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Animation</source>
-        <translation type="unfinished">Hoạt ảnh</translation>
-    </message>
-    <message>
-        <source>Auto keyframes</source>
-        <translation>Keyframe tự động</translation>
-    </message>
-    <message>
-        <source>Dragging a slider also creates keyframes.</source>
-        <translation>Kéo thanh trượt cũng sẽ tạo keyframe.</translation>
+        <translation>Hoạt ảnh</translation>
     </message>
     <message>
         <source>Toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>Thanh công cụ</translation>
     </message>
     <message>
         <source>Toolbar layout</source>
-        <translation type="unfinished">Bố cục thanh công cụ</translation>
+        <translation>Bố cục thanh công cụ</translation>
     </message>
     <message>
         <source>Choose which actions appear on the toolbar above the timeline and which go in its overflow menu.</source>
-        <translation type="unfinished">Chọn các tác vụ xuất hiện trên thanh công cụ phía trên dòng thời gian và các tác vụ nằm trong menu mở rộng.</translation>
+        <translation>Chọn các tác vụ xuất hiện trên thanh công cụ phía trên dòng thời gian và các tác vụ nằm trong menu mở rộng.</translation>
     </message>
     <message>
         <source>Defaults</source>
         <translation>Mặc định</translation>
+    </message>
+    <message>
+        <source>Record keyframes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editing a property with no keyframes yet adds its first keyframe at the playhead.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Still image duration</source>
@@ -23986,31 +31452,31 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Orientation</source>
-        <translation type="unfinished"></translation>
+        <translation>Hướng bố cục</translation>
     </message>
     <message>
         <source>Workspace orientation</source>
-        <translation type="unfinished">Hướng vùng làm việc</translation>
+        <translation>Hướng vùng làm việc</translation>
     </message>
     <message>
         <source>Landscape or portrait workspace. Auto follows the shape of the canvas.</source>
-        <translation type="unfinished">Vùng làm việc ngang hoặc dọc. Tự động sẽ tuân theo hình dạng của canvas.</translation>
+        <translation>Vùng làm việc ngang hoặc dọc. Tự động sẽ tuân theo hình dạng của canvas.</translation>
     </message>
     <message>
         <source>Auto (follow canvas)</source>
-        <translation type="unfinished">Tự động (theo canvas)</translation>
+        <translation>Tự động (theo canvas)</translation>
     </message>
     <message>
         <source>Landscape</source>
-        <translation type="unfinished">Ngang</translation>
+        <translation>Ngang</translation>
     </message>
     <message>
         <source>Portrait</source>
-        <translation type="unfinished">Dọc</translation>
+        <translation>Dọc</translation>
     </message>
     <message>
         <source>Layouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Bố cục</translation>
     </message>
     <message>
         <source>Layout designer</source>
@@ -24099,7 +31565,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>More</source>
-        <translation type="unfinished">Thêm</translation>
+        <translation>Thêm</translation>
     </message>
     <message>
         <source>Duplicate layer</source>
@@ -24190,11 +31656,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Butt</source>
-        <translation type="unfinished"></translation>
+        <translation>Phẳng</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Hình vuông</translation>
+        <translation>Hình vuông</translation>
     </message>
     <message>
         <source>Opacity</source>
@@ -24203,6 +31669,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Blend</source>
         <translation>Trộn</translation>
+    </message>
+    <message>
+        <source>Knockout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut the text out of everything beneath it, such as a background box, instead of painting it</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Width</source>
@@ -24234,11 +31708,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Cap</source>
-        <translation type="unfinished"></translation>
+        <translation>Đầu nét</translation>
     </message>
     <message>
         <source>How the stroke ends on open paths and dashes: flat, rounded or squared off</source>
-        <translation type="unfinished"></translation>
+        <translation>Cách đầu nét kết thúc trên đường dẫn hở và nét đứt: phẳng, bo tròn hoặc cắt vuông</translation>
     </message>
     <message>
         <source>Miter limit</source>
@@ -24269,6 +31743,18 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Hạt giống</translation>
     </message>
     <message>
+        <source>Boil</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>every</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>frames</source>
+        <translation type="unfinished">khung hình</translation>
+    </message>
+    <message>
         <source>Colour</source>
         <translation>Màu</translation>
     </message>
@@ -24297,8 +31783,28 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Lan tỏa</translation>
     </message>
     <message>
+        <source>Mode</source>
+        <translation type="unfinished">Chế độ</translation>
+    </message>
+    <message>
+        <source>Stacked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Long shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stack darkening copies, or sweep one long shadow that can fade out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Depth</source>
         <translation>Độ sâu</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Angle</source>
@@ -24311,6 +31817,22 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Adjust extrude</source>
         <translation>Điều chỉnh độ nổi</translation>
+    </message>
+    <message>
+        <source>Tail colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The colour the shadow ramps to at its tail; lower its alpha to fade out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation type="unfinished">Mờ</translation>
+    </message>
+    <message>
+        <source>Adjust long shadow</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -24448,15 +31970,15 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Sides</source>
-        <translation type="unfinished"></translation>
+        <translation>Số cạnh</translation>
     </message>
     <message>
         <source>Teeth</source>
-        <translation type="unfinished"></translation>
+        <translation>Số răng</translation>
     </message>
     <message>
         <source>Custom path</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dẫn tùy chỉnh</translation>
     </message>
     <message>
         <source>Shape style</source>
@@ -24464,101 +31986,101 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Make editable</source>
-        <translation type="unfinished"></translation>
+        <translation>Cho phép chỉnh sửa</translation>
     </message>
     <message>
         <source>Turn this shape into a path you can reshape point by point</source>
-        <translation type="unfinished"></translation>
+        <translation>Biến hình dạng này thành đường dẫn mà bạn có thể chỉnh lại từng điểm một</translation>
     </message>
     <message>
         <source>Make shape editable</source>
-        <translation type="unfinished"></translation>
+        <translation>Cho phép chỉnh sửa hình dạng</translation>
     </message>
     <message>
         <source>Its size, style and effects stay; knob animation on the shape is dropped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kích thước, kiểu dáng và hiệu ứng của nó được giữ lại; hoạt ảnh núm chỉnh trên hình dạng sẽ bị bỏ qua.</translation>
     </message>
     <message>
         <source>Edit path</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa đường dẫn</translation>
     </message>
     <message>
         <source>Edit this path&apos;s points and handles in the preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa các điểm và tay cầm của đường dẫn này trong khung xem trước</translation>
     </message>
     <message>
         <source>Fill rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Quy tắc tô</translation>
     </message>
     <message>
         <source>Non-zero</source>
-        <translation type="unfinished"></translation>
+        <translation>Khác không</translation>
     </message>
     <message>
         <source>Even-odd</source>
-        <translation type="unfinished"></translation>
+        <translation>Chẵn-lẻ</translation>
     </message>
     <message>
         <source>How overlapping or nested contours are filled</source>
-        <translation type="unfinished"></translation>
+        <translation>Cách các đường viền chồng chéo hoặc lồng nhau được tô màu</translation>
     </message>
     <message numerus="yes">
         <source>Path animation: %n key(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Hoạt ảnh đường dẫn: %n key</numerusform>
         </translation>
     </message>
     <message>
         <source>Path animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Hoạt ảnh đường dẫn</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Dừng</translation>
     </message>
     <message>
         <source>Animate</source>
-        <translation type="unfinished">Hoạt ảnh</translation>
+        <translation>Hoạt ảnh</translation>
     </message>
     <message>
         <source>Remove all path keys and keep the current outline</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tất cả key đường dẫn và giữ nguyên đường viền hiện tại</translation>
     </message>
     <message>
         <source>Key the whole outline at the playhead, then edit it at other times</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt key cho toàn bộ đường viền tại đầu phát, rồi chỉnh sửa nó ở các thời điểm khác</translation>
     </message>
     <message>
         <source>Animate path</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo hoạt ảnh đường dẫn</translation>
     </message>
     <message>
         <source>Key at %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Key tại %1 giây</translation>
     </message>
     <message>
         <source>Move the playhead to this key</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển đầu phát tới key này</translation>
     </message>
     <message>
         <source>Remove this key</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa key này</translation>
     </message>
     <message>
         <source>Save to My shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu vào Hình dạng của tôi</translation>
     </message>
     <message>
         <source>Keep this shape&apos;s outline in the Shapes tab to reuse it</source>
-        <translation type="unfinished"></translation>
+        <translation>Giữ đường viền của hình dạng này trong thẻ Hình dạng để dùng lại</translation>
     </message>
     <message>
         <source>My shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình dạng của tôi</translation>
     </message>
     <message>
         <source>Save shape to My shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưu hình dạng vào Hình dạng của tôi</translation>
     </message>
     <message>
         <source>Layers</source>
@@ -24606,7 +32128,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Sweep</source>
-        <translation type="unfinished">Quét</translation>
+        <translation>Quét</translation>
     </message>
     <message>
         <source>Head size</source>
@@ -24645,23 +32167,23 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Rename</source>
-        <translation type="unfinished">Đổi tên</translation>
+        <translation>Đổi tên</translation>
     </message>
     <message>
         <source>Rename shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi tên hình dạng</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
     <message>
         <source>Delete shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa hình dạng</translation>
     </message>
     <message>
         <source>Remove “%1” from My shapes? Clips already using it keep their outline.</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa “%1” khỏi Hình dạng của tôi? Các clip đang dùng nó vẫn giữ đường viền.</translation>
     </message>
 </context>
 <context>
@@ -24720,47 +32242,47 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Pill</source>
-        <translation type="unfinished"></translation>
+        <translation>Viên thuốc</translation>
     </message>
     <message>
         <source>Polygon</source>
-        <translation type="unfinished">Đa giác</translation>
+        <translation>Đa giác</translation>
     </message>
     <message>
         <source>Ring</source>
-        <translation type="unfinished"></translation>
+        <translation>Vòng tròn</translation>
     </message>
     <message>
         <source>Frame</source>
-        <translation type="unfinished">Khung</translation>
+        <translation>Khung</translation>
     </message>
     <message>
         <source>Pie</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình quạt</translation>
     </message>
     <message>
         <source>Arc</source>
-        <translation type="unfinished"></translation>
+        <translation>Cung tròn</translation>
     </message>
     <message>
         <source>Crescent</source>
-        <translation type="unfinished"></translation>
+        <translation>Trăng khuyết</translation>
     </message>
     <message>
         <source>Line</source>
-        <translation type="unfinished">Dòng</translation>
+        <translation>Dòng</translation>
     </message>
     <message>
         <source>Curve</source>
-        <translation type="unfinished">Đường cong</translation>
+        <translation>Đường cong</translation>
     </message>
     <message>
         <source>Wave</source>
-        <translation type="unfinished">Sóng</translation>
+        <translation>Sóng</translation>
     </message>
     <message>
         <source>Zigzag</source>
-        <translation type="unfinished"></translation>
+        <translation>Dích dắc</translation>
     </message>
     <message>
         <source>Arrow</source>
@@ -24828,39 +32350,39 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Gear</source>
-        <translation type="unfinished"></translation>
+        <translation>Bánh răng</translation>
     </message>
     <message>
         <source>Badge</source>
-        <translation type="unfinished"></translation>
+        <translation>Huy hiệu</translation>
     </message>
     <message>
         <source>Shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Khiên</translation>
     </message>
     <message>
         <source>Teardrop</source>
-        <translation type="unfinished"></translation>
+        <translation>Giọt nước</translation>
     </message>
     <message>
         <source>Location pin</source>
-        <translation type="unfinished"></translation>
+        <translation>Ghim vị trí</translation>
     </message>
     <message>
         <source>Tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Thẻ</translation>
     </message>
     <message>
         <source>Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>Dấu trang</translation>
     </message>
     <message>
         <source>Checkmark</source>
-        <translation type="unfinished"></translation>
+        <translation>Dấu kiểm</translation>
     </message>
     <message>
         <source>X mark</source>
-        <translation type="unfinished"></translation>
+        <translation>Dấu X</translation>
     </message>
     <message>
         <source>Basic</source>
@@ -24868,7 +32390,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường kẻ</translation>
     </message>
     <message>
         <source>Arrows</source>
@@ -24908,7 +32430,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Sweep</source>
-        <translation type="unfinished">Quét</translation>
+        <translation>Quét</translation>
     </message>
     <message>
         <source>Points</source>
@@ -24919,11 +32441,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>ShapesTab</name>
     <message>
         <source>Import SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập SVG</translation>
     </message>
     <message>
         <source>SVG images (*.svg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình ảnh SVG (*.svg)</translation>
     </message>
     <message>
         <source>Search shapes</source>
@@ -24931,19 +32453,19 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Draw</source>
-        <translation type="unfinished"></translation>
+        <translation>Vẽ</translation>
     </message>
     <message>
         <source>Draw a line or custom shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Vẽ một đường thẳng hoặc hình dạng tùy chỉnh</translation>
     </message>
     <message>
         <source>Add an SVG file to My shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm tệp SVG vào Hình dạng của tôi</translation>
     </message>
     <message>
         <source>My shapes: draw or import a shape, then Save to My shapes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình dạng của tôi: vẽ hoặc nhập một hình dạng, rồi chọn Lưu vào Hình dạng của tôi.</translation>
     </message>
     <message>
         <source>No shapes match “%1”.</source>
@@ -24951,7 +32473,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>My shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình dạng của tôi</translation>
     </message>
 </context>
 <context>
@@ -24962,11 +32484,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Undo</source>
-        <translation type="unfinished">Hoàn tác</translation>
+        <translation>Hoàn tác</translation>
     </message>
     <message>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>Chạy</translation>
     </message>
 </context>
 <context>
@@ -25016,11 +32538,15 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>ShortcutCaptureField</name>
     <message>
         <source>Add shortcut for %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm phím tắt cho %1</translation>
     </message>
     <message>
         <source>Press keys…</source>
         <translation>Nhấn phím…</translation>
+    </message>
+    <message>
+        <source>Press keys or a button…</source>
+        <translation>Nhấn các phím hoặc một nút…</translation>
     </message>
     <message>
         <source>“%1” is already used by %2.</source>
@@ -25031,10 +32557,21 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>ShortcutChip</name>
     <message>
         <source>Remove this shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa phím tắt này</translation>
     </message>
     <message>
         <source>Remove shortcut %1 from %2</source>
+        <translation>Xóa phím tắt %1 khỏi %2</translation>
+    </message>
+</context>
+<context>
+    <name>SlipFramesOverlay</name>
+    <message>
+        <source>First frame %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last frame %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -25042,63 +32579,63 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>SoundEffectDialog</name>
     <message>
         <source>Sound effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiệu ứng âm thanh</translation>
     </message>
     <message>
         <source>Sound effects come from ElevenLabs. Add your API key in Settings to use them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiệu ứng âm thanh đến từ ElevenLabs. Thêm khóa API của bạn trong Cài đặt để sử dụng.</translation>
     </message>
     <message>
         <source>Allow sending prompts to ElevenLabs in Settings to use sound effects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cho phép gửi lời nhắc tới ElevenLabs trong Cài đặt để sử dụng hiệu ứng âm thanh.</translation>
     </message>
     <message>
         <source>Open settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở cài đặt</translation>
     </message>
     <message>
         <source>Describe the sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Mô tả âm thanh</translation>
     </message>
     <message>
         <source>Heavy wooden door creaking open</source>
-        <translation type="unfinished"></translation>
+        <translation>Cánh cửa gỗ nặng kẽo kẹt mở ra</translation>
     </message>
     <message>
         <source>Let the model pick the length</source>
-        <translation type="unfinished"></translation>
+        <translation>Để mô hình tự chọn độ dài</translation>
     </message>
     <message>
         <source>Prompt influence</source>
-        <translation type="unfinished"></translation>
+        <translation>Mức độ ảnh hưởng của lời nhắc</translation>
     </message>
     <message>
         <source>Higher values follow the prompt more literally and vary less</source>
-        <translation type="unfinished"></translation>
+        <translation>Giá trị cao hơn sẽ bám sát lời nhắc hơn và ít biến đổi hơn</translation>
     </message>
     <message>
         <source>Make it loop seamlessly</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm cho âm thanh lặp lại liền mạch</translation>
     </message>
     <message>
         <source>Place at the playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt tại đầu phát</translation>
     </message>
     <message>
         <source>Generate</source>
-        <translation type="unfinished">Tạo</translation>
+        <translation>Tạo</translation>
     </message>
     <message>
         <source>Billed by ElevenLabs to your account</source>
-        <translation type="unfinished"></translation>
+        <translation>Được ElevenLabs tính phí vào tài khoản của bạn</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Hủy bỏ</translation>
+        <translation>Hủy bỏ</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Đóng</translation>
+        <translation>Đóng</translation>
     </message>
 </context>
 <context>
@@ -25486,12 +33023,20 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <source>Shot %1</source>
         <translation>Cảnh quay %1</translation>
     </message>
+    <message>
+        <source>Could not read chapters from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chapter %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SourceLabCropOverlay</name>
     <message>
         <source>Crop</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt khung</translation>
     </message>
 </context>
 <context>
@@ -25849,6 +33394,24 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Ranges &amp; Markers</source>
         <translation>Phạm vi &amp; Điểm đánh dấu</translation>
+    </message>
+    <message>
+        <source>Chapters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import embedded chapters from this file as ranges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Imported %n chapter(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No embedded chapters found in this file</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Auto-split</source>
@@ -26274,11 +33837,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Sound effect…</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiệu ứng âm thanh…</translation>
     </message>
     <message>
         <source>Generate a sound effect from a text prompt (ElevenLabs)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo hiệu ứng âm thanh từ lời nhắc văn bản (ElevenLabs)</translation>
     </message>
     <message>
         <source>Record a voice</source>
@@ -26357,7 +33920,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>SpeedCurveController</name>
     <message>
         <source>Speed ramp works on video and audio clips</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dốc tốc độ hoạt động trên clip video và âm thanh</translation>
     </message>
     <message>
         <source>This clip has no media to speed up or slow down</source>
@@ -26365,11 +33928,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>That clip moved — open Speed ramp again</source>
-        <translation type="unfinished"></translation>
+        <translation>Clip đó đã di chuyển — hãy mở lại Đường dốc tốc độ</translation>
     </message>
     <message>
         <source>Speed ramp applied</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã áp dụng đường dốc tốc độ</translation>
     </message>
 </context>
 <context>
@@ -26383,7 +33946,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>SpeedCurveWindow</name>
     <message>
         <source>Speed ramp</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dốc tốc độ</translation>
     </message>
     <message>
         <source>Pause</source>
@@ -26427,7 +33990,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Edit speed curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa đường cong tốc độ</translation>
     </message>
     <message>
         <source>Applied as a copy on a new track — the original clip is left alone.</source>
@@ -26458,27 +34021,31 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Speed ramp…</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dốc tốc độ…</translation>
     </message>
     <message>
         <source>Speed ramp active — remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dốc tốc độ đang bật — xóa</translation>
     </message>
     <message>
         <source>Split (%1) to speed up only part of a clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách (%1) để chỉ tăng tốc một phần của clip</translation>
     </message>
     <message>
         <source>Split the clip to speed up only part of it</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách clip để chỉ tăng tốc một phần của nó</translation>
     </message>
     <message>
         <source>Ramp</source>
+        <translation>Đường dốc</translation>
+    </message>
+    <message>
+        <source>Preserve pitch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Speed ramp</source>
-        <translation type="unfinished"></translation>
+        <translation>Đường dốc tốc độ</translation>
     </message>
     <message>
         <source> (reversed)</source>
@@ -26687,15 +34254,19 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Smooths camera shake with position keyframes. Apply to update the preview.</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm mượt rung máy bằng các keyframe vị trí. Áp dụng để cập nhật bản xem trước.</translation>
     </message>
     <message>
         <source>Smooths camera shake by rendering a stabilized copy of the clip. Apply to update the preview.</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm mượt rung máy bằng cách kết xuất bản sao đã chống rung của clip. Áp dụng để cập nhật bản xem trước.</translation>
     </message>
     <message>
         <source>Stabilize</source>
         <translation>Ổn định</translation>
+    </message>
+    <message>
+        <source>Stabilization isn&apos;t available in this build of Drift (its FFmpeg has no vid.stab).</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Render a stabilized copy, or animate the clip with sparse transform keys</source>
@@ -26703,11 +34274,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Smoothing is how many frames the smoother looks ahead and behind; higher values hide more shake but crop more.</source>
-        <translation type="unfinished"></translation>
+        <translation>Độ làm mượt là số khung hình mà bộ làm mượt nhìn tới trước và lùi lại sau; giá trị cao hơn giảm rung nhiều hơn nhưng cắt khung nhiều hơn.</translation>
     </message>
     <message>
         <source>Tripod mode locks the framing and crops more aggressively.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chế độ chân máy khóa cố định khung hình và cắt khung mạnh hơn.</translation>
     </message>
     <message>
         <source>Smoothing</source>
@@ -26754,11 +34325,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished">Trợ giúp</translation>
+        <translation>Trợ giúp</translation>
     </message>
     <message>
         <source>Help and support</source>
-        <translation type="unfinished"></translation>
+        <translation>Trợ giúp và hỗ trợ</translation>
     </message>
     <message>
         <source>Debug info</source>
@@ -26790,6 +34361,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Open Project…</source>
         <translation>Mở dự án…</translation>
+    </message>
+    <message>
+        <source>Import/Export…</source>
+        <translation>Nhập/Xuất…</translation>
     </message>
 </context>
 <context>
@@ -26870,51 +34445,51 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>StickerPackImport</name>
     <message>
         <source>The pack has too many images</source>
-        <translation type="unfinished"></translation>
+        <translation>Gói có quá nhiều hình ảnh</translation>
     </message>
     <message>
         <source>No .png or .webp images found</source>
-        <translation type="unfinished"></translation>
+        <translation>Không tìm thấy ảnh .png hoặc .webp nào</translation>
     </message>
     <message>
         <source>Could not create the sticker folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể tạo thư mục nhãn dán</translation>
     </message>
     <message>
         <source>The pack is too large</source>
-        <translation type="unfinished"></translation>
+        <translation>Gói quá lớn</translation>
     </message>
     <message>
         <source>Could not write the sticker files</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể ghi các tệp nhãn dán</translation>
     </message>
     <message>
         <source>Could not install the sticker pack</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể cài đặt gói nhãn dán</translation>
     </message>
     <message>
         <source>Custom stickers</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhãn dán tùy chỉnh</translation>
     </message>
     <message>
         <source>Could not open %1</source>
-        <translation type="unfinished">Không thể mở %1</translation>
+        <translation>Không thể mở %1</translation>
     </message>
     <message>
         <source>%1 is not a .zip archive</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 không phải là tệp nén .zip</translation>
     </message>
     <message>
         <source>%1 has too many files</source>
-        <translation type="unfinished">%1 có quá nhiều tệp</translation>
+        <translation>%1 có quá nhiều tệp</translation>
     </message>
     <message>
         <source>“%1” is not an imported sticker pack</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1” không phải là gói nhãn dán đã nhập</translation>
     </message>
     <message>
         <source>Could not delete “%1”</source>
-        <translation type="unfinished">Không thể xóa “%1”</translation>
+        <translation>Không thể xóa “%1”</translation>
     </message>
 </context>
 <context>
@@ -26940,11 +34515,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>StickersTab</name>
     <message>
         <source>Import sticker pack</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập gói nhãn dán</translation>
     </message>
     <message>
         <source>Zip archives (*.zip)</source>
-        <translation type="unfinished">Lưu trữ zip (*.zip)</translation>
+        <translation>Lưu trữ zip (*.zip)</translation>
     </message>
     <message>
         <source>Search stickers</source>
@@ -26956,19 +34531,19 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Import or manage sticker packs</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập hoặc quản lý các gói nhãn dán</translation>
     </message>
     <message>
         <source>Import sticker pack (.zip)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập gói nhãn dán (.zip)…</translation>
     </message>
     <message>
         <source>Import sticker folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập thư mục nhãn dán…</translation>
     </message>
     <message>
         <source>Remove “%1”</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa “%1”</translation>
     </message>
     <message>
         <source>No sticker packs installed</source>
@@ -26976,7 +34551,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Install the emoji pack, or import your own images with the upload button.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt gói biểu tượng cảm xúc hoặc nhập hình ảnh của riêng bạn bằng nút tải lên.</translation>
     </message>
     <message>
         <source>Install the emoji pack to add stickers.</source>
@@ -27053,10 +34628,232 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>StorageController</name>
+    <message>
+        <source>The recent project “%1” can’t be read, so Drift can’t tell which project data is unused. Reconnect its drive or remove it from the recent projects.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A recovered session or unfinished save can’t be read, so Drift can’t tell which project data is unused.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The history snapshot “%1” can’t be read, so Drift can’t tell which project data is unused.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A render job can’t be read, so Drift can’t tell which project data is unused. Remove finished jobs from the render queue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thumbnails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures of your media and templates. Made again when needed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pre-rendered sections</source>
+        <translation type="unfinished">Các đoạn đã kết xuất trước</translation>
+    </message>
+    <message>
+        <source>Timeline ranges rendered for smooth playback, for every project.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pre-rendered sections play live again until you render them again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reversed clips and preview copies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies in Drift’s own folder that play faster. Copies next to your media are kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other cache</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Analysis results and temporary files. Made again when needed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add-ons and models</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everything you installed from the add-on store.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Features that use an add-on stop working until you download it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unused project data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Media and AI results that no recent project uses.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A project that is not in your recent projects may lose media. This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project data in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Media and AI results that your projects need.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings and other data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imports, presets, fonts, backups, your own add-ons and other files Drift needs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation type="unfinished">%1%</translation>
+    </message>
+    <message>
+        <source>Freed %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another Drift window is running. Close it first, so nothing it uses is deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drift is still exporting, saving or processing something. Try again when it is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drift is still measuring or clearing storage. Try again in a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An add-on is still being installed. Try again when it is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another Drift window is starting. Try again in a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pre-rendered sections of the open project could not be deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The open or recent projects changed meanwhile, so no project data was deleted. Try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n item(s) of project data could not be deleted.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The add-ons were not removed, because one is being installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The add-on “%1” could not be removed completely.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) could not be deleted, for example “%1”.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>StorageUsageView</name>
+    <message>
+        <source>0 B</source>
+        <translation type="unfinished">0 B</translation>
+    </message>
+    <message>
+        <source>Drift uses %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measuring…</source>
+        <translation type="unfinished">Đang đo lường…</translation>
+    </message>
+    <message>
+        <source>Clear %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation type="unfinished">Xóa</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SubtitleController</name>
     <message>
         <source>Edit subtitle text</source>
         <translation>Chỉnh sửa văn bản phụ đề</translation>
+    </message>
+    <message>
+        <source>Edit caption word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toggle caption line break</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split subtitle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge subtitles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove caption word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add subtitle</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Shift subtitles</source>
@@ -27120,19 +34917,23 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Xóa phụ đề này</translation>
     </message>
     <message>
-        <source>Add a subtitle after this one</source>
-        <translation>Thêm phụ đề sau phần này</translation>
+        <source>Add line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation type="unfinished">Hợp nhất</translation>
     </message>
 </context>
 <context>
     <name>SubtitleCueEdgeGrip</name>
     <message>
         <source>Adjust subtitle timing</source>
-        <translation type="unfinished">Điều chỉnh thời gian phụ đề</translation>
+        <translation>Điều chỉnh thời gian phụ đề</translation>
     </message>
     <message>
         <source>  →  </source>
-        <translation type="unfinished"></translation>
+        <translation>  →  </translation>
     </message>
 </context>
 <context>
@@ -27163,6 +34964,17 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Text</source>
         <translation>Văn bản</translation>
+    </message>
+</context>
+<context>
+    <name>SubtitleCueGridRow</name>
+    <message>
+        <source>Add line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation type="unfinished">Hợp nhất</translation>
     </message>
 </context>
 <context>
@@ -27275,15 +35087,15 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Import and export</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập và xuất</translation>
     </message>
     <message>
         <source>Import subtitles…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập phụ đề…</translation>
     </message>
     <message>
         <source>Export subtitles…</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất phụ đề…</translation>
     </message>
     <message>
         <source>Timestamps from the start of the video</source>
@@ -27334,11 +35146,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Add subtitle at %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm phụ đề tại %1</translation>
     </message>
     <message>
         <source>Move the playhead into this clip to add</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển đầu phát vào trong clip này để thêm</translation>
     </message>
     <message>
         <source>Add subtitle at current time</source>
@@ -27819,10 +35631,89 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>SubtitleWordPopover</name>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished">Bắt đầu</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation type="unfinished">Kết thúc</translation>
+    </message>
+    <message>
+        <source>Emphasis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished">Tự động</translation>
+    </message>
+    <message>
+        <source>Base</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>E1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>E2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>E3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation type="unfinished">B</translation>
+    </message>
+    <message>
+        <source>I</source>
+        <translation type="unfinished">I</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished">Đặt lại</translation>
+    </message>
+    <message>
+        <source>Emoji</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line break here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split cue here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge with next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove word</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SubtitlesPanel</name>
     <message>
         <source>Captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Phụ đề</translation>
     </message>
     <message>
         <source>No cues yet</source>
@@ -27892,28 +35783,36 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Phụ đề ngắn hơn được tính thời gian bằng cách chia đều từng cụm từ, do đó chúng có thể hơi không đồng bộ với âm thanh.</translation>
     </message>
     <message>
-        <source>Auto captions</source>
+        <source>Highlight key words</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add emoji</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto captions</source>
+        <translation>Phụ đề tự động</translation>
     </message>
     <message>
         <source>Writes captions from the selected clips&apos; speech.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo phụ đề từ lời nói trong các clip đã chọn.</translation>
     </message>
     <message>
         <source>Select a video or audio clip first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một clip video hoặc âm thanh trước.</translation>
     </message>
     <message>
         <source>Writes captions from the speech in your clips, on your computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo phụ đề từ lời nói trong các clip của bạn, ngay trên máy tính.</translation>
     </message>
     <message>
         <source>Needs speech model</source>
-        <translation type="unfinished"></translation>
+        <translation>Cần mô hình nhận diện giọng nói</translation>
     </message>
     <message>
         <source>Needs AI Engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Cần Công cụ AI</translation>
     </message>
     <message>
         <source>Creating captions… %1%</source>
@@ -27946,6 +35845,81 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>%1 words per caption</source>
         <translation>%1 từ cho mỗi phụ đề</translation>
+    </message>
+</context>
+<context>
+    <name>SurfaceDeviceBindings</name>
+    <message>
+        <source>Nothing is bound yet. Turn on learn mode, click a parameter in the editor, then move a control.</source>
+        <translation>Chưa gán điều khiển nào. Bật chế độ học lệnh, nhấp vào một tham số trong trình chỉnh sửa, rồi di chuyển một nút điều khiển.</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Vị trí</translation>
+    </message>
+    <message>
+        <source>Counter, 2&apos;s complement</source>
+        <translation>Bộ đếm, bù 2</translation>
+    </message>
+    <message>
+        <source>Counter, sign and size</source>
+        <translation>Bộ đếm, dấu và kích thước</translation>
+    </message>
+    <message>
+        <source>Counter around 64</source>
+        <translation>Bộ đếm quanh mốc 64</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Đảo ngược</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Tốc độ</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>Bind</source>
+        <translation>Gán</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Học lệnh</translation>
+    </message>
+    <message>
+        <source>Export…</source>
+        <translation>Xuất…</translation>
+    </message>
+    <message>
+        <source>Export bindings</source>
+        <translation>Xuất liên kết điều khiển</translation>
+    </message>
+    <message>
+        <source>Bindings (*.json)</source>
+        <translation>Liên kết điều khiển (*.json)</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>Nhập…</translation>
+    </message>
+    <message>
+        <source>Import bindings</source>
+        <translation>Nhập liên kết điều khiển</translation>
+    </message>
+    <message>
+        <source>That file is not a bindings file.</source>
+        <translation>Tệp đó không phải là tệp liên kết điều khiển.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>Forget device</source>
+        <translation>Quên thiết bị</translation>
     </message>
 </context>
 <context>
@@ -28004,7 +35978,98 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>TemplateRenderDialog</name>
+    <message>
+        <source>Render now</source>
+        <translation>Kết xuất ngay</translation>
+    </message>
+    <message>
+        <source>Add to render queue</source>
+        <translation>Thêm vào hàng đợi kết xuất</translation>
+    </message>
+    <message>
+        <source>Send to render farm</source>
+        <translation>Gửi tới cụm máy kết xuất</translation>
+    </message>
+    <message>
+        <source>Render with data</source>
+        <translation>Kết xuất với dữ liệu</translation>
+    </message>
+    <message>
+        <source>Rendering…</source>
+        <translation>Đang kết xuất…</translation>
+    </message>
+    <message>
+        <source>Render</source>
+        <translation>Kết xuất</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Thêm</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n row(s) could not be queued: %1</source>
+        <translation>
+            <numerusform>Không thể đưa %n hàng vào hàng đợi: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Sent to the render farm</source>
+        <translation>Đã gửi tới cụm máy kết xuất</translation>
+    </message>
+    <message>
+        <source>Added to the render queue</source>
+        <translation>Đã thêm vào hàng đợi kết xuất</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n row(s) of data: one video per row.</source>
+        <translation>
+            <numerusform>%n hàng dữ liệu: mỗi hàng một video.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No data file: the template renders once with its default parameters.</source>
+        <translation>Không có tệp dữ liệu: mẫu được kết xuất một lần với các tham số mặc định.</translation>
+    </message>
+    <message>
+        <source>Choose data file…</source>
+        <translation>Chọn tệp dữ liệu…</translation>
+    </message>
+    <message>
+        <source>Data file</source>
+        <translation>Tệp dữ liệu</translation>
+    </message>
+    <message>
+        <source>CSV or JSON (*.csv *.json)</source>
+        <translation>CSV hoặc JSON (*.csv *.json)</translation>
+    </message>
+    <message>
+        <source>Every row</source>
+        <translation>Mọi hàng</translation>
+    </message>
+    <message>
+        <source>Row</source>
+        <translation>Dòng</translation>
+    </message>
+    <message>
+        <source>Output file</source>
+        <translation>Tệp đầu ra</translation>
+    </message>
+    <message>
+        <source>/path/to/renders/{row}.mp4</source>
+        <translation>/path/to/renders/{row}.mp4</translation>
+    </message>
+    <message>
+        <source>{row} is the row number; {name} is any template parameter.</source>
+        <translation>{row} là số thứ tự hàng; {name} là bất kỳ tham số mẫu nào.</translation>
+    </message>
+</context>
+<context>
     <name>TextAnimPresetFrame</name>
+    <message>
+        <source>Shader</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>None</source>
         <translation>Không</translation>
@@ -28033,11 +36098,19 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Show built-in styles</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị kiểu tích hợp sẵn</translation>
+    </message>
+    <message>
+        <source>Show title templates</source>
+        <translation>Hiển thị mẫu tiêu đề</translation>
     </message>
     <message>
         <source>Show my styles</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị kiểu của tôi</translation>
+    </message>
+    <message>
+        <source>Templates</source>
+        <translation>Mẫu</translation>
     </message>
     <message>
         <source>My styles</source>
@@ -28046,6 +36119,70 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Import a text style…</source>
         <translation>Nhập một kiểu văn bản…</translation>
+    </message>
+    <message>
+        <source>Lower thirds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Titles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chapters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calls to action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quotes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Credits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Callouts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End cards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search title templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the selected text and shapes as a template…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select text or shape clips on the timeline to save them as a template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No templates found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No title template matches “%1”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as title template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My lower third</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Style some text, then use “Save style…” in the properties Text tab to keep it here.</source>
@@ -28183,59 +36320,75 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Import animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập hoạt ảnh</translation>
     </message>
     <message>
         <source>Animation presets (*.json *.lottie)</source>
-        <translation type="unfinished"></translation>
+        <translation>Preset hoạt ảnh (*.json *.lottie)</translation>
     </message>
     <message>
         <source>Couldn’t import that animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể nhập hoạt ảnh đó.</translation>
     </message>
     <message>
         <source>Imported, but some features aren’t supported: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã nhập, nhưng một số tính năng không được hỗ trợ: %1</translation>
     </message>
     <message>
         <source>Animation imported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã nhập hoạt ảnh.</translation>
     </message>
     <message>
         <source>Export animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất hoạt ảnh</translation>
     </message>
     <message>
         <source>Animation preset (*.json)</source>
-        <translation type="unfinished"></translation>
+        <translation>Preset hoạt ảnh (*.json)</translation>
     </message>
     <message>
         <source>Animation exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã xuất hoạt ảnh.</translation>
     </message>
     <message>
         <source>Couldn’t export the animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể xuất hoạt ảnh.</translation>
     </message>
     <message>
         <source>Rename animation</source>
+        <translation>Đổi tên hoạt ảnh</translation>
+    </message>
+    <message>
+        <source>Reset to saved style?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>Discard this text element’s local style changes and use the latest saved version of “%1”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Rename</source>
-        <translation type="unfinished">Đổi tên</translation>
+        <translation>Đổi tên</translation>
     </message>
     <message>
         <source>Delete animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa hoạt ảnh</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
     <message>
         <source>Remove “%1” from your imported animations? It is also cleared from the selected clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa “%1” khỏi các hoạt ảnh đã nhập của bạn? Nó cũng sẽ bị xóa khỏi clip đã chọn.</translation>
     </message>
 </context>
 <context>
@@ -28295,6 +36448,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Choose accent highlight colour</source>
         <translation>Chọn màu tô sáng nhấn</translation>
+    </message>
+    <message>
+        <source>Glide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With a karaoke accent, slide the pill from the previous word to the next over this time. 0 snaps</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -28400,23 +36561,23 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TextInspectorAnimatePage</name>
     <message>
         <source>Import…</source>
-        <translation type="unfinished">Nhập…</translation>
+        <translation>Nhập…</translation>
     </message>
     <message>
         <source>Import an animation from a Lottie or exported preset file</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhập hoạt ảnh từ tệp Lottie hoặc tệp preset đã xuất</translation>
     </message>
     <message>
         <source>Rename…</source>
-        <translation type="unfinished">Đổi tên…</translation>
+        <translation>Đổi tên…</translation>
     </message>
     <message>
         <source>Export…</source>
-        <translation type="unfinished">Xuất…</translation>
+        <translation>Xuất…</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Xóa</translation>
+        <translation>Xóa</translation>
     </message>
 </context>
 <context>
@@ -28461,6 +36622,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Chọn màu hình nền</translation>
     </message>
     <message>
+        <source>Whole frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the background cover the clip&apos;s whole frame, not just the text. Pair it with a knockout fill to cut the text out of it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Padding</source>
         <translation>Khoảng đệm</translation>
     </message>
@@ -28469,12 +36638,116 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Khoảng cách giữa chữ và mép hộp nền</translation>
     </message>
     <message>
+        <source>Left</source>
+        <translation type="unfinished">Trái</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished">Trên</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished">Phải</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished">Dưới</translation>
+    </message>
+    <message>
         <source>Corner radius</source>
         <translation>Bán kính góc</translation>
     </message>
     <message>
         <source>Roundness of the background box corners</source>
         <translation>Độ tròn của các góc hộp nền</translation>
+    </message>
+    <message>
+        <source>Border</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a stroke around the background box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation type="unfinished">Giữa</translation>
+    </message>
+    <message>
+        <source>Outside</source>
+        <translation type="unfinished">Bên ngoài</translation>
+    </message>
+    <message>
+        <source>Inside</source>
+        <translation type="unfinished">Bên trong</translation>
+    </message>
+    <message>
+        <source>Miter</source>
+        <translation type="unfinished">Góc nhọn</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation type="unfinished">Bo tròn</translation>
+    </message>
+    <message>
+        <source>Bevel</source>
+        <translation type="unfinished">Vát góc</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation type="unfinished">Đậm đặc</translation>
+    </message>
+    <message>
+        <source>Dashed</source>
+        <translation type="unfinished">Nét đứt</translation>
+    </message>
+    <message>
+        <source>Dotted</source>
+        <translation type="unfinished">Nét chấm</translation>
+    </message>
+    <message>
+        <source>Dash-dot</source>
+        <translation type="unfinished">Nét đứt-chấm</translation>
+    </message>
+    <message>
+        <source>Turn on Background to show its border</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose border colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished">Chiều rộng</translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation type="unfinished">Độ mờ</translation>
+    </message>
+    <message>
+        <source>Placement</source>
+        <translation type="unfinished">Vị trí đặt</translation>
+    </message>
+    <message>
+        <source>Blend</source>
+        <translation type="unfinished">Trộn</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished">Kiểu nối</translation>
+    </message>
+    <message>
+        <source>How the stroke turns a corner: sharp, rounded or cut off</source>
+        <translation type="unfinished">Cách nét vẽ đi qua góc: nhọn, bo tròn hoặc cắt vát</translation>
+    </message>
+    <message>
+        <source>Dash</source>
+        <translation type="unfinished">Nét đứt</translation>
+    </message>
+    <message>
+        <source>Dash offset</source>
+        <translation type="unfinished">Độ lệch nét đứt</translation>
     </message>
     <message>
         <source>Word highlight</source>
@@ -28698,12 +36971,36 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Chỉ với một lần chạm, bạn có thể thay đổi phông chữ, màu sắc và hiệu ứng. Lưu lại để sử dụng lại.</translation>
     </message>
     <message>
+        <source>Update style…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save this look and choose which text elements using the style will update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as new…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save this text&apos;s style as a new reusable preset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Save style…</source>
         <translation>Lưu kiểu…</translation>
     </message>
     <message>
         <source>Save this text&apos;s style as a reusable preset</source>
         <translation>Lưu kiểu định dạng văn bản này dưới dạng một preset có thể sử dụng lại</translation>
+    </message>
+    <message>
+        <source>Update to latest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset to saved style…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Apply to all captions</source>
@@ -28739,6 +37036,342 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>TextInspectorRolesSection</name>
+    <message>
+        <source>Active</source>
+        <translation type="unfinished">Đang hoạt động</translation>
+    </message>
+    <message>
+        <source>Emphasis 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emphasis 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emphasis 3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Word roles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how each word role looks: the spoken word and the emphasis levels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active only shows when the word rule is Spoken word (karaoke).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation type="unfinished">Màu</translation>
+    </message>
+    <message>
+        <source>Choose role colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation type="unfinished">Tỷ lệ</translation>
+    </message>
+    <message>
+        <source>Weight</source>
+        <translation type="unfinished">Khối lượng</translation>
+    </message>
+    <message>
+        <source>Same as text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation type="unfinished">Chữ nghiêng</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished">Tắt</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation type="unfinished">Bật</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation type="unfinished">Phông chữ</translation>
+    </message>
+    <message>
+        <source>Use the text&apos;s font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation type="unfinished">Viền</translation>
+    </message>
+    <message>
+        <source>Choose role outline colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished">Chiều rộng</translation>
+    </message>
+    <message>
+        <source>Pill</source>
+        <translation type="unfinished">Viên thuốc</translation>
+    </message>
+    <message>
+        <source>Choose role pill colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Padding</source>
+        <translation type="unfinished">Khoảng đệm</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Bán kính</translation>
+    </message>
+    <message>
+        <source>Glide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation type="unfinished">Gạch chân</translation>
+    </message>
+    <message>
+        <source>Choose role underline colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished">Độ lệch</translation>
+    </message>
+    <message>
+        <source>Sweep across the word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation type="unfinished">Hoạt ảnh</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Không</translation>
+    </message>
+</context>
+<context>
+    <name>TextInspectorScriptSection</name>
+    <message>
+        <source>Script</source>
+        <translation>Tập lệnh</translation>
+    </message>
+    <message>
+        <source>Make this text the result of a Lua script, evaluated for every frame.</source>
+        <translation>Tạo văn bản này từ kết quả của tập lệnh Lua, được tính toán cho từng khung hình.</translation>
+    </message>
+    <message>
+        <source>Generate the text with a script instead of typing it</source>
+        <translation>Tạo văn bản bằng tập lệnh thay vì tự gõ</translation>
+    </message>
+    <message>
+        <source>Scripted text</source>
+        <translation>Văn bản từ tập lệnh</translation>
+    </message>
+    <message>
+        <source>Start from a preset…</source>
+        <translation>Bắt đầu từ một preset…</translation>
+    </message>
+    <message>
+        <source>Replace the script with a ready-made one</source>
+        <translation>Thay thế tập lệnh bằng một mẫu có sẵn</translation>
+    </message>
+    <message>
+        <source>Now: %1</source>
+        <translation>Hiện tại: %1</translation>
+    </message>
+    <message>
+        <source>Return a string. Read ctx.time, ctx.timeline, ctx.progress, ctx.frame, ctx.fps, ctx.source and ctx.now; helpers: timecode, lerp, ease, pad, commas.</source>
+        <translation>Trả về một chuỗi. Đọc ctx.time, ctx.timeline, ctx.progress, ctx.frame, ctx.fps, ctx.source và ctx.now; hàm hỗ trợ: timecode, lerp, ease, pad, commas.</translation>
+    </message>
+</context>
+<context>
+    <name>TextInspectorScrollSection</name>
+    <message>
+        <source>Scroll</source>
+        <translation>Cuộn chữ</translation>
+    </message>
+    <message>
+        <source>Roll the text up the screen like end credits, or crawl it sideways like a ticker</source>
+        <translation>Cuộn chữ lên trên màn hình như danh đề cuối phim, hoặc chạy ngang như bảng tin</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Không</translation>
+    </message>
+    <message>
+        <source>Roll up</source>
+        <translation>Cuộn lên</translation>
+    </message>
+    <message>
+        <source>Crawl left</source>
+        <translation>Chạy sang trái</translation>
+    </message>
+    <message>
+        <source>Crawl right</source>
+        <translation>Chạy sang phải</translation>
+    </message>
+    <message>
+        <source>The text crosses the screen over the clip&apos;s length: a longer clip scrolls slower.</source>
+        <translation>Chữ đi ngang qua màn hình trong suốt độ dài clip: clip dài hơn sẽ cuộn chậm hơn.</translation>
+    </message>
+    <message>
+        <source>Enter off-screen</source>
+        <translation>Đi vào từ ngoài khung hình</translation>
+    </message>
+    <message>
+        <source>Start with the text fully outside the frame; off, it starts where the box lays it out</source>
+        <translation>Bắt đầu với chữ nằm hoàn toàn ngoài khung hình; khi tắt, chữ bắt đầu tại vị trí khung chữ đặt sẵn</translation>
+    </message>
+    <message>
+        <source>Exit off-screen</source>
+        <translation>Đi ra khỏi khung hình</translation>
+    </message>
+    <message>
+        <source>End with the text fully outside the frame; off, it settles where the box lays it out</source>
+        <translation>Kết thúc với chữ nằm hoàn toàn ngoài khung hình; khi tắt, chữ dừng lại tại vị trí khung chữ đặt sẵn</translation>
+    </message>
+</context>
+<context>
+    <name>TextInspectorSolidSection</name>
+    <message>
+        <source>3D text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extrude the letters into a real bevelled solid, lit and shaded in 3D</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the text as a solid instead of flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawn flat: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adjust 3D text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished">Tự động</translation>
+    </message>
+    <message>
+        <source>Derive this colour from the text colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished">Độ sâu</translation>
+    </message>
+    <message>
+        <source>How far the letters extrude, as a share of the font size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bevel size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width of the rounded or cut edge, as a share of the font size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bevel smoothness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Segments in a round bevel; 0 reads as a chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bevel profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation type="unfinished">Bo tròn</translation>
+    </message>
+    <message>
+        <source>Side colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose side colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bevel colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose bevel colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Metallic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much the surface reflects like metal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low is glossy, high is matte</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Which side the light comes from; positive is from the right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How high the light sits; positive is from above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light intensity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ambient light</source>
+        <translation type="unfinished">Ánh sáng môi trường</translation>
+    </message>
+    <message>
+        <source>Base light that reaches every face, including those turned from the key light</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TextInspectorSpacingSection</name>
     <message>
         <source>Spacing</source>
@@ -28747,6 +37380,34 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Line height, letter spacing, wrapping and bend</source>
         <translation>Chiều cao dòng, khoảng cách chữ, xuống dòng và uốn cong</translation>
+    </message>
+    <message>
+        <source>Text box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fixed box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The box fits the text and never wraps it. Drag a side handle to set a width.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height follows the text. Drag the side handles to change wrapping.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width and height are resized independently.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Line height</source>
@@ -28830,8 +37491,46 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Vùng hình ảnh</translation>
     </message>
     <message>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
-        <translation>Hình ảnh (*.png *.jpg *.jpeg *.webp)</translation>
+        <source>Images (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TextScriptPresets</name>
+    <message>
+        <source>Timecode burn-in (timeline)</source>
+        <translation>Mã thời gian hiển thị (dòng thời gian)</translation>
+    </message>
+    <message>
+        <source>Timecode burn-in (source)</source>
+        <translation>Mã thời gian hiển thị (nguồn)</translation>
+    </message>
+    <message>
+        <source>Frame counter</source>
+        <translation>Bộ đếm khung hình</translation>
+    </message>
+    <message>
+        <source>Number ticker</source>
+        <translation>Bộ đếm số chạy</translation>
+    </message>
+    <message>
+        <source>Stopwatch</source>
+        <translation>Đồng hồ bấm giờ</translation>
+    </message>
+    <message>
+        <source>Date and clock (at render)</source>
+        <translation>Ngày và giờ (lúc kết xuất)</translation>
+    </message>
+    <message>
+        <source>Percentage loader</source>
+        <translation>Thanh phần trăm tải</translation>
+    </message>
+</context>
+<context>
+    <name>TextSolid</name>
+    <message>
+        <source>Emoji have no outline to extrude.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -28879,6 +37578,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Sketch deviation</source>
         <translation>Độ lệch vẽ tay</translation>
+    </message>
+    <message>
+        <source>Sketch seed</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Red</source>
@@ -28960,6 +37663,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <source>Bend</source>
         <translation>Uốn cong</translation>
     </message>
+    <message>
+        <source>Font weight</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TextStylePackCard</name>
@@ -28977,6 +37684,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Custom</source>
         <translation>Tùy chỉnh</translation>
+    </message>
+    <message>
+        <source>%1 · Modified</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Text preset</source>
@@ -29015,6 +37726,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Add at playhead</source>
         <translation>Thêm vào đầu phát</translation>
+    </message>
+    <message>
+        <source>Apply Updates…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Rename…</source>
@@ -29109,73 +37824,73 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TimelineAutoReframeDialog</name>
     <message>
         <source>Auto reframe</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động đổi khung hình</translation>
     </message>
     <message>
         <source>Reframe</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi khung hình</translation>
     </message>
     <message>
         <source>Track</source>
-        <translation type="unfinished">Theo dõi</translation>
+        <translation>Theo dõi</translation>
     </message>
     <message>
         <source>Follow face</source>
-        <translation type="unfinished"></translation>
+        <translation>Bám theo khuôn mặt</translation>
     </message>
     <message>
         <source>Keep centred</source>
-        <translation type="unfinished"></translation>
+        <translation>Giữ ở giữa</translation>
     </message>
     <message>
         <source>Follows the clip&apos;s face track. Without one, the crop stays centred.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bám theo dữ liệu theo dõi khuôn mặt của clip. Nếu không có, khung cắt sẽ giữ ở chính giữa.</translation>
     </message>
     <message>
         <source>Shape</source>
-        <translation type="unfinished">Hình dạng</translation>
+        <translation>Hình dạng</translation>
     </message>
     <message>
         <source>Vertical 9:16</source>
-        <translation type="unfinished"></translation>
+        <translation>Dọc 9:16</translation>
     </message>
     <message>
         <source>Square 1:1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vuông 1:1</translation>
     </message>
     <message>
         <source>Portrait 4:5</source>
-        <translation type="unfinished"></translation>
+        <translation>Chân dung 4:5</translation>
     </message>
     <message>
         <source>Wide 16:9</source>
-        <translation type="unfinished"></translation>
+        <translation>Rộng 16:9</translation>
     </message>
 </context>
 <context>
     <name>TimelineBakeContextMenu</name>
     <message>
         <source>Re-render</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất lại</translation>
     </message>
     <message>
         <source>Set work area to pre-render</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt vùng làm việc để kết xuất trước</translation>
     </message>
     <message>
         <source>Delete pre-rendered section</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa đoạn đã kết xuất trước</translation>
     </message>
     <message>
         <source>Manage pre-rendered sections…</source>
-        <translation type="unfinished"></translation>
+        <translation>Quản lý các đoạn đã kết xuất trước…</translation>
     </message>
 </context>
 <context>
     <name>TimelineBakeStrip</name>
     <message>
         <source>Pre-rendering %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang kết xuất trước %1%</translation>
     </message>
     <message>
         <source>Stale</source>
@@ -29206,11 +37921,18 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Default colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Màu mặc định</translation>
     </message>
     <message>
         <source>Delete</source>
         <translation>Xóa</translation>
+    </message>
+</context>
+<context>
+    <name>TimelineBookmarkMarker</name>
+    <message>
+        <source>Bookmark</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -29221,7 +37943,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Paste at current time</source>
-        <translation type="unfinished"></translation>
+        <translation>Dán tại thời điểm hiện tại</translation>
+    </message>
+    <message>
+        <source>Detach from %1</source>
+        <translation>Tách khỏi %1</translation>
     </message>
     <message>
         <source>Properties</source>
@@ -29233,59 +37959,83 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Speed and reverse…</source>
-        <translation type="unfinished"></translation>
+        <translation>Tốc độ và đảo ngược…</translation>
     </message>
     <message>
         <source>Volume…</source>
-        <translation type="unfinished"></translation>
+        <translation>Âm lượng…</translation>
     </message>
     <message>
         <source>Freeze frame</source>
-        <translation type="unfinished">Đóng băng khung hình</translation>
+        <translation>Đóng băng khung hình</translation>
+    </message>
+    <message>
+        <source>Save as title template…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Detach audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách âm thanh</translation>
     </message>
     <message>
         <source>Detach all audio tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách tất cả các track âm thanh</translation>
     </message>
     <message>
         <source>Unlink video and audio</source>
-        <translation type="unfinished">Hủy liên kết video và âm thanh</translation>
+        <translation>Hủy liên kết video và âm thanh</translation>
     </message>
     <message>
         <source>Effects</source>
-        <translation type="unfinished">Hiệu ứng</translation>
+        <translation>Hiệu ứng</translation>
     </message>
     <message>
         <source>Blur area</source>
-        <translation type="unfinished">Vùng mờ</translation>
+        <translation>Vùng mờ</translation>
     </message>
     <message>
         <source>Audio</source>
-        <translation type="unfinished">Âm thanh</translation>
+        <translation>Âm thanh</translation>
     </message>
     <message>
         <source>Generate captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo phụ đề</translation>
+    </message>
+    <message>
+        <source>Add beat markers: every beat</source>
+        <translation>Thêm điểm đánh dấu nhịp: mỗi nhịp</translation>
+    </message>
+    <message>
+        <source>Add beat markers: every 2 beats</source>
+        <translation>Thêm điểm đánh dấu nhịp: mỗi 2 nhịp</translation>
+    </message>
+    <message>
+        <source>Add beat markers: every bar</source>
+        <translation>Thêm điểm đánh dấu nhịp: mỗi ô nhịp</translation>
+    </message>
+    <message>
+        <source>Auto-cut to beat…</source>
+        <translation>Tự động cắt theo nhịp…</translation>
     </message>
     <message>
         <source>Transform</source>
-        <translation type="unfinished">Chuyển đổi</translation>
+        <translation>Chuyển đổi</translation>
     </message>
     <message>
         <source>Crop on canvas</source>
-        <translation type="unfinished"></translation>
+        <translation>Cắt khung trên canvas</translation>
     </message>
     <message>
         <source>Stabilize…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chống rung…</translation>
     </message>
     <message>
         <source>More</source>
-        <translation type="unfinished">Thêm</translation>
+        <translation>Thêm</translation>
+    </message>
+    <message>
+        <source>Import chapters as bookmarks</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open composite</source>
@@ -29329,19 +38079,19 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Split on beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách theo nhịp</translation>
     </message>
     <message>
         <source>Snap clips to beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt dính clip vào nhịp</translation>
     </message>
     <message>
         <source>Swap with previous clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Hoán đổi với clip trước</translation>
     </message>
     <message>
         <source>Swap with next clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Hoán đổi với clip tiếp theo</translation>
     </message>
     <message>
         <source>Enable clip</source>
@@ -29365,7 +38115,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Auto duck…</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động giảm âm nền…</translation>
     </message>
     <message>
         <source>Sync by audio</source>
@@ -29388,6 +38138,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Mở dòng thời gian mặt nạ</translation>
     </message>
     <message>
+        <source>Convert to Apple ProRes 422…</source>
+        <translation>Chuyển đổi sang Apple ProRes 422…</translation>
+    </message>
+    <message>
         <source>Convert to edit-friendly format</source>
         <translation>Chuyển sang định dạng dễ chỉnh sửa</translation>
     </message>
@@ -29397,7 +38151,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Auto reframe…</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động đổi khung hình…</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -29457,7 +38211,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Remove all effects</source>
-        <translation type="unfinished">Loại bỏ tất cả hiệu ứng</translation>
+        <translation>Loại bỏ tất cả hiệu ứng</translation>
     </message>
     <message>
         <source>Save effects as preset…</source>
@@ -29514,11 +38268,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Drag media here from the library, or import a file to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo phương tiện vào đây từ thư viện, hoặc nhập tệp để bắt đầu.</translation>
     </message>
     <message>
         <source>Import media</source>
-        <translation type="unfinished">Nhập phương tiện</translation>
+        <translation>Nhập phương tiện</translation>
     </message>
     <message>
         <source>New track</source>
@@ -29537,7 +38291,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>%1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 giây</translation>
     </message>
     <message>
         <source>Fade out %1s</source>
@@ -29552,21 +38306,21 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TimelineKeyframeMenu</name>
     <message>
         <source>Easing…</source>
-        <translation type="unfinished">Gia tốc…</translation>
+        <translation>Gia tốc…</translation>
     </message>
     <message numerus="yes">
         <source>Delete %n keyframe(s) here</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Xóa %n keyframe tại đây</numerusform>
         </translation>
     </message>
     <message>
         <source>Set playhead here</source>
-        <translation type="unfinished">Đặt đầu phát tại đây</translation>
+        <translation>Đặt đầu phát tại đây</translation>
     </message>
     <message>
         <source>Edit keyframes…</source>
-        <translation type="unfinished">Chỉnh sửa keyframe…</translation>
+        <translation>Chỉnh sửa keyframe…</translation>
     </message>
 </context>
 <context>
@@ -29604,6 +38358,13 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>REC </source>
         <translation>GHI </translation>
+    </message>
+</context>
+<context>
+    <name>TimelineMarkerNameEditor</name>
+    <message>
+        <source>Marker name</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -29645,11 +38406,15 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Keyframe. Right-click for easing presets, or to open the Keyframes tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>Keyframe. Nhấp chuột phải để chọn các preset làm mượt, hoặc mở thẻ Keyframe.</translation>
     </message>
     <message>
         <source>Save effect preset</source>
         <translation>Lưu preset hiệu ứng</translation>
+    </message>
+    <message>
+        <source>Save as title template</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Add new track</source>
@@ -29673,55 +38438,55 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Close gap</source>
-        <translation type="unfinished">Xóa khoảng trống</translation>
+        <translation>Xóa khoảng trống</translation>
     </message>
     <message>
         <source>Close gap on all tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng khoảng trống trên tất cả các track</translation>
     </message>
     <message>
         <source>Close gaps in work area</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng khoảng trống trong vùng làm việc</translation>
     </message>
     <message>
         <source>Close all gaps on track</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng mọi khoảng trống trên track</translation>
     </message>
     <message>
         <source>Add track</source>
-        <translation type="unfinished">Thêm track</translation>
+        <translation>Thêm track</translation>
     </message>
     <message>
         <source>Video</source>
-        <translation type="unfinished">Video</translation>
+        <translation>Video</translation>
     </message>
     <message>
         <source>Audio</source>
-        <translation type="unfinished">Âm thanh</translation>
+        <translation>Âm thanh</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="unfinished">Văn bản</translation>
+        <translation>Văn bản</translation>
     </message>
     <message>
         <source>Subtitle</source>
-        <translation type="unfinished">Phụ đề</translation>
+        <translation>Phụ đề</translation>
     </message>
     <message>
         <source>Graphic</source>
-        <translation type="unfinished">Đồ họa</translation>
+        <translation>Đồ họa</translation>
     </message>
     <message>
         <source>Adjustment</source>
-        <translation type="unfinished">Điều chỉnh</translation>
+        <translation>Điều chỉnh</translation>
     </message>
     <message>
         <source>Split all tracks here</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách tất cả các track tại đây</translation>
     </message>
     <message>
         <source>Delete all empty tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tất cả các track trống</translation>
     </message>
     <message>
         <source>Add bookmark here</source>
@@ -29740,24 +38505,8 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Chọn tất cả clip</translation>
     </message>
     <message>
-        <source>Rename bookmark</source>
-        <translation>Đổi tên dấu trang</translation>
-    </message>
-    <message>
         <source>Rename</source>
         <translation>Đổi tên</translation>
-    </message>
-    <message>
-        <source>Label</source>
-        <translation>Nhãn</translation>
-    </message>
-    <message>
-        <source>Bookmark name</source>
-        <translation>Tên dấu trang</translation>
-    </message>
-    <message>
-        <source>Bookmark</source>
-        <translation>Dấu trang</translation>
     </message>
     <message>
         <source>Convert to subtitle?</source>
@@ -29784,8 +38533,38 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Tên clip</translation>
     </message>
     <message>
+        <source>Create</source>
+        <translation type="unfinished">Tạo</translation>
+    </message>
+    <message>
+        <source>Composite name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>My look</source>
         <translation>Phong cách của tôi</translation>
+    </message>
+</context>
+<context>
+    <name>TimelineRegionBar</name>
+    <message>
+        <source>Click or drag to seek, Alt-drag to set the work area</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TimelineRegionContextMenu</name>
+    <message>
+        <source>Loop playback in region</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear region</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -29808,13 +38587,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
-    <name>TimelineSeekStrip</name>
-    <message>
-        <source>Click or drag to seek</source>
-        <translation>Nhấp hoặc kéo để tua</translation>
-    </message>
-</context>
-<context>
     <name>TimelineSequenceTabs</name>
     <message>
         <source>Main</source>
@@ -29823,6 +38595,37 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>New timeline</source>
         <translation>Dòng thời gian mới</translation>
+    </message>
+</context>
+<context>
+    <name>TimelineSlipGesture</name>
+    <message>
+        <source>Track is locked</source>
+        <translation type="unfinished">Track đã bị khóa</translation>
+    </message>
+    <message>
+        <source>This clip has no media to slip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This clip can&apos;t be slipped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In %1 · Out %2 (%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat starts at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start of the media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End of the media</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -29854,31 +38657,31 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Let clips sit on top of each other on one track instead of pushing apart.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cho phép các clip nằm chồng lên nhau trên cùng một track thay vì đẩy nhau ra.</translation>
     </message>
     <message>
         <source>Auto-select</source>
-        <translation type="unfinished"></translation>
+        <translation>Tự động chọn</translation>
     </message>
     <message>
         <source>Selects the clip under the playhead as you move it, so the inspector follows.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn clip nằm dưới đầu phát khi bạn di chuyển đầu phát, để trình kiểm tra đi theo.</translation>
     </message>
     <message>
         <source>Snapping</source>
-        <translation type="unfinished">Bắt dính</translation>
+        <translation>Bắt dính</translation>
     </message>
     <message>
         <source>Clips and the playhead snap to neighbouring edges so cuts line up exactly.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các clip và đầu phát bắt dính vào các cạnh lân cận để vết cắt khớp chính xác.</translation>
     </message>
     <message>
         <source>Ripple editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa cuộn đẩy</translation>
     </message>
     <message>
         <source>When you trim or delete, later clips shift to close or open the gap.</source>
-        <translation type="unfinished"></translation>
+        <translation>Khi bạn cắt ngắn hoặc xóa, các clip phía sau sẽ dịch chuyển để đóng hoặc mở khoảng trống.</translation>
     </message>
     <message>
         <source>Toggle audio mixer strip</source>
@@ -29929,31 +38732,39 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Click, drag and trim clips as normal. Switch back here after using Cut.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp, kéo và cắt clip như bình thường. Chuyển lại đây sau khi dùng công cụ Cắt.</translation>
     </message>
     <message>
         <source>Click a clip to split it there. Fast for chopping out the parts you do not need.</source>
+        <translation>Nhấp vào clip để tách tại vị trí đó. Nhanh chóng để cắt bỏ những phần bạn không cần.</translation>
+    </message>
+    <message>
+        <source>Slip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a clip to change which part of its media it shows, without moving it or changing its length.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Pull the sound out of a video onto its own track to edit it separately.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo âm thanh ra khỏi video sang track riêng để chỉnh sửa độc lập.</translation>
     </message>
     <message>
         <source>Move or trim the picture and its sound separately.</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển hoặc cắt hình ảnh và âm thanh tách biệt nhau.</translation>
     </message>
     <message>
         <source>Keep the selected clips moving, trimming and deleting together.</source>
-        <translation type="unfinished"></translation>
+        <translation>Giữ các clip đã chọn di chuyển, cắt và xóa cùng nhau.</translation>
     </message>
     <message>
         <source>Click a clip to drop everything before that point.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp vào một clip để bỏ mọi thứ trước điểm đó.</translation>
     </message>
     <message>
         <source>Click a clip to drop everything after that point.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp vào một clip để bỏ mọi thứ sau điểm đó.</translation>
     </message>
     <message>
         <source>Trim start to playhead</source>
@@ -29961,7 +38772,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Drop everything before the playhead from the selected clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ mọi thứ trước đầu phát khỏi clip đã chọn.</translation>
     </message>
     <message>
         <source>Trim end to playhead</source>
@@ -29969,7 +38780,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Drop everything after the playhead from the selected clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bỏ mọi thứ sau đầu phát khỏi clip đã chọn.</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -30025,7 +38836,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Hold the current frame as a still. Good for emphasis or a title card.</source>
-        <translation type="unfinished"></translation>
+        <translation>Giữ khung hình hiện tại thành ảnh tĩnh. Rất tốt để nhấn mạnh hoặc làm thẻ tiêu đề.</translation>
     </message>
     <message>
         <source>Add adjustment layer</source>
@@ -30033,7 +38844,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>An empty layer whose effects apply to everything under it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Một lớp trống có các hiệu ứng áp dụng cho mọi thứ nằm bên dưới nó.</translation>
     </message>
     <message>
         <source>Add transform layer</source>
@@ -30041,10 +38852,34 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Move, scale and rotate the selected clips together as one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển, thu phóng và xoay các clip đã chọn cùng nhau như một khối.</translation>
     </message>
     <message>
         <source>One viewpoint the whole timeline is seen through. Use it for pans and zooms.</source>
+        <translation>Một góc nhìn chung mà toàn bộ dòng thời gian đi qua. Dùng để lia và thu phóng.</translation>
+    </message>
+    <message>
+        <source>Add light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A light every 3D model, 3D text and 3D scene on the timeline can take.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add environment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light and reflections from all around for every 3D model, 3D text and 3D scene.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save current frame as PNG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy current frame</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -30151,8 +38986,20 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
 <context>
     <name>TimelineTrackItem</name>
     <message>
-        <source>Procedural package not found. The clip renders nothing until it is installed again.</source>
-        <translation>Không tìm thấy gói thủ tục. Clip sẽ không kết xuất gì cho đến khi nó được cài đặt lại.</translation>
+        <source>Muted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 dB</source>
+        <translation type="unfinished">%1 dB</translation>
+    </message>
+    <message>
+        <source>3D scene package not found. The clip renders nothing until it is installed again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for permission to run this 3D scene’s code. Select the clip to allow it.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Effect</source>
@@ -30175,6 +39022,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Chuyển đổi</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
+    </message>
+    <message>
+        <source>Environment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Adjustment</source>
         <translation>Điều chỉnh</translation>
     </message>
@@ -30191,11 +39046,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TimelineTransitionToffee</name>
     <message>
         <source>Resize transition</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi kích thước chuyển cảnh</translation>
     </message>
     <message>
         <source>  →  </source>
-        <translation type="unfinished"></translation>
+        <translation>  →  </translation>
     </message>
 </context>
 <context>
@@ -30214,7 +39069,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>  →  </source>
-        <translation type="unfinished"></translation>
+        <translation>  →  </translation>
     </message>
     <message>
         <source>Trim clip</source>
@@ -30222,14 +39077,21 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>TimelineVolumeLine</name>
+    <message>
+        <source>Adjust volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TimelineWorkAreaBakeChip</name>
     <message>
         <source>Pre-rendering %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang kết xuất trước %1%</translation>
     </message>
     <message>
         <source>Pre-render</source>
-        <translation type="unfinished"></translation>
+        <translation>Kết xuất trước</translation>
     </message>
     <message>
         <source>Cancel baking</source>
@@ -30237,11 +39099,42 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Pre-rendered sections are of the main timeline. Switch to it to pre-render.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các đoạn đã kết xuất trước thuộc về dòng thời gian chính. Chuyển sang nó để kết xuất trước.</translation>
     </message>
     <message>
         <source>Pre-render the work area for smooth playback and export</source>
         <translation>Kết xuất trước vùng làm việc để phát và xuất mượt mà</translation>
+    </message>
+</context>
+<context>
+    <name>TitleTemplateCard</name>
+    <message>
+        <source>Add at playhead</source>
+        <translation type="unfinished">Thêm vào đầu phát</translation>
+    </message>
+    <message>
+        <source>%1 — click to add at the playhead, then type over the text.</source>
+        <translation>%1 — nhấp để thêm tại đầu phát, rồi gõ đè lên văn bản.</translation>
+    </message>
+    <message>
+        <source>Remove from favorites</source>
+        <translation type="unfinished">Xóa khỏi mục yêu thích</translation>
+    </message>
+    <message>
+        <source>Add to favorites</source>
+        <translation type="unfinished">Thêm vào mục yêu thích</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">Xóa</translation>
+    </message>
+    <message>
+        <source>Delete title template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove “%1” from your saved templates? Titles already on the timeline are not affected.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -30262,11 +39155,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Copied</source>
-        <translation type="unfinished">Đã sao chép</translation>
+        <translation>Đã sao chép</translation>
     </message>
     <message>
         <source>Copy message</source>
-        <translation type="unfinished"></translation>
+        <translation>Sao chép thông báo</translation>
     </message>
     <message>
         <source>Dismiss</source>
@@ -30277,38 +39170,38 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TouchContextBar</name>
     <message>
         <source>Lock ratio</source>
-        <translation type="unfinished"></translation>
+        <translation>Khóa tỉ lệ</translation>
     </message>
     <message>
         <source>Constrain</source>
-        <translation type="unfinished"></translation>
+        <translation>Ràng buộc</translation>
     </message>
     <message>
         <source>From centre</source>
-        <translation type="unfinished"></translation>
+        <translation>Từ tâm</translation>
     </message>
     <message>
         <source>Snap</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt dính</translation>
     </message>
     <message>
         <source>Break handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Tách tay cầm</translation>
     </message>
     <message>
         <source>Exclude</source>
-        <translation type="unfinished"></translation>
+        <translation>Loại trừ</translation>
     </message>
 </context>
 <context>
     <name>TrackHeaderBottomResize</name>
     <message>
         <source>Resize track</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi kích thước track</translation>
     </message>
     <message>
         <source>%1 px</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 px</translation>
     </message>
 </context>
 <context>
@@ -30344,6 +39237,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>CAM</translation>
     </message>
     <message>
+        <source>L</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>TF</source>
         <translation>TF</translation>
     </message>
@@ -30374,6 +39271,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Camera</source>
         <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
     </message>
     <message>
         <source>Transform</source>
@@ -30468,7 +39369,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Show in clips</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị trong clip</translation>
     </message>
     <message>
         <source>Hide track</source>
@@ -30492,7 +39393,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Recording setup (teleprompter, noise)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Thiết lập ghi hình (máy nhắc chữ, lọc nhiễu)…</translation>
     </message>
     <message>
         <source>Add camera clip at playhead</source>
@@ -30540,23 +39441,23 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Add track above</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm track phía trên</translation>
     </message>
     <message>
         <source>Add track below</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm track phía dưới</translation>
     </message>
     <message>
         <source>Move up</source>
-        <translation type="unfinished">Chuyển lên</translation>
+        <translation>Chuyển lên</translation>
     </message>
     <message>
         <source>Move down</source>
-        <translation type="unfinished">Chuyển xuống</translation>
+        <translation>Chuyển xuống</translation>
     </message>
     <message>
         <source>Select clips on track</source>
-        <translation type="unfinished">Chọn các clip trên track</translation>
+        <translation>Chọn các clip trên track</translation>
     </message>
     <message>
         <source>Delete track</source>
@@ -30717,11 +39618,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TrackHeaderResizeHandle</name>
     <message>
         <source>Resize track labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi kích thước nhãn track</translation>
     </message>
     <message>
         <source>%1 px</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 px</translation>
     </message>
 </context>
 <context>
@@ -30733,6 +39634,14 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Turn transform off</source>
         <translation>Tắt chuyển đổi</translation>
+    </message>
+    <message>
+        <source>Turn light on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn light off</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Turn adjustment on</source>
@@ -30770,7 +39679,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TrackerOverlay</name>
     <message>
         <source>Nudge tracker</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển trình theo dõi</translation>
     </message>
     <message>
         <source>Trackers need a video clip</source>
@@ -30778,43 +39687,43 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Move tracking outline corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển góc đường viền theo dõi</translation>
     </message>
     <message>
         <source>Resize pattern box</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi kích thước khung mẫu</translation>
     </message>
     <message>
         <source>Resize search box</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi kích thước khung tìm kiếm</translation>
     </message>
     <message>
         <source>Move tracking point</source>
-        <translation type="unfinished">Di chuyển điểm theo dõi</translation>
+        <translation>Di chuyển điểm theo dõi</translation>
     </message>
     <message>
         <source>Corner %1   X %2 %   Y %3 %</source>
-        <translation type="unfinished"></translation>
+        <translation>Góc %1   X %2 %   Y %3 %</translation>
     </message>
     <message>
         <source>Pattern %1 %</source>
-        <translation type="unfinished"></translation>
+        <translation>Mẫu %1 %</translation>
     </message>
     <message>
         <source>Search %1 %</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm %1 %</translation>
     </message>
     <message>
         <source>X %1 %   Y %2 %   Box %3 %</source>
-        <translation type="unfinished"></translation>
+        <translation>X %1 %   Y %2 %   Khung %3 %</translation>
     </message>
     <message>
         <source>Confidence %1 %</source>
-        <translation type="unfinished"></translation>
+        <translation>Độ tin cậy %1 %</translation>
     </message>
     <message>
         <source>This tracker drives other clips. Remove it from the Tracking panel to choose what happens to their keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình theo dõi này điều khiển các clip khác. Xóa nó khỏi bảng Theo dõi để chọn điều gì xảy ra với các key của chúng.</translation>
     </message>
     <message>
         <source>Select a clip on the timeline to track motion in it</source>
@@ -30830,7 +39739,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Tap the feature to track on the preview.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn vào đặc điểm cần theo dõi trên khung xem trước.</translation>
     </message>
     <message>
         <source>Click the feature to add to this tracker.</source>
@@ -30838,7 +39747,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Tap the feature to add to this tracker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn vào đặc điểm để thêm vào trình theo dõi này.</translation>
     </message>
     <message>
         <source>Click the object the clip should follow.</source>
@@ -30846,11 +39755,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Tap the object the clip should follow.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn vào đối tượng mà clip sẽ bám theo.</translation>
     </message>
     <message>
         <source>%1 corners · tap Done when you have four</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 góc · nhấn Xong khi bạn có đủ bốn góc</translation>
     </message>
     <message>
         <source>Click the corners of a flat surface, Enter to finish.</source>
@@ -30862,11 +39771,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Pick Point or Planar, then tap the feature to track</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn Điểm hoặc Mặt phẳng, rồi nhấn vào đặc điểm cần theo dõi</translation>
     </message>
     <message>
         <source>Drag a marker to correct it, then track from this frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo một điểm đánh dấu để chỉnh lại, rồi theo dõi từ khung hình này</translation>
     </message>
     <message>
         <source>Use Point or Planar in the Tracking panel to start a track</source>
@@ -30874,55 +39783,55 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Drag a marker to correct it · Right-click to re-track from here · ◀ ▶ in the Tracking panel to track</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo một điểm đánh dấu để chỉnh lại · Nhấp chuột phải để theo dõi lại từ đây · ◀ ▶ trong bảng Theo dõi để theo dõi</translation>
     </message>
     <message>
         <source>Re-track forward from here</source>
-        <translation type="unfinished"></translation>
+        <translation>Theo dõi lại tiến tới từ đây</translation>
     </message>
     <message>
         <source>Re-track backward from here</source>
-        <translation type="unfinished"></translation>
+        <translation>Theo dõi lại lùi về từ đây</translation>
     </message>
     <message>
         <source>Delete tracker</source>
-        <translation type="unfinished">Xóa bộ theo dõi</translation>
+        <translation>Xóa bộ theo dõi</translation>
     </message>
     <message>
         <source>Point</source>
-        <translation type="unfinished">Điểm</translation>
+        <translation>Điểm</translation>
     </message>
     <message>
         <source>Tap the feature to follow</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn vào đặc điểm để bám theo</translation>
     </message>
     <message>
         <source>Planar</source>
-        <translation type="unfinished">Mặt phẳng</translation>
+        <translation>Mặt phẳng</translation>
     </message>
     <message>
         <source>Tap the corners of a flat surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn vào các góc của một bề mặt phẳng</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished">Hoàn tất</translation>
+        <translation>Hoàn tất</translation>
     </message>
     <message>
         <source>Track back to the start</source>
-        <translation type="unfinished">Theo dõi ngược về điểm đầu</translation>
+        <translation>Theo dõi ngược về điểm đầu</translation>
     </message>
     <message>
         <source>Track one frame back</source>
-        <translation type="unfinished">Theo dõi lùi một khung hình</translation>
+        <translation>Theo dõi lùi một khung hình</translation>
     </message>
     <message>
         <source>Track one frame forward</source>
-        <translation type="unfinished">Theo dõi tiến một khung hình</translation>
+        <translation>Theo dõi tiến một khung hình</translation>
     </message>
     <message>
         <source>Track to the end</source>
-        <translation type="unfinished">Theo dõi tới điểm cuối</translation>
+        <translation>Theo dõi tới điểm cuối</translation>
     </message>
     <message>
         <source>Tracking… %1%</source>
@@ -31316,7 +40225,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Motion tracking</source>
-        <translation type="unfinished"></translation>
+        <translation>Theo dõi chuyển động</translation>
     </message>
     <message>
         <source>Position + rotation</source>
@@ -31328,27 +40237,27 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Click something in the preview and this clip follows it, such as a label on a moving car.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp vào một thứ gì đó trong khung xem trước và clip này sẽ bám theo nó, chẳng hạn như nhãn trên chiếc xe đang chạy.</translation>
     </message>
     <message>
         <source>Point tracker</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình theo dõi điểm</translation>
     </message>
     <message>
         <source>Follows one spot, such as a corner or a face, for position-only following.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bám theo một điểm, như một góc hoặc khuôn mặt, chỉ theo dõi vị trí.</translation>
     </message>
     <message>
         <source>Planar tracker</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình theo dõi mặt phẳng</translation>
     </message>
     <message>
         <source>Follows a flat surface, such as a screen or sign, including its rotation and scale.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bám theo một bề mặt phẳng, như màn hình hoặc biển hiệu, bao gồm cả góc xoay và tỉ lệ của nó.</translation>
     </message>
     <message>
         <source>Follows the feature backward and forward from here through the whole clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bám theo đặc điểm lùi về trước và tiến về sau từ đây xuyên suốt toàn bộ clip.</translation>
     </message>
     <message>
         <source>Track one frame forward</source>
@@ -31468,6 +40377,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Tỷ lệ clip</translation>
     </message>
     <message>
+        <source>Previous %1 keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Remove the %1 keyframes at the playhead</source>
         <translation>Xóa %1 keyframe tại đầu phát</translation>
     </message>
@@ -31476,8 +40389,20 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Thêm %1 keyframe tại đầu phát</translation>
     </message>
     <message>
+        <source>Next %1 keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A camera has no transform of its own. Position, rotation and zoom are in the Camera panel.</source>
         <translation>Camera không có chuyển đổi riêng. Vị trí, xoay và thu phóng nằm trong bảng Camera.</translation>
+    </message>
+    <message>
+        <source>A light has no transform of its own. Position, target and rotation are in the Light panel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An environment has no transform of its own. Its rotation is in the Environment panel.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>This clip is flat. Make it a 3D layer to rotate it and move it in depth.</source>
@@ -31619,87 +40544,87 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TransformClipBox</name>
     <message>
         <source>Move clip</source>
-        <translation type="unfinished">Di chuyển clip</translation>
+        <translation>Di chuyển clip</translation>
     </message>
     <message>
         <source>X %1   Y %2</source>
-        <translation type="unfinished"></translation>
+        <translation>X %1   Y %2</translation>
     </message>
     <message>
         <source>Resize clip</source>
-        <translation type="unfinished">Thay đổi kích thước clip</translation>
+        <translation>Thay đổi kích thước clip</translation>
     </message>
     <message>
         <source>Rotate clip</source>
-        <translation type="unfinished">Xoay clip</translation>
+        <translation>Xoay clip</translation>
     </message>
     <message>
         <source>Move anchor</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển điểm neo</translation>
     </message>
     <message>
         <source>Anchor %1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Điểm neo %1, %2</translation>
     </message>
     <message numerus="yes">
         <source>%1 · %n clip(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 · %n clip</numerusform>
         </translation>
     </message>
     <message>
         <source>Transform</source>
-        <translation type="unfinished">Chuyển đổi</translation>
+        <translation>Chuyển đổi</translation>
     </message>
 </context>
 <context>
     <name>TransformGizmo</name>
     <message>
         <source>%1 %2 / %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 / %3</translation>
     </message>
     <message>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <source>Rot %1 %2°</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoay %1 %2°</translation>
     </message>
     <message>
         <source>Scale %1 %2×</source>
-        <translation type="unfinished"></translation>
+        <translation>Tỉ lệ %1 %2×</translation>
     </message>
     <message>
         <source>Scale %1×</source>
-        <translation type="unfinished"></translation>
+        <translation>Tỉ lệ %1×</translation>
     </message>
     <message>
         <source>Local</source>
-        <translation type="unfinished">Cục bộ</translation>
+        <translation>Cục bộ</translation>
     </message>
     <message>
         <source>World</source>
-        <translation type="unfinished">Toàn cầu</translation>
+        <translation>Toàn cầu</translation>
     </message>
 </context>
 <context>
     <name>TransformGroupBox</name>
     <message>
         <source>Δ %1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Δ %1, %2</translation>
     </message>
     <message>
         <source>Rotate clips</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoay các clip</translation>
     </message>
     <message>
         <source>Move clips</source>
-        <translation type="unfinished"></translation>
+        <translation>Di chuyển các clip</translation>
     </message>
     <message>
         <source>Resize clips</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi kích thước các clip</translation>
     </message>
 </context>
 <context>
@@ -31727,18 +40652,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Select</source>
         <translation>Chọn</translation>
-    </message>
-    <message>
-        <source>Move the playhead, set a value, then tap the diamond to keyframe it. Auto keyframes does this as you drag.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Move to a time, set a value, then click the diamond to add a keyframe. With Auto keyframes on, dragging a slider or the preview also creates them.</source>
-        <translation>Di chuyển đến một thời điểm, đặt giá trị, sau đó nhấp vào hình thoi để thêm keyframe. Khi bật khung hình chính Tự động, việc kéo thanh trượt hoặc bản xem trước cũng tạo ra chúng.</translation>
-    </message>
-    <message>
-        <source>Auto keyframes</source>
-        <translation>Keyframe tự động</translation>
     </message>
     <message>
         <source>Position (px)</source>
@@ -31773,6 +40686,18 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Xoay Z</translation>
     </message>
     <message>
+        <source>Move the playhead, set a value, then tap the diamond to keyframe it. Record keyframes does this as you drag.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to a time, set a value, then click the diamond to add a keyframe. With Record keyframes on, dragging a slider or the preview also creates them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Record keyframes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Position</source>
         <translation>Vị trí</translation>
     </message>
@@ -31782,7 +40707,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Follow an object…</source>
-        <translation type="unfinished"></translation>
+        <translation>Bám theo một đối tượng…</translation>
     </message>
     <message>
         <source>Reset size</source>
@@ -31795,14 +40720,6 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Chỉnh sửa chiều rộng và chiều cao riêng biệt</translation>
-    </message>
-    <message>
-        <source>To animate Scale, move to a time and change it. Auto keyframes adds the keyframes for you.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Turn on Auto keyframes</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Previous scale keyframe</source>
@@ -31849,16 +40766,80 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Xoay clip trong 3D và di chuyển nó theo chiều sâu, với các tay cầm 3D trên bản xem trước. Tắt nó sẽ làm phẳng clip trở lại.</translation>
     </message>
     <message>
+        <source>Ignore camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep this clip fixed on screen while the scene camera moves. Transform layers above it still apply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Corrects the source&apos;s own rotation losslessly — unlike Rotation above, this changes decoding, not just the on-screen box.</source>
         <translation>Sửa xoay riêng của nguồn một cách không mất dữ liệu — không giống như Xoay ở trên, thao tác này thay đổi quá trình giải mã, không chỉ hộp trên màn hình.</translation>
+    </message>
+    <message>
+        <source>Motion blur</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shutter angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished">Tự động</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation type="unfinished">Cao</translation>
+    </message>
+    <message>
+        <source>Blurs everything that moves in the scene. Shown in exports and while paused, not during playback.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blurs the clip&apos;s keyframed and animated movement. For movement inside the footage, add the Video Motion Blur effect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom to clicks</source>
+        <translation type="unfinished">Thu phóng theo lượt nhấp</translation>
+    </message>
+    <message>
+        <source>Fit to frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill frame</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Reset all</source>
         <translation>Đặt lại tất cả</translation>
     </message>
     <message>
+        <source>Fit</source>
+        <translation type="unfinished">Vừa</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation type="unfinished">Đầy</translation>
+    </message>
+    <message>
         <source>Rotation</source>
         <translation>Xoay</translation>
+    </message>
+    <message>
+        <source>To animate Scale, move to a time and change it. Record keyframes adds the keyframes for you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on Record keyframes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Rotate 90°</source>
@@ -31870,7 +40851,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Open 3D workspace ↗</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở không gian làm việc 3D ↗</translation>
     </message>
     <message>
         <source>Fix orientation</source>
@@ -31894,6 +40875,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Transform</source>
         <translation>Chuyển đổi</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
     </message>
     <message>
         <source>Audio</source>
@@ -31958,7 +40943,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message numerus="yes">
         <source>+%n more</source>
         <translation>
-            <numerusform>+%1 mục nữa</numerusform>
+            <numerusform>+%n mục nữa</numerusform>
         </translation>
     </message>
 </context>
@@ -31966,70 +40951,90 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TransformManip</name>
     <message>
         <source>Nudge clip</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển clip</translation>
     </message>
     <message>
         <source>Multi-select</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn nhiều mục</translation>
     </message>
     <message>
         <source>Move</source>
-        <translation type="unfinished">Di chuyển</translation>
+        <translation>Di chuyển</translation>
     </message>
     <message>
         <source>Rotate</source>
-        <translation type="unfinished">Xoay</translation>
+        <translation>Xoay</translation>
     </message>
     <message>
         <source>Scale</source>
-        <translation type="unfinished">Tỷ lệ</translation>
+        <translation>Tỷ lệ</translation>
     </message>
     <message>
         <source>Local</source>
-        <translation type="unfinished">Cục bộ</translation>
+        <translation>Cục bộ</translation>
     </message>
     <message>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <source>Z</source>
-        <translation type="unfinished"></translation>
+        <translation>Z</translation>
     </message>
     <message>
         <source>Free</source>
-        <translation type="unfinished">Tự do</translation>
+        <translation>Tự do</translation>
+    </message>
+    <message>
+        <source>Move light</source>
+        <translation type="unfinished">Di chuyển ánh sáng</translation>
+    </message>
+    <message>
+        <source>Rotate light</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Move clip in 3D</source>
-        <translation type="unfinished">Di chuyển clip ở chế độ 3D</translation>
+        <translation>Di chuyển clip ở chế độ 3D</translation>
+    </message>
+    <message>
+        <source>Move node</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Rotate clip in 3D</source>
-        <translation type="unfinished">Xoay clip ở chế độ 3D</translation>
+        <translation>Xoay clip ở chế độ 3D</translation>
+    </message>
+    <message>
+        <source>Rotate node</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Scale clip</source>
-        <translation type="unfinished">Tỷ lệ clip</translation>
+        <translation>Tỷ lệ clip</translation>
+    </message>
+    <message>
+        <source>Scale node</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>TransformParentFrame</name>
     <message>
         <source>Select %1</source>
-        <translation type="unfinished">Chọn %1</translation>
+        <translation>Chọn %1</translation>
     </message>
     <message>
         <source>Transform</source>
-        <translation type="unfinished">Chuyển đổi</translation>
+        <translation>Chuyển đổi</translation>
     </message>
     <message>
         <source>Select the transform layer moving this clip (%1)</source>
-        <translation type="unfinished">Chọn lớp biến đổi di chuyển clip này (%1)</translation>
+        <translation>Chọn lớp biến đổi di chuyển clip này (%1)</translation>
     </message>
 </context>
 <context>
@@ -32046,7 +41051,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Change transform span</source>
-        <translation type="unfinished">Thay đổi khoảng chuyển đổi</translation>
+        <translation>Thay đổi khoảng chuyển đổi</translation>
     </message>
 </context>
 <context>
@@ -32080,7 +41085,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TransitionInspector</name>
     <message>
         <source>Tap the + on the cut between two clips to add a transition.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn vào dấu + trên đường cắt giữa hai clip để thêm chuyển cảnh.</translation>
     </message>
     <message>
         <source>Hover the cut between two clips and click + to add a transition.</source>
@@ -32100,7 +41105,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Overlap transition. Tap the type to replace it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển cảnh chồng lấp. Nhấn vào loại chuyển cảnh để thay thế.</translation>
     </message>
     <message>
         <source>Overlap transition. Drag another kind from Transitions to replace it.</source>
@@ -32108,7 +41113,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Transition to the next clip. Scrub across the cut to preview it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuyển cảnh sang clip tiếp theo. Tua kéo qua điểm cắt để xem trước.</translation>
     </message>
     <message>
         <source>Transition to the next clip. Move across the cut to preview it.</source>
@@ -32124,7 +41129,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>A transition needs two clips next to each other on one track.</source>
-        <translation type="unfinished"></translation>
+        <translation>Một chuyển cảnh cần hai clip nằm cạnh nhau trên cùng một track.</translation>
     </message>
     <message>
         <source>Duration</source>
@@ -32204,11 +41209,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>TransitionPresetCard</name>
     <message>
         <source>Drag onto where two clips meet. On touch, hold then drag.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo vào nơi hai clip tiếp giáp nhau. Trên màn hình cảm ứng, nhấn giữ rồi kéo.</translation>
     </message>
     <message>
         <source>Click to use this transition</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp để dùng chuyển cảnh này</translation>
     </message>
     <message>
         <source>Remove from favorites</source>
@@ -32220,7 +41225,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Edit in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa trong Forge</translation>
     </message>
 </context>
 <context>
@@ -32231,7 +41236,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Create a new transition in Forge</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo chuyển cảnh mới trong Forge</translation>
     </message>
 </context>
 <context>
@@ -32250,11 +41255,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Sound effect added to the timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã thêm hiệu ứng âm thanh vào dòng thời gian</translation>
     </message>
     <message>
         <source>Sound effect added to the media bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã thêm hiệu ứng âm thanh vào kho phương tiện</translation>
     </message>
     <message>
         <source>Speech added to the timeline</source>
@@ -32826,7 +41831,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>VideoMenu</name>
     <message>
         <source>Size, aspect &amp; frame rate…</source>
-        <translation type="unfinished"></translation>
+        <translation>Kích thước, tỉ lệ khung hình &amp; tốc độ khung hình…</translation>
     </message>
     <message>
         <source>Cancel crop</source>
@@ -32834,15 +41839,15 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Crop canvas</source>
-        <translation type="unfinished">Cắt canvas</translation>
+        <translation>Cắt canvas</translation>
     </message>
     <message>
         <source>Multicam…</source>
-        <translation type="unfinished"></translation>
+        <translation>Đa máy quay…</translation>
     </message>
     <message>
         <source>Pre-rendered sections…</source>
-        <translation type="unfinished"></translation>
+        <translation>Các đoạn đã kết xuất trước…</translation>
     </message>
 </context>
 <context>
@@ -32943,11 +41948,11 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>Scale step</source>
-        <translation type="unfinished"></translation>
+        <translation>Bước tỉ lệ</translation>
     </message>
     <message>
         <source>Gizmo drags are free; hold Ctrl to move, turn and scale in these steps, and Shift for fine control. 0 turns a step off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kéo gizmo là tự do; giữ Ctrl để di chuyển, xoay và thay đổi tỉ lệ theo các bước này, và giữ Shift để điều khiển tinh. Giá trị 0 sẽ tắt bước.</translation>
     </message>
     <message>
         <source>Navigation</source>
@@ -33042,7 +42047,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
     <message>
         <source>3D viewport</source>
-        <translation type="unfinished"></translation>
+        <translation>Khung nhìn 3D</translation>
     </message>
     <message>
         <source>View</source>
@@ -33089,6 +42094,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Bay (WASD để di chuyển, Q/E xuống/lên, điều hướng về phía con trỏ)</translation>
     </message>
     <message>
+        <source>Record: the next play keys the scene camera&apos;s flight, or the selected clip&apos;s stick-driven motion, as one undo step</source>
+        <translation>Ghi hình: lần phát tiếp theo sẽ tạo keyframe cho đường bay của camera cảnh hoặc chuyển động điều khiển bằng cần gạt của clip đã chọn thành một bước hoàn tác</translation>
+    </message>
+    <message>
         <source>Look through the scene camera</source>
         <translation>Nhìn qua camera cảnh</translation>
     </message>
@@ -33114,6 +42123,178 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>VoiceIsolationController</name>
+    <message>
+        <source>Getting voice isolation ready…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading audio…</source>
+        <translation type="unfinished">Đang đọc âm thanh…</translation>
+    </message>
+    <message>
+        <source>Separating voice from music…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writing audio…</source>
+        <translation type="unfinished">Đang ghi âm thanh…</translation>
+    </message>
+    <message>
+        <source>Voice isolation already in progress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a video or audio clip</source>
+        <translation type="unfinished">Chọn một đoạn video hoặc âm thanh</translation>
+    </message>
+    <message>
+        <source>Clip has no audio</source>
+        <translation type="unfinished">Clip không có âm thanh</translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation type="unfinished">Đang khởi động…</translation>
+    </message>
+    <message>
+        <source>Could not create a preview file</source>
+        <translation type="unfinished">Không thể tạo tệp xem trước</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation type="unfinished">Sẵn sàng</translation>
+    </message>
+    <message>
+        <source>Invalid stem selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isolating voice…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removing vocals…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create an output file</source>
+        <translation type="unfinished">Không thể tạo tệp đầu ra</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished">Hoàn tất</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation type="unfinished">Clip</translation>
+    </message>
+    <message>
+        <source> (voice)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> (backing track)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Voice isolated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vocals removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isolate voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove vocals</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VoiceIsolationPanel</name>
+    <message>
+        <source>Isolate voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Voice Isolation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download voice isolation (about 32 MB)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install AI engine first</source>
+        <translation type="unfinished">Cài đặt công cụ AI trước</translation>
+    </message>
+    <message>
+        <source>Select an audio or video clip to isolate voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Add-ons</source>
+        <translation type="unfinished">Mở Add-on</translation>
+    </message>
+</context>
+<context>
+    <name>VoiceIsolationView</name>
+    <message>
+        <source>A short section of the clip is previewed here. Confirming runs the whole clip and adds the result as a new audio track above this one — the original is left untouched.</source>
+        <translation type="unfinished">Một đoạn ngắn của clip được xem trước ở đây. Xác nhận chạy toàn bộ clip và thêm kết quả dưới dạng track âm thanh mới phía trên bản này — bản gốc không bị ảnh hưởng.</translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <translation type="unfinished">Nguyên bản</translation>
+    </message>
+    <message>
+        <source>Voice only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backing track only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="unfinished">Phát</translation>
+    </message>
+    <message>
+        <source>Preview from</source>
+        <translation type="unfinished">Xem trước từ</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation type="unfinished">giây</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Hủy bỏ</translation>
+    </message>
+    <message>
+        <source>Remove vocals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep voice only</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VoiceIsolationWindow</name>
+    <message>
+        <source>Isolate voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>VoiceLibrary</name>
     <message>
         <source>Default</source>
@@ -33134,6 +42315,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>A recording is already in progress</source>
         <translation>Đang trong quá trình ghi</translation>
+    </message>
+    <message>
+        <source>Microphone access is denied. Allow it in system settings to record audio.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Failed to start audio recording</source>
@@ -33289,7 +42474,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>WorkspaceBackPill</name>
     <message>
         <source>← Back to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>← Quay lại %1</translation>
     </message>
 </context>
 <context>
@@ -33395,7 +42580,7 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <name>WorkspaceLink</name>
     <message>
         <source>Open in %1 ↗</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở trong %1 ↗</translation>
     </message>
 </context>
 <context>
@@ -33504,12 +42689,36 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Khử nhiễu</translation>
     </message>
     <message>
+        <source>Voice Isolation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Block Map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair Inspector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair Report</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair Output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Color</source>
         <translation>Màu</translation>
     </message>
     <message>
         <source>Looks</source>
-        <translation type="unfinished"></translation>
+        <translation>Giao diện màu</translation>
     </message>
     <message>
         <source>Scopes</source>
@@ -33544,40 +42753,28 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
         <translation>Khung nhìn &amp; Ánh sáng</translation>
     </message>
     <message>
-        <source>Procedural Code</source>
-        <translation>Mã thủ tục</translation>
-    </message>
-    <message>
-        <source>Procedural Parameters</source>
-        <translation>Tham số thủ tục</translation>
-    </message>
-    <message>
-        <source>Procedural Console</source>
-        <translation>Bảng điều khiển thủ tục</translation>
-    </message>
-    <message>
         <source>Forge Graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Đồ thị Forge</translation>
     </message>
     <message>
         <source>Forge Nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút Forge</translation>
     </message>
     <message>
         <source>Forge Inspector</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình kiểm tra Forge</translation>
     </message>
     <message>
         <source>Audio Forge Graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Đồ thị Audio Forge</translation>
     </message>
     <message>
         <source>Audio Forge Pedals</source>
-        <translation type="unfinished"></translation>
+        <translation>Pedal Audio Forge</translation>
     </message>
     <message>
         <source>Audio Forge Inspector</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình kiểm tra Audio Forge</translation>
     </message>
     <message>
         <source>Media</source>
@@ -33586,6 +42783,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Text</source>
         <translation>Văn bản</translation>
+    </message>
+    <message>
+        <source>Captions</source>
+        <translation type="unfinished">Phụ đề</translation>
     </message>
     <message>
         <source>Speech</source>
@@ -33598,6 +42799,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Shapes</source>
         <translation>Hình dạng</translation>
+    </message>
+    <message>
+        <source>3D scenes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Masks</source>
@@ -33650,6 +42855,34 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Camera</source>
         <translation>Camera</translation>
+    </message>
+    <message>
+        <source>3D Scene Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D Scene Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D Scene Console</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D Scene Graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D Scene Inspector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished">Sáng</translation>
+    </message>
+    <message>
+        <source>Environment</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stabilization</source>
@@ -33714,6 +42947,10 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>The first window must be the main window.</source>
         <translation>Cửa sổ đầu tiên phải là cửa sổ chính.</translation>
+    </message>
+    <message>
+        <source>The workspace could not be read.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Workspace</source>
@@ -33795,6 +43032,172 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>drift::CameraCaptureSource</name>
+    <message>
+        <source>A camera recording is already running.</source>
+        <translation>Một bản ghi camera đang chạy.</translation>
+    </message>
+    <message>
+        <source>No camera is connected.</source>
+        <translation>Không có camera nào được kết nối.</translation>
+    </message>
+    <message>
+        <source>This build of Drift cannot record from a camera.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open the camera: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drift cannot decode this camera&apos;s video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The camera stopped working.</source>
+        <translation>Camera đã ngừng hoạt động.</translation>
+    </message>
+</context>
+<context>
+    <name>drift::EditorSurfaceTargets</name>
+    <message>
+        <source>Playhead</source>
+        <translation>Đầu phát</translation>
+    </message>
+    <message>
+        <source>Jog (frames)</source>
+        <translation>Jog (khung hình)</translation>
+    </message>
+    <message>
+        <source>Shuttle (spring fader)</source>
+        <translation>Tua nhanh (cần gạt lò xo)</translation>
+    </message>
+    <message>
+        <source>Playhead position</source>
+        <translation>Vị trí đầu phát</translation>
+    </message>
+    <message>
+        <source>Timeline zoom</source>
+        <translation>Thu phóng dòng thời gian</translation>
+    </message>
+    <message>
+        <source>3D view</source>
+        <translation>Chế độ xem 3D</translation>
+    </message>
+    <message>
+        <source>Turn left and right</source>
+        <translation>Xoay trái và phải</translation>
+    </message>
+    <message>
+        <source>Look up and down</source>
+        <translation>Nhìn lên và xuống</translation>
+    </message>
+    <message>
+        <source>Fly forward and back</source>
+        <translation>Bay tới và lùi</translation>
+    </message>
+    <message>
+        <source>Fly left and right</source>
+        <translation>Bay sang trái và phải</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Bộ trộn</translation>
+    </message>
+    <message>
+        <source>Strip %1 volume</source>
+        <translation>Âm lượng dải kênh %1</translation>
+    </message>
+    <message>
+        <source>Strip %1 pan</source>
+        <translation>Cân bằng trái/phải dải kênh %1</translation>
+    </message>
+    <message>
+        <source>Strip %1 mute</source>
+        <translation>Tắt tiếng dải kênh %1</translation>
+    </message>
+    <message>
+        <source>Strip %1 solo</source>
+        <translation>Độc tấu dải kênh %1</translation>
+    </message>
+    <message>
+        <source>Previous strip bank</source>
+        <translation>Nhóm dải kênh trước</translation>
+    </message>
+    <message>
+        <source>Next strip bank</source>
+        <translation>Nhóm dải kênh sau</translation>
+    </message>
+    <message>
+        <source>Selected clip</source>
+        <translation>Clip được chọn</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Màu</translation>
+    </message>
+    <message>
+        <source>%1 hue X</source>
+        <translation>Sắc độ %1 X</translation>
+    </message>
+    <message>
+        <source>%1 hue Y</source>
+        <translation>Sắc độ %1 Y</translation>
+    </message>
+    <message>
+        <source>%1 brightness</source>
+        <translation>Độ sáng %1</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Thao tác</translation>
+    </message>
+    <message>
+        <source>Adjust with control surface</source>
+        <translation>Điều chỉnh bằng bề mặt điều khiển</translation>
+    </message>
+</context>
+<context>
+    <name>drift::OscSurfaceService</name>
+    <message>
+        <source>OSC (port %1)</source>
+        <translation>OSC (cổng %1)</translation>
+    </message>
+</context>
+<context>
+    <name>drift::PhoneRemoteClient</name>
+    <message>
+        <source>The desktop did not accept this code. Pair again from Settings &gt; Control surfaces.</source>
+        <translation>Máy tính không chấp nhận mã này. Hãy ghép nối lại từ Cài đặt &gt; Bề mặt điều khiển.</translation>
+    </message>
+</context>
+<context>
+    <name>drift::PhoneRemoteServer</name>
+    <message>
+        <source>Phone</source>
+        <translation>Điện thoại</translation>
+    </message>
+    <message>
+        <source>Phone: %1</source>
+        <translation>Điện thoại: %1</translation>
+    </message>
+</context>
+<context>
+    <name>drift::PortalScreenCapture</name>
+    <message>
+        <source>A screen recording is already starting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This desktop has no screen-sharing portal, so Drift cannot record the screen. Install xdg-desktop-portal and a backend for your desktop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The screen-sharing portal returned no session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>drift::crash</name>
     <message>
         <source>Drift ran out of memory. Close other programs, or work with smaller or lower-resolution media.</source>
@@ -33826,89 +43229,185 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     </message>
 </context>
 <context>
+    <name>drift::edl</name>
+    <message>
+        <source>Speed changes (M2) are not imported.</source>
+        <translation>Các thay đổi tốc độ (M2) không được nhập.</translation>
+    </message>
+    <message>
+        <source>Transitions (dissolves and wipes) are not imported.</source>
+        <translation>Các chuyển cảnh (làm mờ chuyển tiếp và gạt cảnh) không được nhập.</translation>
+    </message>
+    <message>
+        <source>Retimed clips play at normal speed.</source>
+        <translation>Các clip đã chỉnh thời gian sẽ phát ở tốc độ bình thường.</translation>
+    </message>
+</context>
+<context>
+    <name>drift::farm::RenderQueue</name>
+    <message>
+        <source>Couldn’t copy the project into the render queue</source>
+        <translation>Không thể sao chép dự án vào hàng đợi kết xuất</translation>
+    </message>
+    <message>
+        <source>There is no project to queue</source>
+        <translation>Không có dự án nào để đưa vào hàng đợi</translation>
+    </message>
+    <message>
+        <source>That save location isn’t valid</source>
+        <translation>Vị trí lưu đó không hợp lệ</translation>
+    </message>
+    <message>
+        <source>Couldn’t write the render queue</source>
+        <translation>Không thể ghi hàng đợi kết xuất</translation>
+    </message>
+    <message>
+        <source>That folder isn’t valid</source>
+        <translation type="unfinished">Thư mục đó không hợp lệ</translation>
+    </message>
+    <message>
+        <source>No bookmarks to export as chapters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t create the output folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer (worker process)</source>
+        <translation>Máy tính này (tiến trình máy trạm)</translation>
+    </message>
+    <message>
+        <source>This computer (editor)</source>
+        <translation>Máy tính này (trình chỉnh sửa)</translation>
+    </message>
+</context>
+<context>
+    <name>drift::interchange</name>
+    <message>
+        <source>Motion graphics templates are not opened as projects.</source>
+        <translation>Mẫu đồ họa chuyển động không được mở dưới dạng dự án.</translation>
+    </message>
+    <message>
+        <source>Unknown import format.</source>
+        <translation>Định dạng nhập không xác định.</translation>
+    </message>
+</context>
+<context>
+    <name>drift::kdenlive</name>
+    <message>
+        <source>Filters are not imported.</source>
+        <translation>Các bộ lọc không được nhập.</translation>
+    </message>
+    <message>
+        <source>Filter keyframes are not imported.</source>
+        <translation>Các keyframe bộ lọc không được nhập.</translation>
+    </message>
+    <message>
+        <source>Transitions are not imported.</source>
+        <translation>Các chuyển cảnh không được nhập.</translation>
+    </message>
+    <message>
+        <source>Only the last sequence is imported; other sequences are ignored.</source>
+        <translation>Chỉ chuỗi cuối cùng được nhập; các chuỗi khác bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Guides and markers are not imported.</source>
+        <translation>Đường dẫn hướng và điểm đánh dấu không được nhập.</translation>
+    </message>
+    <message>
+        <source>Generated clips (colour, noise, counters) are left as a gap.</source>
+        <translation>Các clip được tạo (màu sắc, nhiễu, bộ đếm) được giữ lại dưới dạng khoảng trống.</translation>
+    </message>
+    <message>
+        <source>Clips that point at another sequence or an unknown source are left as a gap.</source>
+        <translation>Các clip trỏ đến một chuỗi khác hoặc nguồn không xác định được giữ lại dưới dạng khoảng trống.</translation>
+    </message>
+</context>
+<context>
     <name>drift::llm::LlamaServer</name>
     <message>
         <source>The llama.cpp runtime is not installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Môi trường chạy llama.cpp chưa được cài đặt.</translation>
     </message>
     <message>
         <source>The command model file is missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Thiếu tệp mô hình lệnh.</translation>
     </message>
     <message>
         <source>Local language models are not supported on this platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các mô hình ngôn ngữ cục bộ không được hỗ trợ trên nền tảng này.</translation>
     </message>
     <message>
         <source>No free local port for the language model.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có cổng cục bộ trống cho mô hình ngôn ngữ.</translation>
     </message>
     <message>
         <source>Could not start llama-server: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể khởi động llama-server: %1</translation>
     </message>
     <message>
         <source>llama-server exited (code %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server đã thoát (mã %1).</translation>
     </message>
     <message>
         <source>llama-server did not become ready within 60 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server không sẵn sàng trong vòng 60 giây.</translation>
     </message>
     <message>
         <source>The language model was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mô hình ngôn ngữ đã bị dừng.</translation>
     </message>
     <message>
         <source>Unexpected reply from llama-server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Phản hồi không mong đợi từ llama-server.</translation>
     </message>
 </context>
 <context>
     <name>drift::manip::CurveGraphModel</name>
     <message>
         <source>Release to delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Thả ra để xóa</translation>
     </message>
     <message>
         <source>Hue %1° → %2</source>
-        <translation type="unfinished">Sắc màu %1° → %2</translation>
+        <translation>Sắc màu %1° → %2</translation>
     </message>
     <message>
         <source>In %1 → Out %2</source>
-        <translation type="unfinished">Vào %1 → Ra %2</translation>
+        <translation>Vào %1 → Ra %2</translation>
     </message>
     <message>
         <source>Add point</source>
-        <translation type="unfinished">Thêm điểm</translation>
+        <translation>Thêm điểm</translation>
     </message>
     <message>
         <source>Delete point</source>
-        <translation type="unfinished">Xóa điểm</translation>
+        <translation>Xóa điểm</translation>
     </message>
     <message>
         <source>Smooth point</source>
-        <translation type="unfinished"></translation>
+        <translation>Điểm mượt</translation>
     </message>
     <message>
         <source>Corner point</source>
-        <translation type="unfinished"></translation>
+        <translation>Điểm góc nhọn</translation>
     </message>
     <message>
         <source>Reset point</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại điểm</translation>
     </message>
     <message>
         <source>Reset curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt lại đường cong</translation>
     </message>
     <message>
         <source>Nudge points</source>
-        <translation type="unfinished"></translation>
+        <translation>Dịch chuyển các điểm</translation>
     </message>
     <message>
         <source>Edit curve</source>
-        <translation type="unfinished">Chỉnh sửa đường cong</translation>
+        <translation>Chỉnh sửa đường cong</translation>
     </message>
 </context>
 <context>
@@ -33962,6 +43461,338 @@ Nếu phát lại bị giật, hãy thử cách khác.</translation>
     <message>
         <source>Couldn’t reach the marketplace. Check your connection and try again.</source>
         <translation>Không thể truy cập chợ. Hãy kiểm tra kết nối của bạn và thử lại.</translation>
+    </message>
+</context>
+<context>
+    <name>drift::otio</name>
+    <message>
+        <source>The file does not state a frame rate; 24 fps was assumed.</source>
+        <translation>Tệp không ghi rõ tốc độ khung hình; đã giả định 24 fps.</translation>
+    </message>
+    <message>
+        <source>The file does not state a resolution; 1920x1080 was assumed.</source>
+        <translation>Tệp không ghi rõ độ phân giải; đã giả định 1920x1080.</translation>
+    </message>
+    <message>
+        <source>Marker colours are not kept.</source>
+        <translation>Màu của điểm đánh dấu không được giữ lại.</translation>
+    </message>
+    <message>
+        <source>Track effects are not imported.</source>
+        <translation>Các hiệu ứng track không được nhập.</translation>
+    </message>
+    <message>
+        <source>Transitions are not imported.</source>
+        <translation>Các chuyển cảnh không được nhập.</translation>
+    </message>
+    <message>
+        <source>Nested stacks and tracks are left as a gap.</source>
+        <translation>Các ngăn xếp và track lồng nhau được giữ lại dưới dạng khoảng trống.</translation>
+    </message>
+    <message>
+        <source>Generated media (such as solid colours) is left as a gap.</source>
+        <translation>Phương tiện được tạo (như màu đơn sắc) được giữ lại dưới dạng khoảng trống.</translation>
+    </message>
+    <message>
+        <source>The clip has no media file and is left as a gap.</source>
+        <translation>Clip không có tệp phương tiện và được giữ lại dưới dạng khoảng trống.</translation>
+    </message>
+    <message>
+        <source>Effects other than a constant speed change are not imported.</source>
+        <translation>Các hiệu ứng khác ngoài thay đổi tốc độ cố định không được nhập.</translation>
+    </message>
+</context>
+<context>
+    <name>drift::repair</name>
+    <message>
+        <source>The file&apos;s index (moov) is missing, usually because the recording was interrupted. Players and editors can&apos;t open it as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is cut off before its end.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file&apos;s structure is damaged after %1 MB.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The reference clip could not be opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The reference clip could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The reference clip has no video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The reference clip is not H.264 or H.265 video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The reference clip does not carry its codec settings in a usable form.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading the file structure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is cut off: %1 of media data the file expects is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file&apos;s structure stops making sense at %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file&apos;s index (moov) is missing, usually because the recording was interrupted, so players and editors can&apos;t open it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file&apos;s index (moov) is cut off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%n frame(s) or audio block(s) listed in the index lie past the end of the file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking every frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%n frame(s) could not be decoded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%n frame(s) decoded with errors hidden by concealment; expect blocky or smeared areas.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The container could not be read in %n place(s).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%n jump(s) in the video timestamps, where frames are missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recovering frames from the raw data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No H.264 or H.265 video could be found in the file&apos;s media data.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Working out the camera&apos;s codec settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking the recovered frames</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drift could not work out how this camera encoded its video. Pick a healthy clip recorded with the same camera and settings as a reference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recovered %n frame(s) from the raw video data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%n keyframe(s)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%n frame(s) are incomplete and will show damage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The codec settings were taken from the reference clip.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The codec settings were guessed; if pictures look wrong, pick a reference clip from the same camera.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file could not be opened and holds no media data to recover.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drift can&apos;t open this file. Frames can only be recovered from MP4 and MOV files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No problems found.</source>
+        <translation type="unfinished">Không phát hiện vấn đề nào.</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished">Hoàn tất</translation>
+    </message>
+    <message>
+        <source>This file has no video frames to export.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file could not be opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drift has no decoder for this video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The recovered frames can&apos;t be decoded until a reference clip is chosen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No frames were recovered from this file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output folder could not be created.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None of the chosen frames could be decoded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This frame could not be decoded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are no recovered frames to rebuild a clip from.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No keyframe was recovered, so no clip can be rebuilt.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None of the recovered frames could be decoded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the output file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write the output file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No clean stretch of video was found to keep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>drift::scenegraph::SceneGraphService</name>
+    <message>
+        <source>The open 3D scene could not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>drift::scenegraph::SceneGraphSession</name>
+    <message>
+        <source>The code of this 3D scene came with the project, or was changed outside Drift, and has not been allowed to run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The graph of this 3D scene is too large to open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The script of this 3D scene was changed outside the graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This 3D scene is a script and has no graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No project is open to put the 3D scene in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The copy of the 3D scene in the project cannot be used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files of the 3D scene have changed; it was opened again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit scene graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no Transform node &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A wire sets this value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The clip has no value &quot;%1&quot; yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The 3D scene is no longer in the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t save the 3D scene: %1 is not there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files of the 3D scene &quot;%1&quot; were changed outside Drift, so the last edits of its graph were not saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t save the 3D scene: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The last edits of &quot;%1&quot; are not saved: files of this 3D scene were changed outside Drift. Choose “Run scene code” to go on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is nothing to restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This 3D scene is a script already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The last edits of the graph could not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn’t delete %1: %2</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

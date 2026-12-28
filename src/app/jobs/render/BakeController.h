@@ -1,5 +1,6 @@
 #pragma once
 
+#include "app/jobs/render/BakeValues.h"
 #include "core/base/Time.h"
 
 #include <QHash>
@@ -27,7 +28,7 @@ class Project;
 class AppController;
 
 // Range bakes for the open project, reached from QML as EditorState.bakes. Owns the project's
-// BakeFile (cacheRoot()/bakes/<projectPathKey(id)>.driftbake), runs bake jobs one at a time on the render
+// BakeFile (<cache>/bakes/<projectPathKey(id)>.driftbake), runs bake jobs one at a time on the render
 // lane, publishes the committed index to preview, and tells fresh bakes from stale ones by
 // comparing each bake's stored fingerprint with the project as it is now.
 class BakeController : public QObject
@@ -36,24 +37,25 @@ class BakeController : public QObject
     // [{id, start, end (seconds), startFrame, endFrame, state: "fresh"|"stale"|"baking",
     //   progress (0..1, baking only), bytes, quality (0..2), qualityLabel, width, height}], by start.
     // The running job shows as a "baking" row with id "pending" until its first commit.
-    Q_PROPERTY(QVariantList bakes READ bakes NOTIFY bakesChanged)
-    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
-    Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
+    Q_PROPERTY(QList<drift::BakeEntry> bakes READ bakes NOTIFY bakesChanged FINAL)
+    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged FINAL)
+    Q_PROPERTY(double progress READ progress NOTIFY progressChanged FINAL)
     // Preset for new bakes: 0 compact, 1 balanced, 2 high. Stored in the bake file when there is one,
     // and always as the global default.
-    Q_PROPERTY(int bakeQuality READ bakeQuality WRITE setBakeQuality NOTIFY bakeQualityChanged)
-    Q_PROPERTY(double totalBytes READ totalBytes NOTIFY bakesChanged)
-    Q_PROPERTY(int staleCount READ staleCount NOTIFY bakesChanged)
+    Q_PROPERTY(int bakeQuality READ bakeQuality WRITE setBakeQuality NOTIFY bakeQualityChanged FINAL)
+    Q_PROPERTY(double totalBytes READ totalBytes NOTIFY bakesChanged FINAL)
+    Q_PROPERTY(int staleCount READ staleCount NOTIFY bakesChanged FINAL)
 
 public:
     explicit BakeController(AppController *app, QObject *parent = nullptr);
 
-    QVariantList bakes() const;
+    QList<drift::BakeEntry> bakes() const;
     bool busy() const { return m_busy; }
     double progress() const { return m_progress; }
     int bakeQuality() const;
     void setBakeQuality(int preset);
     double totalBytes() const;
+    bool staleCheckPending() const { return m_staleTimer.isActive(); }
     int staleCount() const { return m_detached ? 0 : m_staleIds.size(); }
 
     // Bakes the work area of the main timeline at the current quality. Queued behind a running bake.
@@ -76,9 +78,12 @@ public:
     Q_INVOKABLE void cancelBake();
     Q_INVOKABLE void deleteBake(const QString &id);
     Q_INVOKABLE void deleteAllBakes();
+    // Deletes the open project's bake file with every bake in it. Returns the bytes freed, or -1 while
+    // a bake runs or when the file could not be deleted.
+    qint64 discardFile();
     Q_INVOKABLE qint64 estimateBytesPerMinute(int preset) const;
     // Stale bakes overlapping [startSeconds, endSeconds), in the same shape as `bakes`.
-    Q_INVOKABLE QVariantList staleBakesIn(double startSeconds, double endSeconds);
+    Q_INVOKABLE QList<drift::BakeEntry> staleBakesIn(double startSeconds, double endSeconds);
     Q_INVOKABLE void setWorkAreaToBake(const QString &id);
 
     // The reader pool an export should use: the preview's pool with every bake (includeStale), or
@@ -130,7 +135,7 @@ private:
     void whenIdle(std::function<void()> op);
     void maybeCompact();
     Request requestForUs(qint64 startUs, qint64 endUs, bool floorStart = false) const;
-    QVariantMap bakeMap(const drift::Bake &bake, const QString &state, quint64 bytes) const;
+    drift::BakeEntry bakeEntry(const drift::Bake &bake, const QString &state, quint64 bytes) const;
 
     AppController *m_app = nullptr;
     std::shared_ptr<drift::BakeFile> m_file;

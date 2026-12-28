@@ -102,6 +102,12 @@ ThemedContextMenu {
         target: ({ panel: "sourceLab.viewer", assetId: root.assetId })
     }
     ThemedMenuItem {
+        text: qsTr("Check for corruption…")
+        icon.name: Theme.icons.search
+        visible: root.kind === "video" && root.single
+        onTriggered: ShellBridge.main.openMediaRepair(root.assetId, "")
+    }
+    ThemedMenuItem {
         text: qsTr("Save a copy…")
         icon.name: Theme.icons.save
         visible: root.kind !== "composite" && root.single
@@ -147,6 +153,14 @@ ThemedContextMenu {
                 icon.name: Theme.icons.x
                 visible: ids.length > 0
                 onTriggered: AssetLibrary.removeProxies(ids)
+            }
+            ThemedMenuItem {
+                readonly property var targets: root.host.selectedAssetIds.length > 0 ? root.host.selectedAssetIds : [root.assetId]
+                text: targets.length > 1 ? qsTr("Convert %n clips to Apple ProRes 422…", "", targets.length)
+                                         : qsTr("Convert to Apple ProRes 422…")
+                icon.name: Theme.icons.rabbit
+                visible: root.kind === "video" && !root.host.editFriendlyOf(root.assetId) && !ShellBridge.phoneShell
+                onTriggered: EditorState.bin.convertToProRes(targets)
             }
             ThemedMenuItem {
                 text: qsTr("Convert to edit-friendly format")

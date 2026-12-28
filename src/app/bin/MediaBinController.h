@@ -2,6 +2,7 @@
 
 #include "core/project/media/MediaAsset.h"
 #include "app/bin/BinFolderListModel.h"
+#include "app/bin/MediaBinHealth.h"
 
 #include <QAtomicInt>
 #include <QJsonObject>
@@ -10,6 +11,7 @@
 #include <QSet>
 #include <QString>
 #include <QStringList>
+#include <QThreadPool>
 #include <QUrl>
 
 #include <functional>
@@ -27,30 +29,31 @@ class MediaBinController : public QObject
 
     Q_OBJECT
 
-    Q_PROPERTY(BinFolderListModel *folderModel READ folderModel CONSTANT)
+    Q_PROPERTY(BinFolderListModel *folderModel READ folderModel CONSTANT FINAL)
     // Which bin folder is currently being viewed; empty = bin root. Transient navigation state —
     // not persisted, not undoable, same treatment as mediaGridMode's touch-only sibling.
     Q_PROPERTY(QString currentFolderId READ currentFolderId WRITE setCurrentFolderId
-                   NOTIFY currentFolderIdChanged)
+                   NOTIFY currentFolderIdChanged FINAL)
     // True while importFolder's off-thread directory walk is running, so the bin can raise its
     // progress overlay over a slow tree (a big hierarchy, or a Flatpak document-portal mount).
-    Q_PROPERTY(bool importingFolder READ importingFolder NOTIFY importingFolderChanged)
+    Q_PROPERTY(bool importingFolder READ importingFolder NOTIFY importingFolderChanged FINAL)
     // Id of the asset whose replacement is being probed, empty when idle. Only that one bin row
     // goes busy: the rest of the panel stays usable, and the wait belongs to the row the user
     // right-clicked.
-    Q_PROPERTY(QString replacingAssetId READ replacingAssetId NOTIFY replacingAssetIdChanged)
+    Q_PROPERTY(QString replacingAssetId READ replacingAssetId NOTIFY replacingAssetIdChanged FINAL)
     // True while a bin-row crop/trim is encoding. Progress belongs to MediaPreviewWindow.
-    Q_PROPERTY(bool editing READ editing NOTIFY editChanged)
-    Q_PROPERTY(double editProgress READ editProgress NOTIFY editChanged)
-    Q_PROPERTY(QString editStatus READ editStatus NOTIFY editChanged)
+    Q_PROPERTY(bool editing READ editing NOTIFY editChanged FINAL)
+    Q_PROPERTY(double editProgress READ editProgress NOTIFY editChanged FINAL)
+    Q_PROPERTY(QString editStatus READ editStatus NOTIFY editChanged FINAL)
     // The running (or, once it finishes, the last) asset edit job is a frame-rate conversion
     // rather than a crop, so the finish can be worded for it. Also carries its name while it runs,
     // since a conversion has no preview window to show progress in.
-    Q_PROPERTY(bool editIsConversion READ editIsConversion NOTIFY editChanged)
-    Q_PROPERTY(QString editName READ editName NOTIFY editChanged)
+    Q_PROPERTY(bool editIsConversion READ editIsConversion NOTIFY editChanged FINAL)
+    Q_PROPERTY(QString editName READ editName NOTIFY editChanged FINAL)
 
 public:
     explicit MediaBinController(AppController *app, QObject *parent = nullptr);
+    ~MediaBinController() override;
 
     BinFolderListModel *folderModel() { return &m_folderModel; }
     QString currentFolderId() const { return m_currentFolderId; }
@@ -145,6 +148,10 @@ public:
     // frame rate and swaps it in, one at a time, the same undoable way a crop does, marking the
     // asset edit-friendly. The original file is left where it was.
     Q_INVOKABLE void convertToConstantFrameRate(const QStringList &assetIds);
+    // "Convert to Apple ProRes 422": transcodes video assets to Apple ProRes 422 QuickTime MOV
+    // in-process, one at a time, into a Transcodes_ProRes/ folder beside the project (or the
+    // source), and swaps each in the way a crop does. Never writes onto a source file.
+    Q_INVOKABLE void convertToProRes(const QStringList &assetIds);
     // The document was replaced (load, new, close) while a replace's probe ran: AssetLibrary
     // drops the probe, so finalizeReplace never runs. Clears the busy row, and the edit that
     // was waiting on it (jmn8718/Drift#74).
@@ -155,22 +162,21 @@ public:
     // labelled `label`, and refreshes the bin and the timeline's caches. False when a locked track
     // holds one of the clips: the edit is then refused as a whole and nothing changes.
     bool relinkPaths(const QHash<QString, QString> &remap, const QString &label);
-    // Project health, in the MCP reply shapes ({ok, ...}; validateProject has no ok).
-    // validate_project: {problems:[{kind, message, clip?, asset?, track?, sequence?, ...}], n,
-    // counts?:{kind: n}, truncated?, open_sequence?}, at most `limit` rows (n counts them all).
-    Q_INVOKABLE QJsonObject validateProject(int limit = 200) const;
+    // Project health: at most `limit` problems listed (n counts them all).
+    Q_INVOKABLE drift::HealthReport validateProject(int limit = 200) const;
     // Assets whose file is gone, with how many clips use each.
-    Q_INVOKABLE QJsonObject missingMedia() const;
+    Q_INVOKABLE drift::MissingMediaReport missingMedia() const;
     // relink_media({from, to} | {search_dir}, dry_run?): see the catalog entry.
-    QJsonObject relinkMedia(const QJsonObject &args);
-    Q_INVOKABLE QJsonObject relinkFolder(const QString &from, const QString &to, bool dryRun);
-    Q_INVOKABLE QJsonObject relinkSearchFolder(const QUrl &folder, bool dryRun);
+    drift::RelinkReport relinkMedia(const QJsonObject &args);
+    Q_INVOKABLE drift::RelinkReport relinkFolder(const QString &from, const QString &to, bool dryRun);
+    Q_INVOKABLE drift::RelinkReport relinkSearchFolder(const QUrl &folder, bool dryRun);
     // Removes (or with dryRun lists) the assets no clip uses, composites and stabilize sources kept.
-    Q_INVOKABLE QJsonObject removeUnusedAssets(bool dryRun);
+    Q_INVOKABLE drift::RemoveReport removeUnusedAssets(bool dryRun);
 
 signals:
     void currentFolderIdChanged();
     void importingFolderChanged();
+    void proresTranscodeFinished(int convertedCount, int failedCount);
     // Outcome of importFolder: how many bin folders and assets it actually created, how many
     // files it passed over as unrecognized, and whether the walk stopped at the file limit with
     // more still on disk.
@@ -203,7 +209,15 @@ private:
     // Runs spec off-thread and swaps its output in for the asset at assetIndex, reporting through
     // editChanged/editFinished. The caller has checked no edit is running.
     void startEditJob(const QString &assetId, const QString &name,
-                      const drift::MediaEditSpec &spec, bool conversion);
+                      const drift::MediaEditSpec &spec, bool conversion,
+                      const QString &status = QString(), bool reuseOutput = false);
+    // The encode has ended (ok) or failed: swaps the output in for the asset, or reports why not.
+    // keepOutput leaves the file alone on failure — it is not this edit's to delete.
+    void landEdit(const QString &assetId, const QString &outputPath, bool ok, const QString &error,
+                  bool keepOutput);
+    void startNextProRes();
+    void onProResEditFinished(bool ok, const QString &message);
+    void finishProResBatch();
     void startNextConversion();
     // Starts the off-thread walk of `path`. Does not touch m_importingFolder: the queue owns
     // that, so a batch of folders is one busy stretch instead of flickering per folder.
@@ -240,6 +254,25 @@ private:
     bool m_editIsConversion = false;
     // Asset ids waiting for convertToConstantFrameRate; the edit job runs one at a time.
     QStringList m_conversionQueue;
+    struct ProResJob
+    {
+        QString assetId;
+        QString name;
+        QString inputPath;
+        QString outputPath;
+        int rotation = 0;
+        bool reuse = false; // outputPath already holds a ProRes transcode of inputPath
+    };
+    QList<ProResJob> m_proresQueue;
+    QString m_proresProjectId;
+    QString m_proresLastError;
+    int m_proresTotal = 0;
+    int m_proresDone = 0;
+    int m_proresFailed = 0;
+    bool m_proresActive = false;
+    bool m_proresInFlight = false;
+    bool m_proresCancelled = false;
+    bool m_editOutputKeep = false;
     // Folders waiting to be walked, and the totals of the batch in progress. One walk runs at
     // a time: each mutates the bin model on the GUI thread when it lands.
     QList<QUrl> m_folderQueue;
@@ -247,4 +280,7 @@ private:
     int m_folderBatchFiles = 0;
     int m_folderBatchSkipped = 0;
     bool m_folderBatchTruncated = false;
+    // Workers that capture `this`; the destructor cancels and waits for them, because the
+    // controller dies before QApplication, and the global pool would outlive it.
+    QThreadPool m_workers;
 };

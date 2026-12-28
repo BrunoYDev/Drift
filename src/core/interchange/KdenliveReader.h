@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/base/Expected.h"
+#include "core/interchange/InterchangeReport.h"
 #include "core/project/Project.h"
 
 #include <optional>
@@ -15,12 +17,12 @@ bool isKdenliveProject(const QString &filePath);
 bool isKdenliveData(const QByteArray &data);
 
 // Reads a Kdenlive (.kdenlive) or Shotcut (.mlt) project from disk and imports it as a drift::Project.
-// skippedOut receives how many effects, transitions and generated clips had no Drift equivalent.
-std::optional<Project> readProject(const QString &filePath, QString *error = nullptr, int *skippedOut = nullptr);
+// report, when given, receives everything that had no Drift equivalent.
+[[nodiscard]] Expected<Project> readProject(const QString &filePath, drift::interchange::InterchangeReport *report = nullptr);
 
 // Reads raw project XML data (either gzipped or uncompressed) and converts it to a drift::Project.
 // sourceDir is used to attempt relative media resolution if original paths do not exist.
-std::optional<Project> readProjectData(const QByteArray &data, const QString &sourceDir = QString(),
-                                      QString *error = nullptr, int *skippedOut = nullptr);
+[[nodiscard]] Expected<Project> readProjectData(const QByteArray &data, const QString &sourceDir = QString(),
+                                      drift::interchange::InterchangeReport *report = nullptr);
 
 } // namespace drift::kdenlive

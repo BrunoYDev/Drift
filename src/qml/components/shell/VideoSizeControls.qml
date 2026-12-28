@@ -10,9 +10,9 @@ Column {
 
     signal layoutChooserOpened()
 
-    property int canvasW: { void EditorState.tracksRevision; return EditorState.projectFile.projectWidth() }
-    property int canvasH: { void EditorState.tracksRevision; return EditorState.projectFile.projectHeight() }
-    property int canvasFps: { void EditorState.tracksRevision; return EditorState.projectFile.projectFps() }
+    property int canvasW: EditorState.projectFile.projectWidth
+    property int canvasH: EditorState.projectFile.projectHeight
+    property int canvasFps: EditorState.projectFile.projectFps
 
     property bool hdrProject: { void EditorState.tracksRevision; return EditorState.projectFile.projectIsHdr() }
 
@@ -33,7 +33,7 @@ Column {
         tooltip: qsTr("Pick a platform template (YouTube, Instagram, TikTok, …) and quality")
         enabled: !EditorState.preview.canvasCropMode
         onClicked: {
-            if (ShellBridge.main && ShellBridge.main.openLayoutChooser)
+            if (ShellBridge.main)
                 ShellBridge.main.openLayoutChooser()
             root.layoutChooserOpened()
         }

@@ -7,6 +7,7 @@
 #include "app/platform/CrashHandler.h"
 #include "engine/addons/AddonRegistry.h"
 #include "engine/gpu/device/GpuDevice.h"
+#include "core/storage/StorageManager.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -43,12 +44,12 @@ constexpr int kUploadTimeoutMs = 30 * 1000;
 
 QString dataRoot()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    return drift::storage::dir(drift::storage::Location::AppLocalDataRoot);
 }
 
 QString logDir()
 {
-    return dataRoot() + QStringLiteral("/logs");
+    return drift::storage::dir(drift::storage::Location::Logs);
 }
 
 ScrubContext scrubContext()
@@ -66,9 +67,16 @@ QString readText(const QString &path)
     return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
 }
 
+// The addons root holding the faulting module: the user's, or the read-only system one.
+QString addonsRootFor(const CrashInfo &crash)
+{
+    const drift::addon::InstalledAddon *addon = drift::addon::addonForPath(crash.modulePath);
+    return addon && addon->system ? drift::addon::systemAddonsDir() : drift::addon::addonsDir();
+}
+
 Reason reasonFor(const CrashInfo &crash)
 {
-    Reason reason = mapReason(crash.code, crash.module, crash.modulePath, drift::addon::addonsDir());
+    Reason reason = mapReason(crash.code, crash.module, crash.modulePath, addonsRootFor(crash));
     if (!reason.addonId.isEmpty()) {
         if (const auto *addon = drift::addon::installedAddon(reason.addonId); addon && !addon->name.isEmpty())
             reason.text.replace(reason.addonId, addon->name);
@@ -171,7 +179,7 @@ void CrashReporter::uploadNext()
     const CrashInfo crash = m_queue.takeFirst();
     m_store.recordAttempt(crash);
 
-    const Reason reason = mapReason(crash.code, crash.module, crash.modulePath, drift::addon::addonsDir());
+    const Reason reason = mapReason(crash.code, crash.module, crash.modulePath, addonsRootFor(crash));
     const QJsonObject meta = buildMeta(crash, reason.key, m_system, crash.uptimeSeconds);
 
     auto *multi = new QHttpMultiPart(QHttpMultiPart::FormDataType);
@@ -234,7 +242,7 @@ SystemInfo CrashReporter::gatherSystemInfo() const
     info.locale = QLocale().name().replace(QLatin1Char('_'), QLatin1Char('-'));
     info.graphicsApi = drift::graphics::storedApi();
     for (const drift::gpu::Adapter &adapter : drift::gpu::enumerateAdapters())
-        info.gpus.append({adapter.vendor, adapter.name, {}});
+        info.gpus.append(GpuInfo{adapter.vendor, adapter.name, {}});
     for (const drift::addon::InstalledAddon &addon : drift::addon::installedAddons())
         info.addons.append({addon.id, addon.version});
     return info;
@@ -266,17 +274,17 @@ void CrashReporter::saveBundle(const CrashInfo *crash, const QString &prefix)
         prefix + QLatin1Char('-') + QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd_HHmmss"))
         + QStringLiteral(".tar.zst"));
     const QString info = systemInfoText(gatherSystemInfo(), crash, m_reasonKey);
-    QString error;
     QString appleReport;
 #ifdef Q_OS_MACOS
     if (crash)
         appleReport = newestAppleReport(QDir::homePath() + QStringLiteral("/Library/Logs/DiagnosticReports"),
                                         crash->crashedAt.addSecs(-crash->uptimeSeconds));
 #endif
-    if (writeTarZst(path, bundleItems(crash ? crash->dir : QString(), logDir(), info, appleReport), &error))
+    const auto written = writeTarZst(path, bundleItems(crash ? crash->dir : QString(), logDir(), info, appleReport));
+    if (written)
         m_saveMessage = tr("Saved to %1").arg(QDir::toNativeSeparators(path));
     else
-        m_saveMessage = tr("Could not save the file: %1").arg(error);
+        m_saveMessage = tr("Could not save the file: %1").arg(written.error());
     emit saveMessageChanged();
 }
 

@@ -2,6 +2,7 @@
 #include "app/editor/AppController.h"
 #include "app/editor/ProjectFileController.h"
 #include "app/mcp/McpController.h"
+#include "app/mcp/args/McpOpRegistry.h"
 #include "app/mcp/tools/McpCatalog.h"
 #include "app/mcp/tools/McpDispatcher.h"
 #include "app/mcp/transport/McpHttp.h"
@@ -57,7 +58,12 @@ QString McpServer::url() const
 {
     if (!m_running || m_port == 0)
         return {};
-    return QStringLiteral("http://127.0.0.1:%1/mcp").arg(m_port);
+    // The bound address as-is, wildcards included: it says where this listens, and the
+    // banner says what reaching it from elsewhere takes.
+    QString host = m_host.toString();
+    if (m_host.protocol() == QAbstractSocket::IPv6Protocol)
+        host = QLatin1Char('[') + host + QLatin1Char(']');
+    return QStringLiteral("http://%1:%2/mcp").arg(host).arg(m_port);
 }
 
 QString McpServer::cursorSnippet() const
@@ -137,6 +143,10 @@ bool McpServer::start()
     m_thread = new QThread(this);
     m_http = new McpHttp;
     m_http->setToken(m_token);
+    QJsonObject health{{QStringLiteral("ok"), m_openGlUsable}, {QStringLiteral("headless"), m_headless}};
+    if (!m_openGlDescription.isEmpty())
+        health.insert(QStringLiteral("opengl"), m_openGlDescription);
+    m_http->setHealth(health);
     m_stopping->storeRelease(0);
     // The request runs on this (the main) thread while the HTTP thread waits for it. Not a
     // blocking connection: stop() waits for the HTTP thread, so a request it is still waiting on
@@ -193,27 +203,38 @@ bool McpServer::start()
     bool ok = false;
     quint16 port = 0;
     QEventLoop loop;
+    // `loop` is the context, not `this`: a queued call posted just before the timeout still runs
+    // after disconnect() (Qt only checks the connection when posting), and would write into this
+    // returned frame. ~QObject drops the loop's posted events, so the stale call dies with it.
     QMetaObject::Connection listeningConn = QObject::connect(
-        m_http, &McpHttp::listening, this, [&](quint16 p) {
+        m_http, &McpHttp::listening, &loop, [&](quint16 p) {
             ok = true;
             port = p;
             loop.quit();
         });
     QMetaObject::Connection failedConn = QObject::connect(
-        m_http, &McpHttp::failed, this, [&](const QString &error) {
+        m_http, &McpHttp::failed, &loop, [&](const QString &error) {
             m_error = error;
             loop.quit();
         });
     QTimer::singleShot(3000, &loop, &QEventLoop::quit);
     QMetaObject::invokeMethod(
-        m_http, [this]() { m_http->listen(m_requestedPort); }, Qt::QueuedConnection);
+        m_http,
+        [http = m_http, host = m_host, port = m_requestedPort, exact = m_exactPort]() {
+            http->listen(host, port, exact);
+        },
+        Qt::QueuedConnection);
     loop.exec();
     QObject::disconnect(listeningConn);
     QObject::disconnect(failedConn);
 
     if (!ok) {
-        if (m_error.isEmpty())
-            m_error = QStringLiteral("Could not bind 127.0.0.1");
+        if (m_error.isEmpty()) {
+            m_error = QStringLiteral("Could not bind %1").arg(m_host.toString());
+        } else if (m_exactPort) {
+            // Qt's "The bound address is already in use" names neither.
+            m_error = QStringLiteral("%1 port %2: %3").arg(m_host.toString()).arg(m_requestedPort).arg(m_error);
+        }
         emit errorChanged();
         stop();
         return false;
@@ -313,34 +334,11 @@ QJsonObject McpServer::dispatchTool(const QString &name, const QJsonObject &args
         if (mcp)
             mcp->endAgentCall();
     });
-    // Homepage tools are checked against their own schemas and refuse unknown keys.
-    QJsonObject args = argsIn;
-    if (const QJsonObject invalid = checkHomepageArgs(name, args); !invalid.isEmpty())
-        return textResult(invalid, true);
-    if (name == QLatin1String("catalog"))
-        return textResult(catalogPayload(args));
-    if (name == QLatin1String("toolbox")) {
-        QStringList only;
-        for (const QJsonValue &v : args.value(QStringLiteral("ops")).toArray())
-            only.append(v.toString());
-        return textResult(toolboxPayload(args.value(QStringLiteral("name")).toString(), only));
+    if (const RegisteredOp *op = homepageOp(name)) {
+        const QJsonObject reply = runRegisteredOp(*op, m_dispatcher.get(), argsIn);
+        return isRawResult(reply) ? reply : textResult(reply);
     }
-    if (name == QLatin1String("search")) {
-        return textResult(searchOps(args.value(QStringLiteral("q")).toString(),
-                                    args.value(QStringLiteral("limit")).toInt(8),
-                                    args.value(QStringLiteral("schema")).toBool()));
-    }
-    if (name == QLatin1String("inspect"))
-        return textResult(m_dispatcher->inspect(args));
-    if (name == QLatin1String("apply"))
-        return textResult(m_dispatcher->apply(args));
-    if (name == QLatin1String("capture"))
-        return m_dispatcher->capture(args);
-    if (name == QLatin1String("frames"))
-        return m_dispatcher->frames(args);
-    if (name == QLatin1String("activity"))
-        return textResult(m_dispatcher->activity(args));
-    const QJsonObject result = m_dispatcher->applyOne(name, args);
+    const QJsonObject result = m_dispatcher->applyOne(name, argsIn);
     return isRawResult(result) ? result : textResult(result);
 }
 

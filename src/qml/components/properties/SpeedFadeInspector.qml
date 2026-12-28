@@ -5,15 +5,15 @@ Item {
     id: root
 
     property int clipDataRevision: 0
-    readonly property var clipData: {
-        void clipDataRevision
+    readonly property clipView clipData: {
+        Reactive.dependsOn(clipDataRevision)
         return EditorState.selectedClipData
     }
-    readonly property bool hasSelection: !!clipData && Object.keys(clipData).length > 0
-    readonly property string clipKind: hasSelection ? (clipData.kind || "") : ""
+    readonly property bool hasSelection: clipData.id !== ""
+    readonly property string clipKind: hasSelection ? clipData.kind : ""
     // Composites (and audio separated from one) read a nested timeline, which the Speed ramp
     // preview and the reverse render cannot decode.
-    readonly property bool nestedSource: hasSelection && !!clipData.sequenceId
+    readonly property bool nestedSource: hasSelection && clipData.sequenceId !== ""
 
     // A host that must close its own edit group before the ramp window opens sets rampHandled
     // and does the opening itself on rampRequested.
@@ -54,8 +54,8 @@ Item {
         // A ramp supersedes the constant rate outright, so the controls below
         // are meaningless while one is attached.
         property bool hasSpeedCurve: {
-            void root.clipDataRevision
-            return !!root.clipData.hasSpeedCurve
+            Reactive.dependsOn(root.clipDataRevision)
+            return root.clipData.hasSpeedCurve
         }
 
         Flow {
@@ -90,6 +90,7 @@ Item {
         }
 
             Row {
+                id: speedChipRow
                 width: parent.width
                 spacing: 6
                 Repeater {
@@ -102,11 +103,11 @@ Item {
                     ]
                     delegate: ThemedChip {
                         required property var modelData
-                        width: Theme.touchInput ? (parent.width - parent.spacing * 4) / 5 : implicitWidth
+                        width: Theme.touchInput ? (speedChipRow.width - speedChipRow.spacing * 4) / 5 : implicitWidth
                         text: modelData.label
                         enabled: !speedColumn.hasSpeedCurve
                         selected: !speedColumn.hasSpeedCurve
-                                  && Math.abs((root.clipData.speed || 1) - modelData.value) < 0.01
+                                  && Math.abs(root.clipData.speed - modelData.value) < 0.01
                         onClicked: EditorState.setClipSpeed(
                                        EditorState.selectedTrack, EditorState.selectedClip,
                                        modelData.value)
@@ -116,7 +117,7 @@ Item {
 
         InlineTip {
             tipId: "speed.split"
-            readonly property var keys: EditorState.shortcutFor("split")
+            readonly property var keys: (Reactive.dependsOn(EditorState.keymap.chords), EditorState.shortcutFor("split"))
             text: keys.length > 0 && !Theme.touchInput ? qsTr("Split (%1) to speed up only part of a clip").arg(Theme.shortcutDisplay(keys))
                                   : qsTr("Split the clip to speed up only part of it")
         }
@@ -129,9 +130,16 @@ Item {
             from: Math.log(0.25)
             to: Math.log(100)
             stepSize: 0.01
-            value: Math.log(root.clipData.speed || 1.0)
+            value: Math.log(root.clipData.speed)
             valueText: speedColumn.hasSpeedCurve ? qsTr("Ramp") : ""
             valueFormatter: function (v) { return Math.exp(v).toFixed(2) + "×" }
+            valueEditable: !speedColumn.hasSpeedCurve
+            editValue: root.clipData.speed
+            editFrom: 0.25
+            editTo: 100
+            editUnit: "x"
+            onValueEdited: (v) => EditorState.setClipSpeed(
+                               EditorState.selectedTrack, EditorState.selectedClip, v)
             onMoved: (v) => EditorState.previewSetClipSpeed(
                          EditorState.selectedTrack, EditorState.selectedClip, Math.exp(v))
             onDragBegan: EditorState.beginPreviewDrag(qsTr("Speed changed"))
@@ -150,7 +158,7 @@ Item {
             valueFormatter: function (v) { return Math.exp(v).toFixed(2) }
             Binding on value {
                 when: !speedSlider.pressed
-                value: Math.log(root.clipData.speed || 1.0)
+                value: Math.log(root.clipData.speed)
             }
             onMoved: EditorState.previewSetClipSpeed(
                          EditorState.selectedTrack, EditorState.selectedClip, Math.exp(value))
@@ -162,15 +170,48 @@ Item {
             }
         }
 
-        Text {
+        ThemedSwitch {
+            visible: root.clipKind === "audio"
+                     || (root.clipKind === "video" && !!root.clipData.hasEmbeddedAudio)
+            text: qsTr("Preserve pitch")
+            Binding on checked {
+                value: !root.hasSelection || root.clipData.preservePitch !== false
+            }
+            onToggled: EditorState.setClipPreservePitch(
+                           EditorState.selectedTrack, EditorState.selectedClip, checked)
+        }
+
+        Row {
             visible: !Theme.touchInput
-            text: (speedColumn.hasSpeedCurve
-                   ? qsTr("Speed ramp")
-                   : (root.clipData.speed || 1).toFixed(2) + "×")
-                    + (root.clipData.reverse ? qsTr(" (reversed)") : "")
-            color: Theme.c.speedFadeInspector.foregroundMuted
-            font.family: Theme.monoFontFamily
-            font.pixelSize: Theme.fontSizeSm
+            width: parent.width
+            spacing: 8
+
+            ThemedNumberField {
+                id: speedField
+                width: 96
+                decimals: 2
+                from: 0.25
+                to: 100
+                step: 0.1
+                unit: "x"
+                enabled: !speedColumn.hasSpeedCurve && !EditorState.playing
+                Binding on value {
+                    when: !speedField.activeFocus
+                    value: root.clipData.speed
+                }
+                onEdited: v => EditorState.setClipSpeed(
+                              EditorState.selectedTrack, EditorState.selectedClip, v)
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !Theme.touchInput
+                text: (speedColumn.hasSpeedCurve ? qsTr("Speed ramp") : "")
+                      + (root.clipData.reverse ? qsTr(" (reversed)") : "")
+                color: Theme.c.speedFadeInspector.foregroundMuted
+                font.family: Theme.monoFontFamily
+                font.pixelSize: Theme.fontSizeSm
+            }
         }
 
         SearchAnchor {
@@ -185,8 +226,8 @@ Item {
             visible: !root.nestedSource
             text: qsTr("Reverse")
             selected: {
-                void root.clipDataRevision
-                return !!root.clipData.reverse
+                Reactive.dependsOn(root.clipDataRevision)
+                return root.clipData.reverse
             }
             // Turning reverse off is free. Turning it on may need a rendered copy first, which
             // requestClipReverse decides and confirms through ReverseProgressDialog.
@@ -211,9 +252,9 @@ Item {
             width: parent.width
             spacing: Theme.spacingLg
             visible: {
-                void root.clipDataRevision
-                void EditorState.reverseRendering
-                return root.clipKind === "video" && !!root.clipData.reverse
+                Reactive.dependsOn(root.clipDataRevision)
+                Reactive.dependsOn(EditorState.reverseRendering)
+                return root.clipKind === "video" && root.clipData.reverse
                        && !EditorState.clipHasReverseProxy(EditorState.selectedTrack,
                                                            EditorState.selectedClip)
             }

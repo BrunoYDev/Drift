@@ -45,6 +45,13 @@ runs:
           echo "CCACHE_DIR=${{ inputs.path != '' && inputs.path || format('{0}/ccache', runner.temp) }}"
           echo "CCACHE_MAXSIZE=${{ inputs.max-size }}"
           echo "CCACHE_COMPRESS=1"
+          # Hash the compiler binary content instead of its mtime: fresh NDK/apt/brew installs on
+          # each runner give the identical compiler a new mtime, which caused 0% hit rates.
+          echo "CCACHE_COMPILERCHECK=content"
+          echo "CCACHE_NOHASHDIR=true"
+          if [ "${RUNNER_OS:-}" != "Windows" ]; then
+            echo "CCACHE_BASEDIR=${GITHUB_WORKSPACE}"
+          fi
           # Lets ccache hit on objects built against the precompiled header.
           echo "CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime"
         } >> "$GITHUB_ENV"
@@ -52,7 +59,7 @@ runs:
     - name: Restore ccache
       if: inputs.phase == 'restore'
       id: restore
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ inputs.path != '' && inputs.path || format('{0}/ccache', runner.temp) }}
         key: ${{ inputs.key-prefix }}${{ github.sha }}
@@ -92,7 +99,7 @@ runs:
 
     - name: Save ccache
       if: inputs.phase == 'save' && github.ref == 'refs/heads/main' && env.DRIFT_CCACHE_EXACT_HIT != 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ inputs.path != '' && inputs.path || format('{0}/ccache', runner.temp) }}
         key: ${{ inputs.key-prefix }}${{ github.sha }}

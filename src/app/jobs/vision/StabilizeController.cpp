@@ -1,4 +1,5 @@
 #include "app/jobs/vision/StabilizeController.h"
+#include "core/storage/StorageManager.h"
 #include "app/bin/AssetLibrary.h"
 
 #include "app/editor/AppController.h"
@@ -19,6 +20,18 @@ StabilizeController::StabilizeController(AppController *app, QObject *parent)
     : QObject(parent)
     , m_app(app)
 {
+}
+
+StabilizeController::~StabilizeController()
+{
+    for (const QSharedPointer<QAtomicInt> &cancel : std::as_const(m_jobs))
+        cancel->storeRelaxed(1);
+    m_workers.waitForDone();
+}
+
+bool StabilizeController::available()
+{
+    return drift::hasVideoFilter("vidstabdetect") && drift::hasVideoFilter("vidstabtransform");
 }
 
 namespace {
@@ -66,7 +79,7 @@ QString StabilizeController::transformFilter(int smoothing, bool tripod)
 QString StabilizeController::analysisPath(const QString &sourcePath, drift::TimeUs rangeIn,
                                           drift::TimeUs rangeOut)
 {
-    const QString dir = drift::stabilizationCacheDir();
+    const QString dir = drift::storage::ensureDir(drift::storage::Location::Stabilization);
     if (dir.isEmpty())
         return {};
     const QFileInfo sourceInfo(sourcePath);
@@ -231,7 +244,7 @@ void StabilizeController::run(int trackIndex, int clipIndex)
 
     m_app->setPlaying(false);
 
-    if (!drift::hasVideoFilter("vidstabdetect") || !drift::hasVideoFilter("vidstabtransform")) {
+    if (!available()) {
         m_app->setLastMessage(tr("This build of Drift has no video stabilization support"),
                        QStringLiteral("error"));
         return;
@@ -244,7 +257,7 @@ void StabilizeController::run(int trackIndex, int clipIndex)
         return;
     }
 
-    const QString dir = drift::stabilizationCacheDir();
+    const QString dir = drift::storage::ensureDir(drift::storage::Location::Stabilization);
     if (dir.isEmpty()) {
         m_app->setLastMessage(tr("Could not create stabilization cache directory"), QStringLiteral("error"));
         return;
@@ -331,7 +344,7 @@ void StabilizeController::run(int trackIndex, int clipIndex)
         const bool tripod = clipCopy.stabilizeTripod;
 
         m_planning.insert(clipId);
-        (void)QtConcurrent::run([this, clipId, trfPath, rangeIn, clipCopy, fps, scaleX, scaleY,
+        (void)QtConcurrent::run(&m_workers, [this, clipId, trfPath, rangeIn, clipCopy, fps, scaleX, scaleY,
                                  smoothing, tripod, finishStabilizeFailure]() {
             const drift::StabilizePlan plan = drift::planStabilizeKeyframes(
                 trfPath, rangeIn, clipCopy, fps, scaleX, scaleY, smoothing, tripod);
@@ -458,9 +471,10 @@ void StabilizeController::run(int trackIndex, int clipIndex)
         const auto cancel = QSharedPointer<QAtomicInt>::create(0);
         m_jobs.insert(clipId, cancel);
         const auto onProgress = progressReporter(clipId, cancel, rangeFrom, 1.0);
-        (void)QtConcurrent::run([this, clipId, spec, generator, onProgress, finishStabilizeFailure]() {
-            QString error;
-            const bool ok = drift::editMedia(spec, &error, onProgress);
+        (void)QtConcurrent::run(&m_workers, [this, clipId, spec, generator, onProgress, finishStabilizeFailure]() {
+            const auto edited = drift::editMedia(spec, onProgress);
+            const bool ok = edited.has_value();
+            const QString error = ok ? QString() : edited.error();
             const MediaInfo info = ok ? MediaProbe::probe(spec.outputPath) : MediaInfo();
             QMetaObject::invokeMethod(
                 this,
@@ -584,8 +598,8 @@ void StabilizeController::run(int trackIndex, int clipIndex)
                             outClip, 0, QSizeF(m_app->m_project.width(), m_app->m_project.height())).pivot();
                         outClip.positionX = {};
                         outClip.positionY = {};
-                        outClip.positionX.setKeyframe(0, centre.x());
-                        outClip.positionY.setKeyframe(0, centre.y());
+                        outClip.positionX.setStaticValue(centre.x());
+                        outClip.positionY.setStaticValue(centre.y());
                     }
                     outClip.stabilizeAppliedSmoothing = outClip.stabilizeSmoothing;
                     outClip.stabilizeAppliedTripod = outClip.stabilizeTripod;
@@ -619,12 +633,13 @@ void StabilizeController::run(int trackIndex, int clipIndex)
     const auto cancel = QSharedPointer<QAtomicInt>::create(0);
     m_jobs.insert(clipId, cancel);
     const auto onProgress = progressReporter(clipId, cancel, 0.0, keyframeMode ? 0.8 : 0.5);
-    (void)QtConcurrent::run([this, clipId, inputPath = origin->path, rangeIn, rangeOut, onProgress,
+    (void)QtConcurrent::run(&m_workers, [this, clipId, inputPath = origin->path, rangeIn, rangeOut, onProgress,
                              trfPath, partPath, runPass2, finishStabilizeFailure]() {
-        QString error;
-        const bool ok = drift::analyzeVideo(
+        const auto analysed = drift::analyzeVideo(
             inputPath, rangeIn, rangeOut, detectFilter(),
-            {{"vidstabdetect", "result", partPath}}, &error, onProgress);
+            {{"vidstabdetect", "result", partPath}}, onProgress);
+        const bool ok = analysed.has_value();
+        const QString error = ok ? QString() : analysed.error();
         QMetaObject::invokeMethod(
             this,
             [this, clipId, ok, error, trfPath, partPath, runPass2, finishStabilizeFailure]() {

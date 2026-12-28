@@ -1,11 +1,13 @@
 #include "core/interchange/KdenliveReader.h"
 
+#include "core/animation/SpeedCurve.h"
 #include "core/project/clip/Clip.h"
 #include "core/project/media/MediaAsset.h"
 #include "core/project/Project.h"
 #include "core/project/Track.h"
 
 #include <QColor>
+#include <QCoreApplication>
 #include <QDir>
 #include <QDomDocument>
 #include <QDomElement>
@@ -13,6 +15,8 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QMap>
+#include <QRegularExpression>
+#include <QSet>
 #include <QUrl>
 #include <QUuid>
 #include <QtMath>
@@ -58,7 +62,7 @@ QByteArray decompressGzip(const QByteArray &data)
             return {};
         }
 
-        const int have = sizeof(buffer) - strm.avail_out;
+        const qsizetype have = static_cast<qsizetype>(sizeof(buffer) - strm.avail_out);
         if (have > 0)
             out.append(buffer, have);
     }
@@ -75,6 +79,13 @@ TimeUs parseMltTime(const QString &rawStr, double fps)
     const double effectiveFps = fps > 0.01 ? fps : 30.0;
     QString s = rawStr.trimmed();
 
+    // A time beyond ~115 days (VegasReader's bound) or not finite is garbage like any other
+    // unparseable string; llround would turn it into INT64_MIN and overflow the in/out sums.
+    const auto toUs = [](double us) -> TimeUs {
+        constexpr double kMaxUs = 1e13;
+        return std::abs(us) <= kMaxUs ? static_cast<TimeUs>(llround(us)) : 0;
+    };
+
     // Timecode format: hh:mm:ss.ms or hh:mm:ss:ff or hh:mm:ss,ms
     if (s.contains(QLatin1Char(':'))) {
         const QStringList parts = s.split(QLatin1Char(':'));
@@ -85,7 +96,7 @@ TimeUs parseMltTime(const QString &rawStr, double fps)
             const double sec = parts[2].toDouble();
             const double f = parts[3].toDouble();
             const double totalSec = h * 3600.0 + m * 60.0 + sec + (f / effectiveFps);
-            return static_cast<TimeUs>(llround(totalSec * 1000000.0));
+            return toUs(totalSec * 1000000.0);
         } else if (parts.size() == 3) {
             // hh:mm:ss.ms or hh:mm:ss,ms
             const double h = parts[0].toDouble();
@@ -94,34 +105,34 @@ TimeUs parseMltTime(const QString &rawStr, double fps)
             secStr.replace(QLatin1Char(','), QLatin1Char('.'));
             const double sec = secStr.toDouble();
             const double totalSec = h * 3600.0 + m * 60.0 + sec;
-            return static_cast<TimeUs>(llround(totalSec * 1000000.0));
+            return toUs(totalSec * 1000000.0);
         } else if (parts.size() == 2) {
             // mm:ss
             const double m = parts[0].toDouble();
             QString secStr = parts[1];
             secStr.replace(QLatin1Char(','), QLatin1Char('.'));
             const double sec = secStr.toDouble();
-            return static_cast<TimeUs>(llround((m * 60.0 + sec) * 1000000.0));
+            return toUs((m * 60.0 + sec) * 1000000.0);
         }
     }
 
     // Seconds with suffix: "12.5s"
     if (s.endsWith(QLatin1Char('s'), Qt::CaseInsensitive)) {
         s.chop(1);
-        return static_cast<TimeUs>(llround(s.toDouble() * 1000000.0));
+        return toUs(s.toDouble() * 1000000.0);
     }
 
     // Floating-point seconds: contains decimal separator
     if (s.contains(QLatin1Char('.')) || s.contains(QLatin1Char(','))) {
         s.replace(QLatin1Char(','), QLatin1Char('.'));
-        return static_cast<TimeUs>(llround(s.toDouble() * 1000000.0));
+        return toUs(s.toDouble() * 1000000.0);
     }
 
     // Integer frames
     bool ok = false;
     const qint64 frames = s.toLongLong(&ok);
     if (ok && frames >= 0) {
-        return static_cast<TimeUs>(llround((static_cast<double>(frames) * 1000000.0) / effectiveFps));
+        return toUs((static_cast<double>(frames) * 1000000.0) / effectiveFps);
     }
 
     return 0;
@@ -253,8 +264,16 @@ struct MltProducer
     ParsedTitleInfo titleInfo;
     QString assetId;
     double speed = 1.0; // timewarp; negative plays backward
-    int userFilterCount = 0;
+    QStringList userFilterNames;
 };
+
+QString propertyValue(const QDomElement &el, const QString &name);
+
+QString serviceLabel(const QDomElement &el)
+{
+    const QString id = propertyValue(el, QStringLiteral("kdenlive_id"));
+    return id.isEmpty() ? propertyValue(el, QStringLiteral("mlt_service")) : id;
+}
 
 QString propertyValue(const QDomElement &el, const QString &name)
 {
@@ -293,28 +312,23 @@ bool isKdenliveData(const QByteArray &data)
     return data.contains("<mlt");
 }
 
-std::optional<Project> readProject(const QString &filePath, QString *error, int *skippedOut)
+Expected<Project> readProject(const QString &filePath, drift::interchange::InterchangeReport *report)
 {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        if (error)
-            *error = QObject::tr("Could not open file: %1").arg(filePath);
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Could not open file: %1").arg(filePath));
     }
 
     const QByteArray data = file.readAll();
     const QString sourceDir = QFileInfo(filePath).canonicalPath();
-    return readProjectData(data, sourceDir, error, skippedOut);
+    return readProjectData(data, sourceDir, report);
 }
 
-std::optional<Project> readProjectData(const QByteArray &data, const QString &sourceDir, QString *error,
-                                      int *skippedOut)
+Expected<Project> readProjectData(const QByteArray &data, const QString &sourceDir, drift::interchange::InterchangeReport *report)
 {
     const QByteArray xmlData = isGzip(data) ? decompressGzip(data) : data;
     if (xmlData.isEmpty()) {
-        if (error)
-            *error = QObject::tr("Invalid or corrupt MLT / Kdenlive project");
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Invalid or corrupt MLT / Kdenlive project"));
     }
 
     QDomDocument doc;
@@ -323,20 +337,23 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
 #else
     if (!doc.setContent(xmlData, nullptr)) {
 #endif
-        if (error)
-            *error = QObject::tr("Failed to parse MLT XML document");
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Failed to parse MLT XML document"));
     }
 
     const QDomElement root = doc.documentElement();
     if (root.tagName() != QLatin1String("mlt")) {
-        if (error)
-            *error = QObject::tr("Root element is not <mlt>");
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Root element is not <mlt>"));
     }
 
     Project project;
-    int skipped = 0;
+
+    using Severity = drift::interchange::InterchangeIssue::Severity;
+    const auto note = [report](Severity severity, const char *category, const QString &message,
+                               const QString &itemName = {}) {
+        if (report)
+            report->add(severity, QString::fromLatin1(category), message, itemName);
+    };
+    const auto tr = [](const char *text) { return QCoreApplication::translate("Interchange", text); };
 
     // Shotcut and Kdenlive write resources relative to <mlt root="...">; fall back to the
     // project's own folder for a project moved together with its media.
@@ -363,9 +380,10 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         if (profileEl.hasAttribute(QStringLiteral("height")) && profileEl.attribute(QStringLiteral("height")).toInt() > 0)
             height = profileEl.attribute(QStringLiteral("height")).toInt();
 
+        // Same 1-240 range VegasReader accepts; anything else keeps the 30 fps default.
         double num = profileEl.attribute(QStringLiteral("frame_rate_num")).toDouble();
         double den = profileEl.attribute(QStringLiteral("frame_rate_den")).toDouble();
-        if (num > 0 && den > 0) {
+        if (num > 0 && den > 0 && num / den >= 1.0 && num / den <= 240.0) {
             fps = num / den;
         }
     }
@@ -396,7 +414,7 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         if (pName == QLatin1String("kdenlive:docproperties.folders")) {
             const QStringList pairs = val.split(QLatin1Char(','), Qt::SkipEmptyParts);
             for (const QString &pair : pairs) {
-                const int colon = pair.indexOf(QLatin1Char(':'));
+                const qsizetype colon = pair.indexOf(QLatin1Char(':'));
                 if (colon > 0) {
                     const QString fid = pair.left(colon).trimmed();
                     const QString fname = pair.mid(colon + 1).trimmed();
@@ -405,7 +423,7 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
             }
         } else if (pName.startsWith(QLatin1String("kdenlive:folder."))) {
             const QString sub = pName.mid(16); // after "kdenlive:folder."
-            const int dot = sub.indexOf(QLatin1Char('.'));
+            const qsizetype dot = sub.indexOf(QLatin1Char('.'));
             if (dot > 0) {
                 const QString fid = sub.left(dot);
                 const QString attr = sub.mid(dot + 1);
@@ -462,6 +480,8 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
     // Kdenlive gives every timeline clip its own chain of the same file, and Shotcut does too.
     QHash<QString, QString> assetIdByPath;
 
+    QHash<QString, QString> generatorProducers;
+
     const auto processProducerElement = [&](const QDomElement &pEl) {
         const QString id = pEl.attribute(QStringLiteral("id"));
         if (id.isEmpty())
@@ -490,14 +510,13 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         }
 
         QString titleXml;
-        QString caption;
         QString service;
         QString warpSpeed;
         QString warpResource;
 
         for (auto f = pEl.firstChildElement(QStringLiteral("filter")); !f.isNull(); f = f.nextSiblingElement(QStringLiteral("filter")))
             if (propertyValue(f, QStringLiteral("internal_added")).isEmpty())
-                ++prod.userFilterCount;
+                prod.userFilterNames.append(serviceLabel(f));
 
         for (auto p = pEl.firstChildElement(QStringLiteral("property")); !p.isNull(); p = p.nextSiblingElement(QStringLiteral("property"))) {
             const QString key = p.attribute(QStringLiteral("name"));
@@ -529,16 +548,20 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         // Generated sources (colour, noise, count...) have no file to import; their entries are
         // reported as skipped.
         if (service == QLatin1String("color") || service == QLatin1String("colour") || service == QLatin1String("noise")
-            || service == QLatin1String("count"))
+            || service == QLatin1String("count")) {
+            generatorProducers.insert(id, service);
             return;
+        }
 
         // timewarp resource is "<speed>:<path>", the path itself possibly "C:/...".
         if (service == QLatin1String("timewarp")) {
-            const int colon = prod.resource.indexOf(QLatin1Char(':'));
+            const qsizetype colon = prod.resource.indexOf(QLatin1Char(':'));
             bool ok = false;
             const double prefixSpeed = colon > 0 ? prod.resource.left(colon).toDouble(&ok) : 0.0;
             const double speed = warpSpeed.isEmpty() ? (ok ? prefixSpeed : 1.0) : warpSpeed.toDouble();
-            if (speed != 0.0)
+            // Beyond the speed curve's 100x limit (or not finite) the in/out and duration products
+            // overflow llround, so such a speed is ignored like an unparseable one.
+            if (speed != 0.0 && qAbs(speed) <= kMaxCurveSpeed)
                 prod.speed = speed;
             if (!warpResource.isEmpty())
                 prod.resource = warpResource;
@@ -631,11 +654,12 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         if (!pid.isEmpty())
             playlistsById.insert(pid, pl);
     }
+    QSet<QString> expandedTractors;
     QMap<QString, QDomElement> tractorsById;
     QDomElement rootTractor;
-    for (auto tr = root.firstChildElement(QStringLiteral("tractor")); !tr.isNull(); tr = tr.nextSiblingElement(QStringLiteral("tractor"))) {
-        tractorsById.insert(tr.attribute(QStringLiteral("id")), tr);
-        rootTractor = tr;
+    for (auto tractorEl = root.firstChildElement(QStringLiteral("tractor")); !tractorEl.isNull(); tractorEl = tractorEl.nextSiblingElement(QStringLiteral("tractor"))) {
+        tractorsById.insert(tractorEl.attribute(QStringLiteral("id")), tractorEl);
+        rootTractor = tractorEl;
     }
 
     // Kdenlive's per-track volume/panner/level filters and its track-compositing transitions carry
@@ -644,13 +668,22 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         return !propertyValue(el, QStringLiteral("internal_added")).isEmpty()
             || propertyValue(el, QStringLiteral("always_active")) == QLatin1String("1");
     };
+    static const QRegularExpression keyframeValue(QStringLiteral("^\\s*(\\d+:\\d+:\\d+[.,]\\d+|\\d+)\\s*[=~|]"));
     const auto countUserServices = [&](const QDomElement &el) {
-        for (auto f = el.firstChildElement(QStringLiteral("filter")); !f.isNull(); f = f.nextSiblingElement(QStringLiteral("filter")))
-            if (!isStructural(f))
-                ++skipped;
+        for (auto f = el.firstChildElement(QStringLiteral("filter")); !f.isNull(); f = f.nextSiblingElement(QStringLiteral("filter"))) {
+            if (isStructural(f))
+                continue;
+            note(Severity::Dropped, "effect", tr("Filters are not imported."), serviceLabel(f));
+            for (auto p = f.firstChildElement(QStringLiteral("property")); !p.isNull(); p = p.nextSiblingElement(QStringLiteral("property"))) {
+                if (p.text().contains(QLatin1Char(';')) && keyframeValue.match(p.text()).hasMatch()) {
+                    note(Severity::Info, "keyframes", tr("Filter keyframes are not imported."), serviceLabel(f));
+                    break;
+                }
+            }
+        }
         for (auto t = el.firstChildElement(QStringLiteral("transition")); !t.isNull(); t = t.nextSiblingElement(QStringLiteral("transition")))
             if (!isStructural(t))
-                ++skipped;
+                note(Severity::Dropped, "transition", tr("Transitions are not imported."), serviceLabel(t));
     };
 
     struct LeafTrack
@@ -665,6 +698,7 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
 
     std::function<void(const QDomElement &, int)> expand = [&](const QDomElement &tractor, int depth) {
         countUserServices(tractor);
+        expandedTractors.insert(tractor.attribute(QStringLiteral("id")));
         const bool audioTractor = propertyValue(tractor, QStringLiteral("kdenlive:audio_track")) == QLatin1String("1");
         const QDomElement mt = tractor.firstChildElement(QStringLiteral("multitrack"));
         const QDomElement trackParent = mt.isNull() ? tractor : mt;
@@ -685,6 +719,34 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
     };
     if (!rootTractor.isNull())
         expand(rootTractor, 0);
+
+    for (auto it = tractorsById.constBegin(); it != tractorsById.constEnd(); ++it) {
+        if (expandedTractors.contains(it.key()))
+            continue;
+        const QDomElement mt = it.value().firstChildElement(QStringLiteral("multitrack"));
+        const QDomElement trackParent = mt.isNull() ? it.value() : mt;
+        if (trackParent.firstChildElement(QStringLiteral("track")).isNull())
+            continue;
+        const QString name = propertyValue(it.value(), QStringLiteral("kdenlive:clipname"));
+        note(Severity::Dropped, "sequence", tr("Only the last sequence is imported; other sequences are ignored."),
+             name.isEmpty() ? it.key() : name);
+    }
+
+    {
+        const QDomNodeList props = root.elementsByTagName(QStringLiteral("property"));
+        for (int i = 0; i < props.size(); ++i) {
+            const QDomElement p = props.at(i).toElement();
+            const QString key = p.attribute(QStringLiteral("name"));
+            const QString text = p.text().trimmed();
+            if (text.isEmpty() || text == QLatin1String("[]"))
+                continue;
+            if (key.endsWith(QLatin1String(".guides")) || key == QLatin1String("kdenlive:guides")
+                || key == QLatin1String("shotcut:markers")) {
+                note(Severity::Dropped, "marker", tr("Guides and markers are not imported."));
+                break;
+            }
+        }
+    }
 
     // No tractor: a bare MLT file of playlists. Take every playlist that is not the project bin.
     if (leaves.isEmpty()) {
@@ -762,13 +824,20 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
 
                 // Colour clips, nested sequences and the like: keep the gap so later clips stay put.
                 if (!prod) {
-                    ++skipped;
+                    const auto gen = generatorProducers.constFind(prodId);
+                    if (gen != generatorProducers.constEnd())
+                        note(Severity::Dropped, "generator", tr("Generated clips (colour, noise, counters) are left as a gap."),
+                             gen.value());
+                    else
+                        note(Severity::Dropped, "nested", tr("Clips that point at another sequence or an unknown source are left as a gap."),
+                             prodId);
                     currentTimelineUs += durationUs;
                     continue;
                 }
 
                 countUserServices(child);
-                skipped += prod->userFilterCount;
+                for (const QString &filterName : prod->userFilterNames)
+                    note(Severity::Dropped, "effect", tr("Filters are not imported."), filterName);
 
                 // A timewarp producer's in/out count warped frames; the source moves |speed| times faster.
                 const double speed = qAbs(prod->speed);
@@ -839,8 +908,6 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
     std::stable_partition(builtTracks.begin(), builtTracks.end(),
                           [](const Track &t) { return t.type != TrackType::Audio; });
     project.tracks() = builtTracks;
-    if (skippedOut)
-        *skippedOut = skipped;
 
     // If no tracks were found, ensure default tracks
     if (project.tracks().isEmpty()) {

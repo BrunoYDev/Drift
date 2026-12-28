@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/base/Expected.h"
+#include "core/interchange/InterchangeReport.h"
 #include "core/project/Project.h"
 
 #include <optional>
@@ -15,11 +17,11 @@ bool isEdlTimeline(const QString &filePath);
 bool isEdlData(const QByteArray &data);
 
 // Reads an EDL (.edl) file from disk and imports it as a drift::Project.
-std::optional<Project> readProject(const QString &filePath, QString *error = nullptr);
+[[nodiscard]] Expected<Project> readProject(const QString &filePath, drift::interchange::InterchangeReport *report = nullptr);
 
 // Reads raw EDL text data and converts it to a drift::Project.
 // sourceDir is used to resolve relative media references.
-std::optional<Project> readProjectData(const QByteArray &data, const QString &sourceDir = QString(),
-                                      QString *error = nullptr);
+[[nodiscard]] Expected<Project> readProjectData(const QByteArray &data, const QString &sourceDir = QString(),
+                                      drift::interchange::InterchangeReport *report = nullptr);
 
 } // namespace drift::edl

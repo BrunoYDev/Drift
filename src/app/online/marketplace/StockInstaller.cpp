@@ -1,4 +1,5 @@
 #include "app/online/marketplace/StockInstaller.h"
+#include "core/storage/StorageManager.h"
 
 #include "app/online/downloads/DownloadCenter.h"
 #include "app/online/marketplace/MarketInstall.h"
@@ -22,12 +23,6 @@ constexpr int kPollIntervalMs = 1000;
 // that a click-happy session does not open a dozen sockets against a source that is already
 // rate-limiting per client. The rest wait in "waiting" and start as slots free.
 constexpr int kMaxConcurrentDownloads = 3;
-
-QString downloadsRoot()
-{
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
-        + QStringLiteral("/marketplace/downloads");
-}
 
 QString extensionForMime(const QString &mime)
 {
@@ -95,7 +90,7 @@ StockInstaller::StockInstaller(QObject *parent, MarketTransport *transport, Down
 
     m_lastDownloadDir = QSettings().value(QStringLiteral("market/lastDownloadDir")).toUrl();
     if (configured())
-        QDir().mkpath(downloadsRoot());
+        QDir().mkpath(drift::storage::dir(drift::storage::Location::Marketplace) + QStringLiteral("/downloads"));
 
     m_center->registerHandler(
         QStringLiteral("stock"), [this](const QString &id) { cancelDownload(id); },
@@ -144,11 +139,10 @@ void StockInstaller::publish(const Job &job)
     out.errorCode = job.errorCode;
     out.retryable = job.retryable;
     out.cancellable = !DownloadCenter::isFinished(job.status);
-    if (!job.filePath.isEmpty())
-        out.result.insert(QStringLiteral("path"), job.filePath);
-    if (!job.assetId.isEmpty())
-        out.result.insert(QStringLiteral("assetId"), job.assetId);
-    out.result.insert(QStringLiteral("destinationDir"), job.destinationDir);
+    out.result.path = job.filePath;
+    out.result.assetId = job.assetId;
+    out.result.destinationDir = job.destinationDir;
+    out.result.hasDestinationDir = true;
     m_center->upsert(out);
 }
 
@@ -181,7 +175,7 @@ void StockInstaller::download(const QString &source, const QString &itemId, cons
     pump();
 }
 
-QVariantMap StockInstaller::downloadInfo(const QString &id) const
+StockDownloadInfo StockInstaller::downloadInfo(const QString &id) const
 {
     auto job = m_jobs.value(id);
     if (!job) {
@@ -192,16 +186,9 @@ QVariantMap StockInstaller::downloadInfo(const QString &id) const
     }
     if (!job)
         return {};
-    return {
-        {QStringLiteral("status"), job->status},
-        {QStringLiteral("progress"), job->progress},
-        {QStringLiteral("phase"), job->phase},
-        {QStringLiteral("errorCode"), job->errorCode},
-        {QStringLiteral("errorMessage"), job->error},
-        {QStringLiteral("filePath"), job->filePath},
-        {QStringLiteral("assetId"), job->assetId},
-        {QStringLiteral("destinationDir"), job->destinationDir},
-    };
+    return {job->status,  job->progress, job->phase,   job->errorCode,
+            job->error,   job->filePath, job->assetId, job->destinationDir,
+            job->retryable};
 }
 
 void StockInstaller::pump()
@@ -305,7 +292,7 @@ void StockInstaller::fetchFile(const std::shared_ptr<Job> &job, const InstallFil
     if (dir.isEmpty()) {
         QString safeId = job->itemId;
         safeId.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9._-]")), QStringLiteral("_"));
-        dir = downloadsRoot() + QLatin1Char('/') + safeId;
+        dir = drift::storage::dir(drift::storage::Location::Marketplace) + QStringLiteral("/downloads/") + safeId;
     }
     QDir().mkpath(dir);
     QString path = dir + QLatin1Char('/') + name;
@@ -425,7 +412,7 @@ void StockInstaller::retryDownload(const QString &id)
     pump();
 }
 
-void StockInstaller::setResolveState(bool resolving, const QVariantMap &item, const QString &error,
+void StockInstaller::setResolveState(bool resolving, const MarketItem &item, const QString &error,
                                      const QString &code, bool retryable)
 {
     m_resolving = resolving;
@@ -457,7 +444,7 @@ void StockInstaller::resolveUrl(const QString &url)
         const QString status = job.value(QStringLiteral("status")).toString();
         if (status == QLatin1String("ready")) {
             m_resolveJobId.clear();
-            setResolveState(false, job.value(QStringLiteral("item")).toObject().toVariantMap());
+            setResolveState(false, MarketItem::fromJson(job.value(QStringLiteral("item")).toObject()));
             return;
         }
         if (m_resolveJobId.isEmpty()) {
@@ -502,7 +489,7 @@ void StockInstaller::pollResolve()
         if (status == QLatin1String("ready")) {
             m_resolveTimer->stop();
             m_resolveJobId.clear();
-            setResolveState(false, job.value(QStringLiteral("item")).toObject().toVariantMap());
+            setResolveState(false, MarketItem::fromJson(job.value(QStringLiteral("item")).toObject()));
         } else if (status == QLatin1String("failed")) {
             m_resolveTimer->stop();
             m_resolveJobId.clear();

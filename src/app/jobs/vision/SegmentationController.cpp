@@ -1,4 +1,5 @@
 #include "app/jobs/vision/SegmentationController.h"
+#include "core/storage/StorageManager.h"
 
 #include "app/editor/AppController.h"
 #include "app/mcp/McpDetail.h"
@@ -390,11 +391,7 @@ void SegmentationController::addPoint(double x, double y, bool include)
 {
     if (!m_segSessionActive || m_segEncoding)
         return;
-    QVariantMap point;
-    point.insert(QStringLiteral("x"), x);
-    point.insert(QStringLiteral("y"), y);
-    point.insert(QStringLiteral("include"), include);
-    m_segPoints.append(point);
+    m_segPoints.append(drift::SegmentPoint{.x = x, .y = y, .include = include});
     emit sessionPointsChanged();
     refreshPreview();
 }
@@ -445,11 +442,9 @@ void SegmentationController::refreshPreview()
 void SegmentationController::runSeed(int generation)
 {
     drift::Sam2Prompt prompt;
-    for (const QVariant &entry : std::as_const(m_segPoints)) {
-        const QVariantMap map = entry.toMap();
-        prompt.points.append(QPointF(map.value(QStringLiteral("x")).toDouble() * m_segFrame.width(),
-                                     map.value(QStringLiteral("y")).toDouble() * m_segFrame.height()));
-        prompt.labels.append(map.value(QStringLiteral("include")).toBool() ? 1 : 0);
+    for (const drift::SegmentPoint &p : std::as_const(m_segPoints)) {
+        prompt.points.append(QPointF(p.x * m_segFrame.width(), p.y * m_segFrame.height()));
+        prompt.labels.append(p.include ? 1 : 0);
     }
 
     const drift::Sam2Embedding embedding = m_segEmbedding;
@@ -492,10 +487,8 @@ int SegmentationController::pointIndexAt(double nx, double ny, double tolPx, dou
 {
     QList<QPointF> points;
     points.reserve(m_segPoints.size());
-    for (const QVariant &v : m_segPoints) {
-        const QVariantMap p = v.toMap();
-        points.append(QPointF(p.value(QStringLiteral("x")).toDouble(), p.value(QStringLiteral("y")).toDouble()));
-    }
+    for (const drift::SegmentPoint &p : m_segPoints)
+        points.append(QPointF(p.x, p.y));
     return drift::segplan::nearestPointIndex(points, nx, ny, tolPx, frameW, frameH);
 }
 
@@ -532,7 +525,7 @@ void SegmentationController::openSegmentationForTemplate(int trackIndex, int cli
     emit openWindowRequested(trackIndex, clipIndex, startSeconds, durationSeconds);
 }
 
-void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QVariantList &points,
+void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QList<drift::SegmentPoint> &points,
                                 const QString &outputMode, const QString &backend,
                                 const QString &quality)
 {
@@ -683,9 +676,8 @@ QString runSam2Job(const Sam2Job &job, const std::function<bool()> &isCancelled,
     }
 
     drift::MatteWriter writer;
-    QString error;
-    if (!writer.open(job.mattePath, size, job.fps, 1, &error))
-        return error;
+    if (const auto opened = writer.open(job.mattePath, size, job.fps, 1); !opened)
+        return opened.error();
     const auto fail = [&](const QString &message) {
         writer.abort();
         return message;
@@ -711,8 +703,8 @@ QString runSam2Job(const Sam2Job &job, const std::function<bool()> &isCancelled,
                 *cancelled = true;
                 return {};
             }
-            if (!writer.writeFrame(keptFrame(i), &error))
-                return error;
+            if (const auto written = writer.writeFrame(keptFrame(i)); !written)
+                return written.error();
         }
         return {};
     };
@@ -727,10 +719,13 @@ QString runSam2Job(const Sam2Job &job, const std::function<bool()> &isCancelled,
             return fail({});
         }
         QImage mask(spillPath(i));
-        if (mask.isNull() || !writer.writeFrame(mask.convertToFormat(QImage::Format_Grayscale8), &error))
-            return fail(error.isEmpty() ? QCoreApplication::translate("SegmentationController",
-                                                                      "Could not create a cutout file")
-                                        : error);
+        Expected<> written = std::unexpected(QString());
+        if (!mask.isNull())
+            written = writer.writeFrame(mask.convertToFormat(QImage::Format_Grayscale8));
+        if (!written)
+            return fail(written.error().isEmpty() ? QCoreApplication::translate("SegmentationController",
+                                                                                "Could not create a cutout file")
+                                                  : written.error());
     }
 
     // A forward pass needs its own track — the reverse one has remembered frames from the other
@@ -750,8 +745,8 @@ QString runSam2Job(const Sam2Job &job, const std::function<bool()> &isCancelled,
             tick();
         }
     }
-    if (!writer.writeFrame(promptMask, &error))
-        return fail(error);
+    if (const auto written = writer.writeFrame(promptMask); !written)
+        return fail(written.error());
 
     for (int i = job.promptIndex + 1; i <= job.range.last; ++i) {
         if (isCancelled()) {
@@ -769,22 +764,22 @@ QString runSam2Job(const Sam2Job &job, const std::function<bool()> &isCancelled,
             return fail(stepped.error);
         if (stepped.occluded)
             ++*occluded;
-        if (!writer.writeFrame(stepped.mask, &error))
-            return fail(error);
+        if (const auto written = writer.writeFrame(stepped.mask); !written)
+            return fail(written.error());
         tick();
     }
 
     result = writeKept(job.range.last + 1, job.total);
     if (*cancelled || !result.isEmpty())
         return fail(result);
-    if (!writer.finish(&error))
-        return fail(error);
+    if (const auto finished = writer.finish(); !finished)
+        return fail(finished.error());
     return {};
 }
 
 } // namespace
 
-void SegmentationController::startCutout(int trackIndex, int clipIndex, const QVariantList &points,
+void SegmentationController::startCutout(int trackIndex, int clipIndex, const QList<drift::SegmentPoint> &points,
                                          drift::TimeUs promptSourceUs, const QString &direction,
                                          const QString &outputMode, const QString &backend,
                                          const QString &quality, const QString &targetAdjustmentId)
@@ -845,11 +840,9 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
     // Kept normalized: the decoded frame size depends on the project canvas, and the prompt has
     // to be scaled to whatever each frame actually comes back as.
     drift::Sam2Prompt normalized;
-    for (const QVariant &entry : points) {
-        const QVariantMap map = entry.toMap();
-        normalized.points.append(QPointF(map.value(QStringLiteral("x")).toDouble(),
-                                         map.value(QStringLiteral("y")).toDouble()));
-        normalized.labels.append(map.value(QStringLiteral("include"), true).toBool() ? 1 : 0);
+    for (const drift::SegmentPoint &p : points) {
+        normalized.points.append(QPointF(p.x, p.y));
+        normalized.labels.append(p.include ? 1 : 0);
     }
 
     // Same reason as the export and subtitle jobs: playback would drive the decode pool from a
@@ -960,7 +953,7 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
         }
 
         if (still) {
-            QString stillPath = drift::newMattePath();
+            QString stillPath = drift::storage::newFile(drift::storage::Location::Mattes, {}, QStringLiteral(".mp4"));
             if (stillPath.isEmpty()) {
                 finish(false, tr("Could not create a cutout file"), {});
                 return;
@@ -977,7 +970,6 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
                 return;
             }
             QImage matte;
-            QString error;
             if (rvm) {
                 std::unique_ptr<drift::RvmMatter::Track> track =
                     drift::RvmMatter::instance().newTrack(rvmQuality);
@@ -1018,7 +1010,7 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
             return;
         }
 
-        job.mattePath = drift::newMattePath();
+        job.mattePath = drift::storage::newFile(drift::storage::Location::Mattes, {}, QStringLiteral(".mp4"));
         if (job.mattePath.isEmpty()) {
             finish(false, tr("Could not create a cutout file"), {});
             return;
@@ -1061,7 +1053,7 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
         // to the matte, except for a template cutout, which only ever consumes the coverage map —
         // writing one there would encode a whole clip for a file nothing reads.
         const bool wantFgr = mode != QLatin1String("template");
-        const QString fgrPath = wantFgr ? drift::newMattePath() : QString();
+        const QString fgrPath = wantFgr ? drift::storage::newFile(drift::storage::Location::Mattes, {}, QStringLiteral(".mp4")) : QString();
         if (wantFgr && fgrPath.isEmpty()) {
             finish(false, tr("Could not create a cutout file"), {});
             return;
@@ -1077,7 +1069,6 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
             finish(false, drift::RvmMatter::instance().lastError(), {});
             return;
         }
-        QString error;
 
         // Both sidecars are aborted together: a foreground with no matte is unusable, and a
         // half-written pair must not look like a finished cutout.
@@ -1104,16 +1095,18 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
             }
 
             if (!writerOpen) {
-                if (!writer.open(mattePath, frame.size(), fps, 1, &error)) {
-                    finish(false, error, {});
+                if (const auto opened = writer.open(mattePath, frame.size(), fps, 1); !opened) {
+                    finish(false, opened.error(), {});
                     return;
                 }
-                if (wantFgr
-                    && !fgrWriter.open(fgrPath, frame.size(), fps, 1, &error,
-                                       drift::MatteWriter::Mode::Colour)) {
-                    writer.abort();
-                    finish(false, error, {});
-                    return;
+                if (wantFgr) {
+                    if (const auto fgrOpened = fgrWriter.open(fgrPath, frame.size(), fps, 1,
+                                                              drift::MatteWriter::Mode::Colour);
+                        !fgrOpened) {
+                        writer.abort();
+                        finish(false, fgrOpened.error(), {});
+                        return;
+                    }
                 }
                 writerOpen = true;
             }
@@ -1126,15 +1119,17 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
                 finish(false, result.error, {});
                 return;
             }
-            if (wantFgr && !fgrWriter.writeFrame(result.foreground, &error)) {
-                abortAll();
-                finish(false, error, {});
-                return;
+            if (wantFgr) {
+                if (const auto fgrWritten = fgrWriter.writeFrame(result.foreground); !fgrWritten) {
+                    abortAll();
+                    finish(false, fgrWritten.error(), {});
+                    return;
+                }
             }
 
-            if (!writer.writeFrame(result.alpha, &error)) {
+            if (const auto written = writer.writeFrame(result.alpha); !written) {
                 abortAll();
-                finish(false, error, {});
+                finish(false, written.error(), {});
                 return;
             }
 
@@ -1142,9 +1137,12 @@ void SegmentationController::startCutout(int trackIndex, int clipIndex, const QV
                         tr("Processing frame %1 of %2…").arg(i + 1).arg(totalFrames));
         }
 
-        if (!writer.finish(&error) || (wantFgr && !fgrWriter.finish(&error))) {
+        auto finished = writer.finish();
+        if (finished && wantFgr)
+            finished = fgrWriter.finish();
+        if (!finished) {
             abortAll();
-            finish(false, error, {});
+            finish(false, finished.error(), {});
             return;
         }
 
@@ -1193,6 +1191,7 @@ void SegmentationController::finalizeSegmentation(const QString &clipId, const Q
                                          const QString &matteFgrPath,
                                          drift::TimeUs matteSrcOffsetUs, const QString &outputMode)
 {
+    Q_UNUSED(outputMode);
     int trackIndex = -1;
     int clipIndex = -1;
     for (int t = 0; t < m_app->m_project.tracks().size() && trackIndex < 0; ++t) {

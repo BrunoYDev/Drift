@@ -9,6 +9,11 @@ SettingsPage {
 
     readonly property var previewQualities: ["full", "half", "quarter", "eighth", "auto"]
 
+    // The project setter takes the whole background, so each change starts from the current one.
+    function setBackgroundFields(fields) {
+        EditorState.projectFile.setBackground(Object.assign({}, EditorState.projectFile.background, fields))
+    }
+
     SettingsGroupHeader {
         text: qsTr("Guides")
         query: page.query
@@ -44,7 +49,7 @@ SettingsPage {
                 model: EditorState.guideSets
 
                 ThemedCheckBox {
-                    required property var modelData
+                    required property guideSetView modelData
                     width: parent.width
                     text: modelData.name
                     checked: modelData.active
@@ -82,7 +87,7 @@ SettingsPage {
                 }
                 return 0
             }
-            onActivated: EditorState.projectFile.setBackground({ kind: model[currentIndex].id })
+            onActivated: page.setBackgroundFields({ kind: model[currentIndex].id })
         }
     }
 
@@ -96,7 +101,7 @@ SettingsPage {
 
         ColorSwatchField {
             hex: EditorState.projectFile.background.color || "#ff000000"
-            onEdited: value => EditorState.projectFile.setBackground({ kind: "color", color: value })
+            onEdited: value => page.setBackgroundFields({ kind: "color", color: value })
         }
     }
 
@@ -119,7 +124,32 @@ SettingsPage {
             value: EditorState.projectFile.background.blurStrength || 20
             onPressedChanged: {
                 if (!pressed)
-                    EditorState.projectFile.setBackground({ kind: "blur", blurStrength: value })
+                    page.setBackgroundFields({ kind: "blur", blurStrength: value })
+            }
+        }
+    }
+
+    SettingsRow {
+        id: blurScaleRow
+        title: qsTr("Blur scale")
+        description: qsTr("How far the blurred background is zoomed in.")
+        searchId: "preview-blur-scale"
+        keywords: "fill blur background size zoom"
+        stacked: true
+        available: EditorState.projectFile.background.kind === "blur"
+        query: page.query
+
+        ThemedSlider {
+            width: parent.width
+            label: blurScaleRow.title
+            from: 100
+            to: 400
+            stepSize: 1
+            valueFormatter: function (v) { return Math.round(v) + "%" }
+            value: EditorState.projectFile.background.blurScalePercent
+            onPressedChanged: {
+                if (!pressed)
+                    page.setBackgroundFields({ kind: "blur", blurScalePercent: Math.round(value) })
             }
         }
     }
@@ -159,7 +189,7 @@ SettingsPage {
                 id: decodeCombo
                 width: Theme.c.settingsRow.controlWidth
                 textRole: "label"
-                readonly property var modes: EditorState.playback.decodeModes
+                readonly property list<decodeModeOption> modes: EditorState.playback.decodeModes
                 readonly property var values: modes.map(function (m) { return m.id })
                 model: modes
                 currentIndex: Math.max(0, values.indexOf(EditorState.playback.decodeMode))
@@ -176,6 +206,45 @@ SettingsPage {
                 anchors.verticalCenter: parent.verticalCenter
                 mode: decodeCombo.modes[decodeCombo.currentIndex]
             }
+        }
+    }
+
+    SettingsGroupHeader {
+        text: qsTr("3D view")
+        query: page.query
+    }
+
+    SettingsRow {
+        title: qsTr("Fly look")
+        searchId: "preview-fly-look"
+        description: qsTr("How the mouse turns the view in fly mode. Mouse look locks the pointer; steering turns toward the pointer and suits touchpads.")
+        keywords: "fly mode mouse look pointer lock capture steer touchpad first person camera"
+        query: page.query
+
+        ThemedComboBox {
+            readonly property var ids: ["mouse", "steer"]
+            width: Theme.c.settingsRow.controlWidth
+            model: [qsTr("Mouse look (locked pointer)"), qsTr("Steer toward pointer")]
+            currentIndex: Math.max(0, ids.indexOf(EditorState.preview.flyLook))
+            onActivated: EditorState.preview.flyLook = ids[currentIndex]
+        }
+    }
+
+    SettingsRow {
+        title: qsTr("Recording smoothing")
+        searchId: "preview-record-smoothing"
+        description: qsTr("How much a recorded camera flight or clip motion is thinned into keyframes. Higher gives fewer, smoother keys.")
+        keywords: "record camera puppet keyframes simplify reduce tolerance virtual camera"
+        query: page.query
+
+        ThemedSlider {
+            width: Theme.c.settingsRow.controlWidth
+            label: qsTr("Smoothing")
+            from: 0
+            to: 1
+            value: EditorState.preview.recordSmoothing
+            valueFormatter: (v) => Math.round(v * 100) + "%"
+            onMoved: EditorState.preview.recordSmoothing = value
         }
     }
 

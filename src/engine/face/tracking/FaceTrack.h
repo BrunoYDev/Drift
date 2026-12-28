@@ -1,6 +1,7 @@
 #pragma once
 
 #include "engine/face/tracking/FaceLandmarker.h"
+#include "core/base/Expected.h"
 #include "core/base/Time.h"
 
 #include <QList>
@@ -25,6 +26,12 @@ struct FaceTrack
 {
     int fps = 0;
     TimeUs startSrcUs = 0; // source time of frame 0, for diagnostics
+    // Height / width of the frames the scan ran on, which is the space FaceAnchors normalizes
+    // lengths into (see applyFaceUniforms). Anything converting an anchor back to a per-axis
+    // measure needs it, and re-deriving it from the asset means reconstructing the display-matrix
+    // rotation and whichever file the clip actually decoded from. 0 in sidecars written before
+    // this was recorded; callers fall back to the host clip's own aspect there.
+    double frameAspect = 0.0;
     QList<FaceTrackFrame> frames;
 
     bool isEmpty() const { return frames.isEmpty(); }
@@ -68,8 +75,7 @@ void smoothFaceTrack(FaceTrack *track, int radius = 2);
 void applyFaceUniforms(QMap<QString, QVariant> *parameters,
                        const QList<FaceAnchors> &faceSlots);
 
-// <AppDataLocation>/facetracks, created on demand. Mirrors matteCacheDir().
-QString faceTrackCacheDir();
+// A fresh, unused path in Location::FaceTracks, created on demand.
 QString newFaceTrackPath();
 
 // Where a face-swap source photo's landmarks live: <AppDataLocation>/faceswapsources/<key>.json.
@@ -86,8 +92,8 @@ QString faceSwapSourcePath(const QString &photoPath);
 
 // Writes via a ".part" file and renames, so a cancelled or crashed bake never leaves a file that
 // looks complete.
-bool writeFaceTrack(const QString &path, const FaceTrack &track, QString *errorOut);
-bool readFaceTrack(const QString &path, FaceTrack *out, QString *errorOut);
+[[nodiscard]] Expected<> writeFaceTrack(const QString &path, const FaceTrack &track);
+[[nodiscard]] Expected<> readFaceTrack(const QString &path, FaceTrack *out);
 
 // Parsed once and kept, keyed by path and modification time. This is what the compositor calls on
 // every frame, so it must not touch the disk in the steady state. Null when the file is missing or

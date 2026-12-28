@@ -146,6 +146,7 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | categoryLime | #84cc16 | #84cc16 |
 | categoryOrange | #f97316 | #f97316 |
 | categoryIndigo | #6366f1 | #6366f1 |
+| categoryFuchsia | #d946ef | #d946ef |
 | nodeGridMinor | #12ffffff | #14000000 |
 | nodeGridMajor | #24ffffff | #28000000 |
 | controlsFieldWhite | #ffffffff | #ffffffff |
@@ -172,6 +173,8 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | timelineWaveformGuide | #26ffffff | #26ffffff |
 | timelineWaveformLive | #d9ffffff | #d9ffffff |
 | timelineHeaderBackground | #00000000 | #00000000 |
+| surfaceLearnFill | #26F8B81C | #26F8B81C |
+| surfaceLearnArmed | #59F8B81C | #59F8B81C |
 | timelineRecordWash | #14e91616 | #0de91616 |
 | timelineRecordPausedWash | #1aebb308 | #12ebb308 |
 | timelineZoneMutedRed | #4a2c2c | #f1d4d1 |
@@ -583,7 +586,45 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | denoiseWindow | background | $semantic.surface.app | $semantic.surface.app |
 | restoreWindow | background | $semantic.surface.app | $semantic.surface.app |
 | segmentationWindow | background | $semantic.surface.app | $semantic.surface.app |
+| mediaRepair | mapBackground | $semantic.surface.panel | $semantic.surface.panel |
+| mediaRepair | kindBox | $palette.clipVideoOverview | $palette.clipVideoOverview |
+| mediaRepair | kindKeyframe | $palette.categoryBlue | $palette.categoryBlue |
+| mediaRepair | kindPFrame | $palette.clipEffect | $palette.clipEffect |
+| mediaRepair | kindBFrame | $palette.rampSky | $palette.rampSky |
+| mediaRepair | kindAudio | $semantic.clip.audio | $semantic.clip.audio |
+| mediaRepair | kindOtherMedia | $semantic.clip.composite | $semantic.clip.composite |
+| mediaRepair | kindRecoveredKeyframe | $palette.categoryEmerald | $palette.categoryEmerald |
+| mediaRepair | kindRecoveredFrame | $palette.clipProxy | $palette.clipProxy |
+| mediaRepair | kindGap | $semantic.panel.muted | $semantic.panel.muted |
+| mediaRepair | kindTruncated | $palette.timelineZoneMutedRed | $palette.timelineZoneMutedRed |
+| mediaRepair | kindUnmapped | $semantic.panel.border | $semantic.panel.border |
+| mediaRepair | healthConcealed | $semantic.warning | $semantic.warning |
+| mediaRepair | healthError | $semantic.destructive | $semantic.destructive |
+| mediaRepair | flagPartial | $semantic.warning | $semantic.warning |
+| mediaRepair | flagPastEof | $semantic.destructive | $semantic.destructive |
+| mediaRepair | hover | $semantic.foreground | $semantic.foreground |
+| mediaRepair | selection | $semantic.primary | $semantic.primary |
+| mediaRepair | verdictHealthy | $semantic.constructive | $semantic.constructive |
+| mediaRepair | verdictDamaged | $semantic.warning | $semantic.warning |
+| mediaRepair | verdictUnrecoverable | $semantic.destructive | $semantic.destructive |
+| mediaRepair | verdictPending | $semantic.mutedForeground | $semantic.mutedForeground |
+| mediaRepair | damagedBadge | $semantic.destructive | $semantic.destructive |
+| mediaRepair | damagedBadgeForeground | $semantic.onMedia | $semantic.onMedia |
+| mediaRepair | badgeRadius | $metrics.radius.pill | $metrics.radius.pill |
+| mediaRepair | rowHover | $semantic.popoverHover | $semantic.popoverHover |
+| mediaRepair | rowSelected | $semantic.panel.accent | $semantic.panel.accent |
+| mediaRepair | rowSelectedBorder | $semantic.primary | $semantic.primary |
+| mediaRepair | rowRadius | $metrics.radius.sm | $metrics.radius.sm |
+| mediaRepair | cardBackground | $semantic.panel.muted | $semantic.panel.muted |
+| mediaRepair | cardBorder | $semantic.panel.border | $semantic.panel.border |
+| mediaRepair | cardBorderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| mediaRepair | cardRadius | $metrics.radius.md | $metrics.radius.md |
+| mediaRepair | frameBackground | $semantic.surface.app | $semantic.surface.app |
+| mediaRepair | windowBackground | $semantic.surface.app | $semantic.surface.app |
+| mediaRepair | error | $semantic.destructive | $semantic.destructive |
+| mediaRepair | success | $semantic.constructive | $semantic.constructive |
 | toolWindow | background | $semantic.surface.app | $semantic.surface.app |
+| voiceIsolationWindow | background | $semantic.surface.app | $semantic.surface.app |
 | easingPicker | background | $semantic.surface.panel | $semantic.surface.panel |
 | easingPicker | border | $semantic.panel.border | $semantic.panel.border |
 | easingPicker | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
@@ -691,11 +732,32 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | settingsGroupHeader | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | settingsGroupHeader | divider | $semantic.panel.border | $semantic.panel.border |
 | settingsGroupHeader | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| surfaceLearn | border | $semantic.primary | $semantic.primary |
+| surfaceLearn | fill | $palette.surfaceLearnFill | $palette.surfaceLearnFill |
+| surfaceLearn | armedFill | $palette.surfaceLearnArmed | $palette.surfaceLearnArmed |
+| surfaceLearn | borderWidth | 2 | 2 |
+| surfaceLearn | radius | $metrics.radius.sm | $metrics.radius.sm |
 | settingsRow | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
 | settingsRow | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | settingsRow | divider | $semantic.panel.border | $semantic.panel.border |
 | settingsRow | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
 | settingsRow | controlWidth | 220 | 220 |
+| controllerTest | background | $semantic.panel.accent | $semantic.panel.accent |
+| controllerTest | border | $semantic.panel.border | $semantic.panel.border |
+| controllerTest | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| controllerTest | marker | $semantic.primary | $semantic.primary |
+| controllerTest | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
+| phoneRemote | padBackground | $semantic.panel.secondary.background | $semantic.panel.secondary.background |
+| phoneRemote | padBorder | $semantic.panel.border | $semantic.panel.border |
+| phoneRemote | padRadius | $metrics.radius.md | $metrics.radius.md |
+| phoneRemote | wheelBackground | $semantic.panel.secondary.background | $semantic.panel.secondary.background |
+| phoneRemote | wheelBorder | $semantic.panel.border | $semantic.panel.border |
+| phoneRemote | wheelTick | $semantic.mutedForeground | $semantic.mutedForeground |
+| phoneRemote | wheelThumb | $semantic.primary | $semantic.primary |
+| phoneRemote | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| phonePairing | qrBackground | #ffffff | #ffffff |
+| phonePairing | qrModule | #000000 | #000000 |
+| phonePairing | qrSize | 200 | 200 |
 | settingsCloudProvidersSection | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | settingsCloudProvidersSection | divider | $semantic.panel.border | $semantic.panel.border |
 | settingsCloudProvidersSection | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
@@ -932,6 +994,19 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | panelSplitHandle | backgroundHover | $semantic.panel.border | $semantic.panel.border |
 | panelSplitHandle | gripRadius | 1 | 1 |
 | panelSplitHandle | grip | $semantic.panel.border | $semantic.panel.border |
+| storageUsageView | track | $semantic.panel.muted | $semantic.panel.muted |
+| storageUsageView | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
+| storageUsageView | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| storageUsageView | thumbnails | $palette.categoryBlue | $palette.categoryBlue |
+| storageUsageView | renderCache | $palette.categoryViolet | $palette.categoryViolet |
+| storageUsageView | reversed | $palette.categoryCyan | $palette.categoryCyan |
+| storageUsageView | otherCache | $palette.categoryIndigo | $palette.categoryIndigo |
+| storageUsageView | addons | $palette.categoryAmber | $palette.categoryAmber |
+| storageUsageView | unusedProjects | $palette.categoryRed | $palette.categoryRed |
+| storageUsageView | projectData | $palette.categoryEmerald | $palette.categoryEmerald |
+| storageUsageView | otherData | $semantic.mutedForeground | $semantic.mutedForeground |
+| storageUsageView | rowHover | $semantic.panel.accent | $semantic.panel.accent |
+| storageUsageView | rowRadius | $metrics.radius.md | $metrics.radius.md |
 | circularProgress | track | $semantic.panel.muted | $semantic.panel.muted |
 | circularProgress | progress | $semantic.primary | $semantic.primary |
 | imageViewer | canvas | $semantic.panel.muted | $semantic.panel.muted |
@@ -1186,6 +1261,12 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | bakesDialogRow | backgroundHover | $semantic.panel.muted | $semantic.panel.muted |
 | bakesDialogRow | divider | $semantic.panel.border | $semantic.panel.border |
 | bakesDialogRow | radius | $metrics.radius.sm | $metrics.radius.sm |
+| renderQueueRow | backgroundHover | $semantic.panel.muted | $semantic.panel.muted |
+| renderQueueRow | divider | $semantic.panel.border | $semantic.panel.border |
+| renderQueueRow | radius | $metrics.radius.sm | $metrics.radius.sm |
+| renderQueueRow | done | $semantic.constructive | $semantic.constructive |
+| renderQueueRow | failed | $semantic.destructive | $semantic.destructive |
+| renderQueueRow | held | $semantic.warning | $semantic.warning |
 | timelineBakeStrip | fresh | $semantic.constructive | $semantic.constructive |
 | timelineBakeStrip | stale | $semantic.warning | $semantic.warning |
 | timelineBakeStrip | staleHatch | $semantic.scrim | $semantic.scrim |
@@ -1324,6 +1405,9 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | timelinePlayheadHead | background | $semantic.primary | $semantic.primary |
 | timelinePlayheadHead | radius | 2 | 2 |
 | timelinePlayheadLine | foreground | $semantic.primary | $semantic.primary |
+| timelinePlayheadTimecode | background | $semantic.primary | $semantic.primary |
+| timelinePlayheadTimecode | foreground | $semantic.primaryForeground | $semantic.primaryForeground |
+| timelinePlayheadTimecode | radius | $metrics.radius.xs | $metrics.radius.xs |
 | timelinePlayheadTip | background | $semantic.primary | $semantic.primary |
 | timelineRulerTick | tick | $semantic.mutedForeground | $semantic.mutedForeground |
 | timelineRulerTick | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
@@ -1403,6 +1487,7 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | timelineTrimGrip | radius | 1.5 | 1.5 |
 | timelineTrimGrip | foreground | $semantic.onMedia | $semantic.onMedia |
 | timelineTrimGrip | foregroundOpacity | 0.9 | 0.9 |
+| timelineVolumeLine | line | $semantic.onMedia | $semantic.onMedia |
 | timelineTrimHandle | radius | $metrics.radius.xs | $metrics.radius.xs |
 | timelineTrimHandle | background | $semantic.primary | $semantic.primary |
 | timelineTrimHandle | loopBackground | $palette.categoryCyan | $palette.categoryCyan |
@@ -1879,6 +1964,16 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | model3DInspector | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
 | model3DInspector | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | model3DInspector | iconWarning | $semantic.warning | $semantic.warning |
+| binAssetPicker | background | $semantic.surface.panel | $semantic.surface.panel |
+| binAssetPicker | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| binAssetPicker | border | $semantic.panel.border | $semantic.panel.border |
+| binAssetPicker | radius | $metrics.radius.md | $metrics.radius.md |
+| binAssetPicker | rowRadius | $metrics.radius.sm | $metrics.radius.sm |
+| binAssetPicker | rowHover | $semantic.panel.muted | $semantic.panel.muted |
+| binAssetPicker | rowSelected | $semantic.panel.accent | $semantic.panel.accent |
+| binAssetPicker | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
+| binAssetPicker | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| binAssetPicker | warning | $semantic.warning | $semantic.warning |
 | paintEditor | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | pdfInspector | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | proceduralInspector | iconError | $semantic.destructive | $semantic.destructive |
@@ -1985,6 +2080,22 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | subtitleCueCard | foregroundBase | $semantic.foreground | $semantic.foreground |
 | subtitleCueCard | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | subtitleCueCard | radius | $metrics.radius.md | $metrics.radius.md |
+| subtitleWordChip | backgroundHover | $semantic.panel.accent | $semantic.panel.accent |
+| subtitleWordChip | backgroundSelected | $semantic.panel.accent | $semantic.panel.accent |
+| subtitleWordChip | border | $semantic.panel.border | $semantic.panel.border |
+| subtitleWordChip | borderSelected | $semantic.primary | $semantic.primary |
+| subtitleWordChip | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| subtitleWordChip | dot | $semantic.primary | $semantic.primary |
+| subtitleWordChip | foreground | $semantic.foreground | $semantic.foreground |
+| subtitleWordChip | foregroundHidden | $semantic.mutedForeground | $semantic.mutedForeground |
+| subtitleWordChip | radius | $metrics.radius.sm | $metrics.radius.sm |
+| subtitleWordPopover | background | $semantic.surface.panel | $semantic.surface.panel |
+| subtitleWordPopover | border | $semantic.panel.border | $semantic.panel.border |
+| subtitleWordPopover | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| subtitleWordPopover | emojiHover | $semantic.panel.accent | $semantic.panel.accent |
+| subtitleWordPopover | foreground | $semantic.foreground | $semantic.foreground |
+| subtitleWordPopover | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| subtitleWordPopover | radius | $metrics.radius.md | $metrics.radius.md |
 | subtitleCueEmptyState | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | subtitleCueEmptyState | icon | $semantic.mutedForeground | $semantic.mutedForeground |
 | subtitleEditorHeader | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
@@ -2022,7 +2133,12 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | textInspectorFontSection | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | textInspectorLookSection | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
 | textInspectorLookSection | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| savedTextStyleDialog | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | textInspectorPresetSection | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| textInspectorRolesSection | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| textInspectorSolidSection | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
+| textInspectorSolidSection | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| textInspectorSolidSection | warning | $semantic.warning | $semantic.warning |
 | textInspectorSpacingSection | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | textLookPicker | background | $semantic.panel.accent | $semantic.panel.accent |
 | textLookPicker | borderFocus | $semantic.primary | $semantic.primary |
@@ -2061,6 +2177,13 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | textStylePackThumb | borderWidthFocus | $metrics.borderWidthFocus | $metrics.borderWidthFocus |
 | textStylePackThumb | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
 | textStylePackThumb | radius | $metrics.radius.sm | $metrics.radius.sm |
+| titleTemplateCard | background | $semantic.preview.textStyleBackground | $semantic.preview.textStyleBackground |
+| titleTemplateCard | border | $semantic.preview.textStyleBorder | $semantic.preview.textStyleBorder |
+| titleTemplateCard | borderHover | $semantic.panel.muted | $semantic.panel.muted |
+| titleTemplateCard | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| titleTemplateCard | foregroundHover | $semantic.panel.foreground | $semantic.panel.foreground |
+| titleTemplateCard | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| titleTemplateCard | radius | $metrics.radius.sm | $metrics.radius.sm |
 | transformInspector | accent | $semantic.clip.transform | $semantic.clip.transform |
 | transformInspector | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
 | transformInspector | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
@@ -2123,6 +2246,14 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | depthEffectLightKnob | borderWidth | 2 | 2 |
 | depthEffectLightKnob | foreground | $semantic.preview.lightKnobForeground | $semantic.preview.lightKnobForeground |
 | depthEffectOverlay | light | $semantic.onMedia | $semantic.onMedia |
+| cameraFocusPlane | handle | $semantic.onMedia | $semantic.onMedia |
+| cameraFocusPlane | handleBorder | $semantic.primaryForeground | $semantic.primaryForeground |
+| cameraFocusPlane | handleBorderHover | $semantic.primary | $semantic.primary |
+| cameraFocusPlane | handleBorderWidth | 2 | 2 |
+| cameraFocusPlane | handleSize | 14 | 14 |
+| cameraFocusPlane | stroke | $semantic.onMedia | $semantic.onMedia |
+| cameraFocusPlane | strokeOpacity | 0.85 | 0.85 |
+| cameraFocusPlane | strokeWidth | 1.5 | 1.5 |
 | depthLight3dAimRing | border | $semantic.onMedia | $semantic.onMedia |
 | depthLight3dAimRing | borderHover | $semantic.primary | $semantic.primary |
 | depthLight3dAimRing | borderWidth | 2 | 2 |
@@ -2489,6 +2620,11 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | assetsPanel | fallbackForeground | $semantic.foreground | $semantic.foreground |
 | assetsPanel | fallbackSelection | $semantic.primary | $semantic.primary |
 | assetsPanel | fallbackSelectionForeground | $semantic.primaryForeground | $semantic.primaryForeground |
+| captureBar | background | $semantic.surface.panel | $semantic.surface.panel |
+| captureBar | border | $semantic.panel.border | $semantic.panel.border |
+| captureBar | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| captureBar | text | $semantic.foreground | $semantic.foreground |
+| captureBar | indicator | $semantic.destructive | $semantic.destructive |
 | assetsPanelDropOverlay | accent | $semantic.primary | $semantic.primary |
 | assetsPanelDropOverlay | borderWidth | $metrics.borderWidthFocus | $metrics.borderWidthFocus |
 | assetsPanelDropOverlay | radius | $metrics.radius.md | $metrics.radius.md |
@@ -2667,6 +2803,26 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | extrasStore | tileForeground | $semantic.foreground | $semantic.foreground |
 | extrasStore | tileForegroundOnAccent | $semantic.onMedia | $semantic.onMedia |
 | extrasStore | tileRadius | $metrics.radius.md | $metrics.radius.md |
+| interchange | background | $semantic.surface.app | $semantic.surface.app |
+| interchange | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| interchange | chipBackground | $semantic.panel.accent | $semantic.panel.accent |
+| interchange | chipForeground | $semantic.mutedForeground | $semantic.mutedForeground |
+| interchange | chipRadius | $metrics.radius.pill | $metrics.radius.pill |
+| interchange | foreground | $semantic.foreground | $semantic.foreground |
+| interchange | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| interchange | groupHeaderHover | $semantic.popoverHover | $semantic.popoverHover |
+| interchange | itemHover | $semantic.popoverHover | $semantic.popoverHover |
+| interchange | itemSelected | $semantic.panel.accent | $semantic.panel.accent |
+| interchange | missingAssets | $semantic.warning | $semantic.warning |
+| interchange | panelBackground | $semantic.surface.panel | $semantic.surface.panel |
+| interchange | panelBorder | $semantic.panel.border | $semantic.panel.border |
+| interchange | radius | $metrics.radius.md | $metrics.radius.md |
+| interchange | severityDegraded | $semantic.primary | $semantic.primary |
+| interchange | severityDropped | $semantic.warning | $semantic.warning |
+| interchange | severityError | $semantic.destructive | $semantic.destructive |
+| interchange | severityInfo | $semantic.mutedForeground | $semantic.mutedForeground |
+| interchange | success | $semantic.constructive | $semantic.constructive |
+| interchange | summaryBackground | $semantic.panel.accent | $semantic.panel.accent |
 | maskPresetCard | background | $semantic.panel.accent | $semantic.panel.accent |
 | maskPresetCard | backgroundHover | $semantic.popoverHover | $semantic.popoverHover |
 | maskPresetCard | border | $semantic.primary | $semantic.primary |
@@ -3264,6 +3420,14 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | portItem | image | $palette.categoryRed | $palette.categoryRed |
 | portItem | audio | $palette.categoryBlue | $palette.categoryBlue |
 | portItem | mod | $palette.categoryViolet | $palette.categoryViolet |
+| portItem | geometry | $palette.categoryEmerald | $palette.categoryEmerald |
+| portItem | points | $palette.categoryLime | $palette.categoryLime |
+| portItem | clones | $palette.categoryFuchsia | $palette.categoryFuchsia |
+| portItem | field | $palette.categoryIndigo | $palette.categoryIndigo |
+| portItem | material | $palette.categoryViolet | $palette.categoryViolet |
+| portItem | light | $semantic.foreground | $semantic.foreground |
+| portItem | environment | $palette.categoryBlue | $palette.categoryBlue |
+| portItem | camera | $palette.categoryRed | $palette.categoryRed |
 | portItem | other | $semantic.mutedForeground | $semantic.mutedForeground |
 | portItem | ringBorderWidth | $metrics.borderWidthFocus | $metrics.borderWidthFocus |
 | portItem | borderWidth | 1.5 | 1.5 |
@@ -3284,6 +3448,20 @@ Values are the document text. `$palette` and `$semantic` references are unresolv
 | nodeGraphEditor | controlsBorder | $semantic.panel.border | $semantic.panel.border |
 | nodeGraphEditor | foreground | $semantic.mutedForeground | $semantic.mutedForeground |
 | nodeGraphEditor | controlsBorderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| sceneGraphPanel | border | $semantic.panel.border | $semantic.panel.border |
+| sceneGraphPanel | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
+| sceneGraphPanel | background | $semantic.surface.panel | $semantic.surface.panel |
+| sceneGraphPanel | headerBackground | $semantic.panel.accent | $semantic.panel.accent |
+| sceneGraphPanel | foreground | $semantic.panel.foreground | $semantic.panel.foreground |
+| sceneGraphPanel | foregroundMuted | $semantic.mutedForeground | $semantic.mutedForeground |
+| sceneGraphPanel | rowBackground | $semantic.panel.accent | $semantic.panel.accent |
+| sceneGraphPanel | selection | $semantic.primary | $semantic.primary |
+| sceneGraphPanel | error | $semantic.destructive | $semantic.destructive |
+| sceneGraphPanel | warning | $semantic.warning | $semantic.warning |
+| sceneGraphPanel | bannerBackground | $semantic.panel.secondary.background | $semantic.panel.secondary.background |
+| sceneGraphPanel | bannerForeground | $semantic.panel.secondary.foreground | $semantic.panel.secondary.foreground |
+| sceneGraphPanel | codeBackground | $semantic.surface.app | $semantic.surface.app |
+| sceneGraphPanel | radius | $metrics.radius.md | $metrics.radius.md |
 | forgePanel | border | $semantic.panel.border | $semantic.panel.border |
 | forgePanel | borderWidth | $metrics.borderWidth | $metrics.borderWidth |
 | forgePanel | headerBackground | $semantic.panel.accent | $semantic.panel.accent |

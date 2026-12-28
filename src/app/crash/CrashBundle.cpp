@@ -77,20 +77,15 @@ private:
 
 } // namespace
 
-bool writeTarZst(const QString &path, const QList<BundleItem> &items, QString *error)
+Expected<> writeTarZst(const QString &path, const QList<BundleItem> &items)
 {
     QFile out(path);
-    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        if (error)
-            *error = out.errorString();
-        return false;
-    }
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return std::unexpected(out.errorString());
     const auto fail = [&](const QString &message) {
-        if (error)
-            *error = message;
         out.close();
         QFile::remove(path);
-        return false;
+        return std::unexpected(message);
     };
 
     ZstdFile zst(out);
@@ -120,7 +115,7 @@ bool writeTarZst(const QString &path, const QList<BundleItem> &items, QString *e
     }
     if (!zst.write(QByteArray(1024, '\0')) || !zst.finish())
         return fail(out.errorString());
-    return true;
+    return {};
 }
 
 QString newestAppleReport(const QString &reportsDir, const QDateTime &since)
@@ -147,7 +142,7 @@ QList<BundleItem> bundleItems(const QString &crashDir, const QString &logDir, co
     QList<BundleItem> items;
     const auto addFile = [&items](const QString &name, const QString &path) {
         if (QFileInfo::exists(path))
-            items.append({name, path, {}});
+            items.append(BundleItem{name, path, {}});
     };
     if (!crashDir.isEmpty()) {
         addFile(QStringLiteral("crash.json"), crashDir + QStringLiteral("/crash.json"));

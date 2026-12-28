@@ -3,6 +3,7 @@
 #include "core/base/Time.h"
 #include "core/color/ColorSignalMetadata.h"
 #include "engine/color/FFmpegColorMetadata.h"
+#include "engine/media/FfmpegPtr.h"
 
 #include <QList>
 #include <QMetaType>
@@ -151,11 +152,6 @@ inline bool pixelFormatHasAlpha(AVPixelFormat fmt)
     return desc && (desc->flags & AV_PIX_FMT_FLAG_ALPHA);
 }
 
-inline void avFrameDeleter(AVFrame *f)
-{
-    av_frame_free(&f);
-}
-
 inline void populatePreviewFrameMetadata(PreviewVideoFrame &out,
                                          const AVFrame *src,
                                          const drift::ColorSignalMetadata &streamSignal = {})
@@ -188,7 +184,7 @@ inline PreviewVideoFrame makePreviewFrame(const AVFrame *src,
     AVFrame *clone = av_frame_clone(src);
     if (!clone)
         return out;
-    out.frame.reset(clone, avFrameDeleter);
+    out.frame.reset(clone, drift::AvFrameDeleter{});
     out.rotation = rotation;
     populatePreviewFrameMetadata(out, src, streamSignal);
     return out;
@@ -202,7 +198,7 @@ inline PreviewVideoFrame takePreviewFrame(AVFrame *owned,
     PreviewVideoFrame out;
     if (!owned)
         return out;
-    out.frame.reset(owned, avFrameDeleter);
+    out.frame.reset(owned, drift::AvFrameDeleter{});
     out.rotation = rotation;
     populatePreviewFrameMetadata(out, owned, streamSignal);
     return out;

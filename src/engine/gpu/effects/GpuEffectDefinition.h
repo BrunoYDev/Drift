@@ -45,7 +45,9 @@ inline bool isEngineBoundGpuUniform(const QString &name)
         || name == QLatin1String("u_clipMask") || name == QLatin1String("u_hasClipMask")
         || name == QLatin1String("u_meshAspect") || name == QLatin1String("u_prevOutput")
         || name == QLatin1String("u_sourceFps") || name == QLatin1String("u_sourcePhase")
-        || name == QLatin1String("u_sourceStep") || name == QLatin1String("u_projectFps")) {
+        || name == QLatin1String("u_sourceStep") || name == QLatin1String("u_projectFps")
+        || name == QLatin1String("u_contentRect") || name == QLatin1String("u_glyphIndex")
+        || name == QLatin1String("u_glyphCounts")) {
         return true;
     }
     // The depth map and its size, bound for "requires": "depth" packages.
@@ -66,8 +68,12 @@ inline bool isProceduralContractUniform(const QString &name)
         QStringLiteral("u_model"),       QStringLiteral("u_view"),        QStringLiteral("u_proj"),
         QStringLiteral("u_normalMatrix"), QStringLiteral("u_cameraPos"),  QStringLiteral("u_renderResolution"),
         QStringLiteral("u_lightCount"),  QStringLiteral("u_lightPos"),    QStringLiteral("u_lightDir"),
-        QStringLiteral("u_lightColor"),  QStringLiteral("u_lightParams")};
-    return names.contains(name);
+        QStringLiteral("u_lightColor"),  QStringLiteral("u_lightParams"),
+        QStringLiteral("u_invViewProj"), QStringLiteral("u_shadowPass"), QStringLiteral("u_shadowMap"),
+        QStringLiteral("u_shadowMatrix"), QStringLiteral("u_lightShadow"), QStringLiteral("u_driftEnvironment"),
+        QStringLiteral("u_driftLightColor"), QStringLiteral("u_driftLinear")};
+    // The Light clips of the timeline, see ProceduralIncludes::sceneLights().
+    return names.contains(name) || name.startsWith(QLatin1String("u_driftScene"));
 }
 
 // Names package JSON must not claim. Wider than the above: the per-frame face anchors travel to
@@ -163,6 +169,9 @@ struct GpuEffectDefinition
     // stack is bound beside the declared inputs. The package consumes the masks: the clip is no
     // longer cut out by them. See docs/gpu-effects.md.
     bool needsMask = false;
+    // "requires": "glyphIndex": the glyph prelude is compiled into every pass and, on a text clip,
+    // the per-glyph index raster is bound beside the declared inputs. Elsewhere u_glyphCounts.w is 0.
+    bool needsGlyphIndex = false;
     // "history": N source frames before the current one are kept for the clip and sampled with
     // historyFrame(age, uv). 0 for packages that do not look back. See docs/gpu-effects.md.
     int historyFrames = 0;
@@ -176,6 +185,11 @@ struct GpuEffectDefinition
     // the media holds) around the one shown, not project frames, and are read from decoded neighbours
     // instead of the history ring. `historyFrames` is then just the prelude switch.
     bool sourceUnits = false;
+    // "padding": f: the clip frame grows by f of its width and height on every side before this effect
+    // runs, transparent where the clip is not, so the effect can draw past the frame (a shadow). The
+    // layer is drawn at the larger size, so the extra reaches the canvas. u_contentRect says where the
+    // clip sits inside it. 0 for packages that stay inside the frame.
+    float padding = 0.f;
     // "previousOutput": true: u_prevOutput is this effect's own result from the previous project frame.
     bool needsPrevOutput = false;
     // Parameters bound beyond plain scalars, from the package's parameter list (declaration order).

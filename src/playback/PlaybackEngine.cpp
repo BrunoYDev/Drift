@@ -15,7 +15,6 @@
 #include "engine/encode/proxies/ReverseProxyCache.h"
 
 #include <QSettings>
-#include <QVariantMap>
 
 #ifdef Q_OS_ANDROID
 #include <QCoreApplication>
@@ -213,6 +212,7 @@ PlaybackEngine::PlaybackEngine(QObject *parent)
     if (const int size = settings.value(QStringLiteral("preview/proxySize")).toInt();
         isKnownProxySize(size))
         drift::ReverseProxyCache::previewProxyShortSide = size;
+    m_audioScrubbing = settings.value(QStringLiteral("preview/audioScrubbing"), false).toBool();
 
     m_compositor.setDropLateFrames(true);
     m_compositor.setAdaptiveQuality(isAutoQuality());
@@ -310,6 +310,8 @@ void PlaybackEngine::onAudioSinkRebuilt()
 {
     if (m_playing)
         m_playheadUs = m_clock.currentTimeUs();
+    // The rest of a running grain is counted in the old sink's samples.
+    m_scrubGrain.cancel();
     m_sampleRate = m_audio->sampleRate();
     m_mixer.resetClipAudioState();
     m_audioStreamGeneration.fetch_add(1, std::memory_order_release);
@@ -321,6 +323,8 @@ void PlaybackEngine::onAudioSinkRebuilt()
 
 void PlaybackEngine::setProject(drift::Project *project)
 {
+    m_scrubGrain.cancel();
+    m_scrubSinkStarted = false; // the next project may want another sample rate
     m_project = project;
     m_mixer.setProject(project);
     m_compositor.setProject(project);
@@ -413,12 +417,16 @@ void PlaybackEngine::setPlayheadUs(drift::TimeUs us)
         m_scrubSettleTimer.start();
     }
     requestStreams(m_playheadUs);
+    if (m_scrubbing)
+        scrubAudio();
 }
 
 void PlaybackEngine::beginScrub()
 {
     m_scrubbing = true;
     m_scrubSeeks = 0;
+    if (canScrubAudio())
+        startScrubSink();
 }
 
 void PlaybackEngine::endScrub()
@@ -430,6 +438,33 @@ void PlaybackEngine::endScrub()
     m_scrubSettleTimer.stop();
     if (!m_playing)
         requestStreams(m_playheadUs);
+}
+
+bool PlaybackEngine::canScrubAudio() const
+{
+    return audioScrubbing() && m_project && !m_playing && !m_voiceoverRecording;
+}
+
+// No audio focus on Android: a grain lasts well under a second, and asking for focus would pause the
+// user's music on every touch of the timeline.
+void PlaybackEngine::startScrubSink()
+{
+    m_scrubSinkStarted = true;
+    // m_sampleRate follows through onAudioSinkRebuilt() if this reopens the sink.
+    m_audio->setPreferredSampleRate(m_project->sampleRate());
+    m_audio->start();
+}
+
+void PlaybackEngine::scrubAudio()
+{
+    if (!canScrubAudio() || m_playheadUs >= m_project->durationUs())
+        return;
+    if (!m_scrubSinkStarted)
+        startScrubSink();
+    // Edits made while paused have not reached the mixer. Unchanged, this is a pointer comparison.
+    pushAudioSnapshot();
+    // Last: opening the sink cancels whatever was requested before it.
+    m_scrubGrain.request(m_playheadUs);
 }
 
 void PlaybackEngine::resyncAudioAt(drift::TimeUs us)
@@ -545,25 +580,19 @@ QString PlaybackEngine::decodeMode() const
     return m_decodeMode;
 }
 
-QVariantList PlaybackEngine::decodeModes() const
+QList<drift::DecodeModeOption> PlaybackEngine::decodeModes() const
 {
-    QVariantList modes;
-    auto append = [&modes](const QString &id, const QString &label, bool warn = false,
-                           const QString &note = {}) {
-        modes.append(QVariantMap{{QStringLiteral("id"), id},
-                                 {QStringLiteral("label"), label},
-                                 {QStringLiteral("warn"), warn},
-                                 {QStringLiteral("note"), note}});
-    };
-    append(QStringLiteral("auto"), tr("Auto"));
-    append(QStringLiteral("software"), tr("Software"));
+    QList<drift::DecodeModeOption> modes;
+    modes.append({.id = QStringLiteral("auto"), .label = tr("Auto"), .note = {}});
+    modes.append({.id = QStringLiteral("software"), .label = tr("Software"), .note = {}});
     // Only backends whose device opens here, so every listed choice is one that runs.
     for (const drift::hwaccel::Backend backend : drift::hwaccel::availableDecodeBackends()) {
         const drift::hwaccel::RenderMatchInfo match = drift::hwaccel::describeRenderMatch(backend);
         const bool warn = match.match == drift::hwaccel::RenderMatch::Mismatch;
-        append(kHwPrefix + drift::hwaccel::id(backend),
-               tr("Hardware (%1)").arg(QString::fromLatin1(drift::hwaccel::name(backend))), warn,
-               warn ? offGpuDecodeNote(backend, match) : QString());
+        modes.append({.id = kHwPrefix + drift::hwaccel::id(backend),
+                      .label = tr("Hardware (%1)").arg(QString::fromLatin1(drift::hwaccel::name(backend))),
+                      .warn = warn,
+                      .note = warn ? offGpuDecodeNote(backend, match) : QString()});
     }
     return modes;
 }
@@ -596,6 +625,16 @@ void PlaybackEngine::setProxySize(int shortSide)
     QSettings().setValue(QStringLiteral("preview/proxySize"), shortSide);
     emit proxySizeChanged();
     refreshFrame();
+}
+
+void PlaybackEngine::setAudioScrubbing(bool enabled)
+{
+    if (audioScrubbing() == enabled)
+        return;
+    m_audioScrubbing = enabled;
+    m_scrubGrain.cancel();
+    QSettings().setValue(QStringLiteral("preview/audioScrubbing"), enabled);
+    emit audioScrubbingChanged();
 }
 
 void PlaybackEngine::setDecodeMode(const QString &mode)
@@ -749,6 +788,7 @@ void PlaybackEngine::play()
     m_scrubbing = false;
     m_scrubSeeks = 0;
     m_scrubSettleTimer.stop();
+    m_scrubGrain.cancel();
 
     m_mixer.resetClipAudioState();
     m_audioStreamGeneration.fetch_add(1, std::memory_order_release);
@@ -1081,12 +1121,16 @@ FrameCompositor::RenderOptions PlaybackEngine::playbackRenderOptions(PreviewStre
     options.readAheadUs =
         m_playing ? drift::TimeUs(drift::tuning::readAheadMs.load(std::memory_order_relaxed)) * 1000 : 0;
 
+    // Several scenes per frame do not keep up with playback. The frame a pause asks for has them.
+    options.skipProceduralBlur = m_playing;
+
     // Never while playing: the editor is a paused-preview tool, and the rest pose would be wrong.
     if (!m_playing)
         options.textEdit = m_textEditDecor;
 
     options.allowProxies = true;
     options.deferAudioAnalysis = true;
+    options.deferEnvironmentMaps = true;
     options.editor = streamState.editorView;
     options.maskView = m_maskView;
     if (m_scopeConsumers > 0
@@ -1146,6 +1190,23 @@ int PlaybackEngine::fillAudio(float *buffer, int sampleCount)
     if (!buffer || sampleCount <= 0)
         return 0;
 
+    if (!m_playing && m_project && m_audioScrubbing.load(std::memory_order_relaxed)) {
+        // The clock and the sink anchor stay out of this: to them it is the same as paused silence.
+        // The channel's rate rather than m_sampleRate, which play() writes while this may run.
+        const int sampleRate = m_audio->sampleRate();
+        m_scrubGrain.render(buffer, sampleCount, sampleRate,
+                            [this, sampleRate](drift::TimeUs startUs, int frames, bool first, float *stereo) {
+                                if (first) {
+                                    // Clip state notices the jump itself and re-primes; a decoder
+                                    // would read a short one as ordinary playback.
+                                    ClipReaderPool::instance().resetAudioStreams();
+                                    m_grainMixed = true;
+                                }
+                                m_mixer.mix(startUs, frames, sampleRate, stereo);
+                            });
+        return sampleCount;
+    }
+
     if (!m_playing || !m_project) {
         std::memset(buffer, 0, static_cast<size_t>(sampleCount) * 2 * sizeof(float));
         return sampleCount;
@@ -1159,6 +1220,12 @@ int PlaybackEngine::fillAudio(float *buffer, int sampleCount)
     if (generation != m_anchoredGeneration) {
         m_anchoredGeneration = generation;
         m_sinkPlayedUsOffset = m_audio->deliveredUSecs();
+        // A grain still mixing while play() reset the mixer leaves its own position behind, and a
+        // decoder that close to the playhead would carry on from there, out of sync.
+        if (m_grainMixed) {
+            m_grainMixed = false;
+            m_mixer.resetClipAudioState();
+        }
     }
 
     // Mix at the produce position (audio we are generating into the buffer),
@@ -1195,7 +1262,9 @@ int PlaybackEngine::fillAudio(float *buffer, int sampleCount)
         m_stats.noteAudioMixLoad(double(PlaybackClock::nowNs() - mixStartNs) / blockNs);
     }
     m_clock.onAudioSamplesRendered(sampleCount);
-    const qint64 playedUs = qMax(qint64(0), m_audio->processedUSecs() - m_sinkPlayedUsOffset);
+    // Negative until the queue ahead of this stream has drained. Clamped to 0, every fill anchored
+    // the start position afresh, so the playhead ran on for one fill and then stalled (#543).
+    const qint64 playedUs = m_audio->processedUSecs() - m_sinkPlayedUsOffset;
     m_clock.syncPlaybackUs(static_cast<drift::TimeUs>(playedUs));
     return sampleCount;
 }

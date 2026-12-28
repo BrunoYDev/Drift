@@ -1,4 +1,5 @@
 #include "app/jobs/vision/DepthController.h"
+#include "core/storage/StorageManager.h"
 
 #include "app/editor/AppController.h"
 #include "app/mcp/McpDetail.h"
@@ -131,7 +132,7 @@ QString DepthController::estimate(int trackIndex, int clipIndex, bool highQualit
                              .arg(shortSide)
                              .arg(vda.variant() + QLatin1Char('/') + QString::number(kDepthSchema))
                              .toUtf8());
-            const QString dir = drift::depthCacheDir();
+            const QString dir = drift::storage::ensureDir(drift::storage::Location::Depth);
             if (dir.isEmpty())
                 return ctx.fail(QStringLiteral("io_error"), QObject::tr("No cache directory"));
             const QString sidecarPath = QDir(dir).filePath(
@@ -152,12 +153,18 @@ QString DepthController::estimate(int trackIndex, int clipIndex, bool highQualit
             std::unique_ptr<drift::VdaDepth::Pass> pass;
             pass = vda.newPass(shortSide, [&](drift::TimeUs ptsUs, const float *disparity) {
                 if (!writerOpen) {
-                    writerOpen = writer.open(sidecarPath, pass->size(), vda.variant(), &error);
-                    if (!writerOpen)
+                    const auto opened = writer.open(sidecarPath, pass->size(), vda.variant());
+                    if (!opened) {
+                        error = opened.error();
                         return false;
+                    }
+                    writerOpen = true;
                 }
                 ++written;
-                return writer.writeFrame(ptsUs, disparity, &error) && !ctx.cancelled();
+                const auto frameWritten = writer.writeFrame(ptsUs, disparity);
+                if (!frameWritten)
+                    error = frameWritten.error();
+                return frameWritten.has_value() && !ctx.cancelled();
             });
             if (!pass)
                 return ctx.fail(QStringLiteral("model_error"), vda.lastError());
@@ -191,7 +198,11 @@ QString DepthController::estimate(int trackIndex, int clipIndex, bool highQualit
                     notify();
                 }
             }
-            if (!pass->flush() || !writerOpen || !writer.finish(&error)) {
+            const bool flushed = pass->flush() && writerOpen;
+            const auto finished = flushed ? writer.finish() : Expected<>{};
+            if (!finished)
+                error = finished.error();
+            if (!flushed || !finished) {
                 if (ctx.cancelled())
                     return;
                 return ctx.fail(QStringLiteral("model_error"),
@@ -247,7 +258,7 @@ void DepthController::cancel(const QString &clipId)
     }
 }
 
-QVariantMap DepthController::job(const QString &clipId) const
+drift::DepthJob DepthController::job(const QString &clipId) const
 {
     const QJsonArray jobs = m_app->m_jobs->jobs();
     for (qsizetype i = jobs.size() - 1; i >= 0; --i) {
@@ -256,13 +267,12 @@ QVariantMap DepthController::job(const QString &clipId) const
             || job.value(QStringLiteral("target")).toString() != clipId) {
             continue;
         }
-        return {{QStringLiteral("active"), job.value(QStringLiteral("active")).toBool()},
-                {QStringLiteral("progress"), job.value(QStringLiteral("progress")).toDouble()},
-                {QStringLiteral("status"), job.value(QStringLiteral("status")).toString()},
-                {QStringLiteral("error"), job.value(QStringLiteral("error"))
-                                              .toObject()
-                                              .value(QStringLiteral("message"))
-                                              .toString()}};
+        return drift::DepthJob{
+            .active = job.value(QStringLiteral("active")).toBool(),
+            .progress = job.value(QStringLiteral("progress")).toDouble(),
+            .status = job.value(QStringLiteral("status")).toString(),
+            .error = job.value(QStringLiteral("error")).toObject().value(QStringLiteral("message")).toString(),
+        };
     }
     return {};
 }

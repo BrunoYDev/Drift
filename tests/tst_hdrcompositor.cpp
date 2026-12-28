@@ -1014,9 +1014,9 @@ void TestHdrCompositor::hdrPostCompositionPreviewVsFloatReadbackAndRejectSdrExpo
 
     // HDR projects must still reject an SDR/unsupported encoder.
     ExportSettings exportSettings = Exporter::defaultSettings();
-    QString exportErr;
-    QVERIFY(!Exporter::run(proj, exportSettings, dir.filePath(QStringLiteral("blocked.mp4")), &exportErr));
-    QVERIFY(!exportErr.isEmpty());
+    const auto rejected = Exporter::run(proj, exportSettings, dir.filePath(QStringLiteral("blocked.mp4")));
+    QVERIFY(!rejected);
+    QVERIFY(!rejected.error().isEmpty());
 
     GpuScene hdrScene;
     QVERIFY(compositor.buildSceneAt(0, {}, &hdrScene));

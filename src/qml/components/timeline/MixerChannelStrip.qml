@@ -18,6 +18,8 @@ Item {
     property bool isVideo: false
     property bool armPaused: false
     property real volume: 1.0
+    // Control-surface target for the fader while learn mode is on, e.g. "mixer.volume.1".
+    property string learnId: ""
     property real pan: 0.0
     property real levelL: 0
     property real levelR: 0
@@ -34,6 +36,9 @@ Item {
     signal panCommitted()
     signal panSet(real value)
 
+    // On a short timeline the fixed rows (name, toggles, pan, readout) leave the meter and fader
+    // no room (#539). The fader matters most, so the pan dial goes first, as in compact mixers.
+    readonly property bool compact: height < 280
     readonly property real curDb: mixer.linearToDb(volume)
     readonly property color fillColor: armed ? Theme.c.mixerChannelStrip.armedFill : Theme.c.mixerChannelStrip.fill
 
@@ -93,8 +98,10 @@ Item {
     MixerPanControl {
         id: panArea
         channel: strip
+        visible: !strip.compact
+        height: strip.compact ? 0 : implicitHeight
         anchors.top: toggleRow.bottom
-        anchors.topMargin: Theme.spacingSm
+        anchors.topMargin: strip.compact ? 0 : Theme.spacingSm
         anchors.left: parent.left
         anchors.right: parent.right
     }
@@ -130,6 +137,13 @@ Item {
         MixerFader {
             channel: strip
         }
+    }
+
+    SurfaceLearnArea {
+        anchors.fill: meterRow
+        targetId: strip.learnId
+        label: qsTr("%1 volume").arg(strip.name)
+        visible: strip.learnId !== "" && EditorState.surfaces.learnMode
     }
 
     MixerChannelDivider {

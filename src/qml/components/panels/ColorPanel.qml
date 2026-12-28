@@ -17,10 +17,8 @@ PanelFrame {
 
     readonly property bool hdrProject: { void EditorState.tracksRevision; return EditorState.projectFile.projectIsHdr() }
     readonly property var colorState: EditorState.color
-    readonly property var target: colorState.target
+    readonly property colorTarget target: colorState.target
     readonly property bool hasTarget: !!target.hasTarget
-    readonly property var params: target.params || ({})
-    readonly property var finishing: target.finishing || ([])
     readonly property var animatedKeys: target.animatedKeys || ([])
     property int tab: 0
     property var live: ({})
@@ -74,6 +72,21 @@ PanelFrame {
         { suffix: "Lum", label: qsTr("Luminance") }
     ]
     property int hslBand: 0
+    readonly property var qualifierSliders: [
+        { key: "qualifierHue", label: qsTr("Hue Centre"), from: 0, to: 360, def: 180, step: 1, decimals: 0, rainbow: true },
+        { key: "qualifierHueWidth", label: qsTr("Hue Width"), from: 0, to: 360, def: 360, step: 1, decimals: 0 },
+        { key: "qualifierHueSoft", label: qsTr("Hue Softness"), from: 0, to: 180, def: 30, step: 1, decimals: 0 },
+        { key: "qualifierSatLow", label: qsTr("Saturation Low"), from: 0, to: 1, def: 0, step: 0.01, decimals: 2 },
+        { key: "qualifierSatHigh", label: qsTr("Saturation High"), from: 0, to: 1, def: 1, step: 0.01, decimals: 2 },
+        { key: "qualifierSatSoft", label: qsTr("Saturation Softness"), from: 0, to: 1, def: 0.1, step: 0.01, decimals: 2 },
+        { key: "qualifierLumLow", label: qsTr("Luminance Low"), from: 0, to: 1, def: 0, step: 0.01, decimals: 2 },
+        { key: "qualifierLumHigh", label: qsTr("Luminance High"), from: 0, to: 1, def: 1, step: 0.01, decimals: 2 },
+        { key: "qualifierLumSoft", label: qsTr("Luminance Softness"), from: 0, to: 1, def: 0.1, step: 0.01, decimals: 2 }
+    ]
+    readonly property var qualifierSwitches: [
+        { key: "qualifierInvert", label: qsTr("Invert") },
+        { key: "qualifierShowMatte", label: qsTr("Show matte") }
+    ]
     readonly property var finishingNames: ({
         "film_grain": qsTr("Film Grain"),
         "bloom_glow": qsTr("Glow"),
@@ -97,6 +110,7 @@ PanelFrame {
     readonly property bool curvesAreModified: modifiedGroups.indexOf("Curves") >= 0
     readonly property bool hueCurvesAreModified: modifiedGroups.indexOf("Hue Curves") >= 0
     readonly property bool hslModified: modifiedGroups.indexOf("HSL") >= 0
+    readonly property bool qualifierModified: modifiedGroups.indexOf("Qualifier") >= 0
 
     function isAnimated(key) {
         return animatedKeys.indexOf(key) >= 0
@@ -123,11 +137,7 @@ PanelFrame {
     }
 
     function finishingEntry(id) {
-        for (let i = 0; i < finishing.length; ++i) {
-            if (finishing[i].id === id)
-                return finishing[i]
-        }
-        return ({ id: id, present: false, enabled: false, params: ({}) })
+        return target.finishingEntry(id)
     }
 
     function isExpanded(id) {
@@ -177,7 +187,7 @@ PanelFrame {
         } else if (tab === 2) {
             colorState.resetGroups(["Curves", "Hue Curves"])
         } else if (tab === 3) {
-            colorState.resetGroup("HSL")
+            colorState.resetGroups(["HSL", "Qualifier"])
         }
     }
 
@@ -551,12 +561,13 @@ PanelFrame {
                             required property var modelData
                             width: parent.width
                             label: modelData.label
+                            learnId: "color." + modelData.key
                             from: modelData.from
                             to: modelData.to
                             defaultValue: modelData.def
                             curvePower: modelData.curvePower ?? 1
                             animated: root.isAnimated(modelData.key)
-                            value: root.liveOr(modelData.key, root.params[modelData.key] ?? modelData.def)
+                            value: root.liveOr(modelData.key, root.target.param(modelData.key) ?? modelData.def)
                             onBegan: root.colorState.beginEdit(qsTr("Adjust %1").arg(label))
                             onMoved: v => {
                                 root.setLive(modelData.key, v)
@@ -611,12 +622,13 @@ PanelFrame {
                             required property var modelData
                             width: parent.width
                             label: modelData.label
+                            learnId: "color." + modelData.key
                             from: modelData.from
                             to: modelData.to
                             defaultValue: modelData.def
                             gradient: modelData.gradient || []
                             animated: root.isAnimated(modelData.key)
-                            value: root.liveOr(modelData.key, root.params[modelData.key] ?? modelData.def)
+                            value: root.liveOr(modelData.key, root.target.param(modelData.key) ?? modelData.def)
                             onBegan: root.colorState.beginEdit(qsTr("Adjust %1").arg(label))
                             onMoved: v => {
                                 root.setLive(modelData.key, v)
@@ -636,7 +648,7 @@ PanelFrame {
                     }
                     Text {
                         width: parent.width
-                        readonly property bool none: (root.params.look || "") === ""
+                        readonly property bool none: (root.target.param("look") || "") === ""
                         wrapMode: none ? Text.WordWrap : Text.NoWrap
                         elide: none ? Text.ElideNone : Text.ElideRight
                         text: none ? qsTr("None. Choose one in the Looks panel.") : root.target.lookLabel
@@ -646,14 +658,14 @@ PanelFrame {
                     }
                     GradeSlider {
                         width: parent.width
-                        enabled: (root.params.look || "") !== ""
+                        enabled: (root.target.param("look") || "") !== ""
                         label: qsTr("LUT Intensity")
                         from: 0
                         to: 1
                         defaultValue: 1
                         bipolar: false
                         animated: root.isAnimated("lookAmount")
-                        value: root.liveOr("lookAmount", root.params.lookAmount ?? 1)
+                        value: root.liveOr("lookAmount", root.target.param("lookAmount") ?? 1)
                         onBegan: root.colorState.beginEdit(qsTr("Adjust %1").arg(label))
                         onMoved: v => {
                             root.setLive("lookAmount", v)
@@ -713,14 +725,14 @@ PanelFrame {
                                 id: wheel
                                 required property var modelData
                                 required property int index
-                                readonly property var vec: root.params[modelData.key] || [0, 0]
+                                readonly property var vec: root.target.param(modelData.key) || [0, 0]
                                 size: wheelGrid.wheelSize
                                 Layout.columnSpan: wheelGrid.cols === 2 && index === 2 ? 2 : 1
                                 Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
                                 label: modelData.label
                                 animated: root.isAnimated(modelData.key) || root.isAnimated(modelData.key + "Luma")
                                 offset: Qt.point(vec[0], vec[1])
-                                luma: root.liveOr(modelData.key + "Luma", root.params[modelData.key + "Luma"] ?? 0)
+                                luma: root.liveOr(modelData.key + "Luma", root.target.param(modelData.key + "Luma") ?? 0)
                                 onBegan: root.colorState.beginEdit(qsTr("Adjust %1").arg(label))
                                 onOffsetMoved: (x, y) => root.colorState.setVec2(modelData.key, x, y)
                                 onLumaMoved: v => {
@@ -781,8 +793,8 @@ PanelFrame {
                             x: (parent.width - width) / 2
                             width: curveGrid.plot
                             height: implicitHeight
-                            curves: ({ master: root.params.curveMaster || "", r: root.params.curveR || "",
-                                      g: root.params.curveG || "", b: root.params.curveB || "" })
+                            curves: ({ master: root.target.param("curveMaster") || "", r: root.target.param("curveR") || "",
+                                      g: root.target.param("curveG") || "", b: root.target.param("curveB") || "" })
                             histogram: root.colorState.scopes.active
                                        ? "image://color/scope/histogram?s=" + root.colorState.scopes.serial : ""
                             onBegan: root.colorState.beginEdit(qsTr("Adjust curves"))
@@ -813,8 +825,8 @@ PanelFrame {
                             width: curveGrid.plot
                             height: implicitHeight
                             hueMode: true
-                            curves: ({ hue: root.params.curveHueHue || "", sat: root.params.curveHueSat || "",
-                                      lum: root.params.curveHueLum || "" })
+                            curves: ({ hue: root.target.param("curveHueHue") || "", sat: root.target.param("curveHueSat") || "",
+                                      lum: root.target.param("curveHueLum") || "" })
                             onBegan: root.colorState.beginEdit(qsTr("Adjust hue curves"))
                             onChanged: (channel, json) => root.colorState.setText(root.hueCurveKeys[channel], json)
                             onEnded: root.colorState.commitEdit()
@@ -969,7 +981,7 @@ PanelFrame {
                             defaultValue: 0
                             gradient: root.hslTrackGradient(modelData.suffix)
                             animated: root.isAnimated(paramKey)
-                            value: root.liveOr(paramKey, root.params[paramKey] ?? 0)
+                            value: root.liveOr(paramKey, root.target.param(paramKey) ?? 0)
                             onBegan: root.colorState.beginEdit(qsTr("Adjust %1").arg(label))
                             onMoved: v => {
                                 root.setLive(hslSlider.paramKey, v)
@@ -978,6 +990,103 @@ PanelFrame {
                             onEnded: {
                                 root.colorState.commitEdit()
                                 root.clearLive(hslSlider.paramKey)
+                            }
+                        }
+                    }
+                }
+
+                SectionHeader {
+                    title: qsTr("Qualifier")
+                    modified: root.qualifierModified
+                    onResetRequested: root.colorState.resetGroup("Qualifier")
+                    SearchAnchor {
+                        searchId: "color-qualifier"
+                        title: qsTr("Qualifier")
+                        keywords: "qualifier hsl key secondary select matte mask isolate hue saturation luminance range"
+                        searchTarget: "panel:color#tab=3/color-qualifier"
+                    }
+                }
+                Column {
+                    width: Math.min(parent.width, 480)
+                    spacing: Theme.spacingMd
+
+                    Item {
+                        width: parent.width
+                        height: Theme.controlHeightSm
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.right: qualifierSwitch.left
+                            anchors.rightMargin: Theme.spacingSm
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            text: qsTr("Limit the grade to a range of colours")
+                            color: Theme.mutedForeground
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeXs
+                        }
+                        ThemedSwitch {
+                            id: qualifierSwitch
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            checked: !!root.target.param("qualifierEnabled")
+                            onToggled: root.colorState.setParam("qualifierEnabled", checked ? 1 : 0)
+                        }
+                    }
+                    Repeater {
+                        model: root.qualifierSliders
+                        delegate: GradeSlider {
+                            id: qualifierSlider
+                            required property var modelData
+                            width: parent.width
+                            enabled: !!root.target.param("qualifierEnabled")
+                            label: modelData.label
+                            from: modelData.from
+                            to: modelData.to
+                            defaultValue: modelData.def
+                            stepSize: modelData.step
+                            decimals: modelData.decimals
+                            bipolar: false
+                            gradient: modelData.rainbow ? [0, 60, 120, 180, 240, 300, 360].map(h => Qt.hsla(h / 360, 1, 0.5, 1)) : []
+                            animated: root.isAnimated(modelData.key)
+                            value: root.liveOr(modelData.key, root.target.param(modelData.key) ?? modelData.def)
+                            onBegan: root.colorState.beginEdit(qsTr("Adjust %1").arg(label))
+                            onMoved: v => {
+                                root.setLive(modelData.key, v)
+                                root.colorState.setParam(modelData.key, v)
+                            }
+                            onEnded: {
+                                root.colorState.commitEdit()
+                                root.clearLive(modelData.key)
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: root.qualifierSwitches
+                        delegate: Item {
+                            id: qualifierToggle
+                            required property var modelData
+                            width: parent.width
+                            height: Theme.controlHeightSm
+                            enabled: !!root.target.param("qualifierEnabled")
+
+                            Text {
+                                anchors.left: parent.left
+                                anchors.right: toggleSwitch.left
+                                anchors.rightMargin: Theme.spacingSm
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: qualifierToggle.modelData.label
+                                color: Theme.mutedForeground
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeXs
+                            }
+                            ThemedSwitch {
+                                id: toggleSwitch
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: !!root.target.param(qualifierToggle.modelData.key)
+                                onToggled: root.colorState.setParam(qualifierToggle.modelData.key, checked ? 1 : 0)
                             }
                         }
                     }
@@ -1020,7 +1129,7 @@ PanelFrame {
                     delegate: Rectangle {
                         id: card
                         required property string modelData
-                        readonly property var entry: root.finishingEntry(modelData)
+                        readonly property colorTargetFinishing entry: root.finishingEntry(modelData)
                         readonly property bool open: entry.present && root.isExpanded(modelData)
                         width: Math.min(finishingTab.width, 560)
                         height: cardColumn.height + Theme.spacingMd * 2
@@ -1105,12 +1214,12 @@ PanelFrame {
                                 model: card.open ? (root.finishingSpecs[card.modelData] || []) : []
                                 delegate: Loader {
                                     id: paramLoader
-                                    required property var modelData
-                                    readonly property var spec: modelData
+                                    required property colorFinishingParam modelData
+                                    readonly property colorFinishingParam spec: modelData
                                     readonly property var cardEntry: card.entry
                                     readonly property string fxId: card.modelData
                                     readonly property string liveKey: card.modelData + ":" + spec.key
-                                    readonly property var current: card.entry.params[spec.key]
+                                    readonly property var current: card.entry.param(spec.key)
                                     width: cardColumn.width
                                     sourceComponent: spec.type === "bool" ? boolParam
                                                      : spec.type === "color" ? colorParam
@@ -1132,7 +1241,7 @@ PanelFrame {
             label: loader.spec.label
             from: loader.spec.min
             to: loader.spec.max
-            defaultValue: Number(loader.spec.default)
+            defaultValue: Number(loader.spec.defaultValue)
             bipolar: false
             animated: root.finishingAnimated(loader.cardEntry, loader.spec.key)
             stepSize: loader.spec.step > 0 ? loader.spec.step : (to - from) / 100

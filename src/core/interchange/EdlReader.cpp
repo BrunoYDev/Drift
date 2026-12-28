@@ -5,6 +5,7 @@
 #include "core/project/Project.h"
 #include "core/project/Track.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -31,7 +32,7 @@ TimeUs parseTimecode(const QString &tc, double fps)
     const qint64 f = parts[3].toLongLong();
 
     const double effectiveFps = fps > 0.0 ? fps : 24.0;
-    const double totalFrames = (h * 3600.0 + m * 60.0 + s) * effectiveFps + static_cast<double>(f);
+    const double totalFrames = (static_cast<double>(h) * 3600.0 + static_cast<double>(m) * 60.0 + static_cast<double>(s)) * effectiveFps + static_cast<double>(f);
     return static_cast<TimeUs>(llround((totalFrames * 1000000.0) / effectiveFps));
 }
 
@@ -124,34 +125,37 @@ bool isEdlData(const QByteArray &data)
     return eventPattern.match(text).hasMatch();
 }
 
-std::optional<Project> readProject(const QString &filePath, QString *error)
+Expected<Project> readProject(const QString &filePath, drift::interchange::InterchangeReport *report)
 {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        if (error)
-            *error = QObject::tr("Cannot open file: %1").arg(filePath);
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Cannot open file: %1").arg(filePath));
     }
 
     const QByteArray data = file.readAll();
     const QString sourceDir = QFileInfo(filePath).absolutePath();
-    return readProjectData(data, sourceDir, error);
+    return readProjectData(data, sourceDir, report);
 }
 
-std::optional<Project> readProjectData(const QByteArray &data, const QString &sourceDir, QString *error)
+Expected<Project> readProjectData(const QByteArray &data, const QString &sourceDir, drift::interchange::InterchangeReport *report)
 {
     if (data.isEmpty()) {
-        if (error)
-            *error = QObject::tr("File is empty");
-        return std::nullopt;
+        return std::unexpected(QObject::tr("File is empty"));
     }
+
+    using Severity = drift::interchange::InterchangeIssue::Severity;
+    const auto note = [report](Severity severity, const char *category, const QString &message,
+                               const QString &itemName = {}, TimeUs at = -1) {
+        if (report)
+            report->add(severity, QString::fromLatin1(category), message, itemName, at);
+    };
+    const auto tr = [](const char *text) { return QCoreApplication::translate("Interchange", text); };
 
     const QString text = QString::fromUtf8(data);
     const QStringList lines = text.split(QLatin1Char('\n'));
 
     QString projectName = QStringLiteral("EDL Sequence");
     double fps = 24.0;
-    bool isDropFrame = false;
 
     QList<EdlEvent> events;
     QList<EdlLocator> locators;
@@ -171,10 +175,8 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         if (line.startsWith(QLatin1String("FCM:"), Qt::CaseInsensitive)) {
             const QString fcm = line.mid(4).trimmed().toUpper();
             if (fcm.contains(QLatin1String("DROP FRAME")) && !fcm.contains(QLatin1String("NON-DROP"))) {
-                isDropFrame = true;
                 fps = 29.97;
             } else if (fcm.contains(QLatin1String("NON-DROP"))) {
-                isDropFrame = false;
                 if (fps == 29.97)
                     fps = 30.0;
             }
@@ -185,13 +187,14 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         if (line.startsWith(QLatin1Char('*'))) {
             const QString comment = line.mid(1).trimmed();
 
+            // Same 1-240 range VegasReader accepts; anything else keeps the current rate.
             if (comment.startsWith(QLatin1String("FPS:"), Qt::CaseInsensitive)) {
                 const double parsedFps = comment.mid(4).trimmed().toDouble();
-                if (parsedFps > 0.0)
+                if (parsedFps >= 1.0 && parsedFps <= 240.0)
                     fps = parsedFps;
             } else if (comment.startsWith(QLatin1String("TIMEBASE:"), Qt::CaseInsensitive)) {
                 const double parsedFps = comment.mid(9).trimmed().toDouble();
-                if (parsedFps > 0.0)
+                if (parsedFps >= 1.0 && parsedFps <= 240.0)
                     fps = parsedFps;
             } else if (comment.startsWith(QLatin1String("FROM CLIP NAME:"), Qt::CaseInsensitive)) {
                 if (!events.isEmpty())
@@ -224,6 +227,12 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
         // Parse Event Row
         // e.g. "001  AX       V     C        00:00:00:00 00:00:05:00 01:00:00:00 01:00:05:00"
         const QStringList tokens = line.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+        if (tokens.first().compare(QLatin1String("M2"), Qt::CaseInsensitive) == 0) {
+            note(Severity::Dropped, "speed", tr("Speed changes (M2) are not imported."),
+                 events.isEmpty() ? QString() : events.last().clipName,
+                 events.isEmpty() ? -1 : events.last().recIn);
+            continue;
+        }
         if (tokens.size() < 6)
             continue;
 
@@ -251,9 +260,7 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
     }
 
     if (events.isEmpty()) {
-        if (error)
-            *error = QObject::tr("No edit events found in EDL");
-        return std::nullopt;
+        return std::unexpected(QObject::tr("No edit events found in EDL"));
     }
 
     Project project;
@@ -302,6 +309,16 @@ std::optional<Project> readProjectData(const QByteArray &data, const QString &so
             Clip clip;
             clip.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             clip.name = !ev.clipName.isEmpty() ? ev.clipName : (!ev.reel.isEmpty() ? ev.reel : QStringLiteral("Event %1").arg(ev.eventNum));
+
+            if (ev.transition != QLatin1String("C")) {
+                note(Severity::Dropped, "transition", tr("Transitions (dissolves and wipes) are not imported."),
+                     clip.name, ev.recIn);
+            } else {
+                const TimeUs srcDur = ev.srcOut - ev.srcIn;
+                const TimeUs recDur = ev.recOut - ev.recIn;
+                if (srcDur > 0 && recDur > 0 && qAbs(srcDur - recDur) > static_cast<TimeUs>(1000000.0 / fps) + 1)
+                    note(Severity::Dropped, "speed", tr("Retimed clips play at normal speed."), clip.name, ev.recIn);
+            }
             clip.timelineStart = ev.recIn;
             clip.timelineDuration = durUs;
             clip.srcIn = ev.srcIn;

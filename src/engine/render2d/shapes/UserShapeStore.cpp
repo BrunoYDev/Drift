@@ -2,6 +2,7 @@
 
 #include "core/shapes/ShapePath.h"
 #include "engine/render2d/shapes/SvgShapeImport.h"
+#include "core/storage/StorageManager.h"
 
 #include <QDir>
 #include <QFile>
@@ -72,8 +73,7 @@ UserShapeStore &UserShapeStore::instance()
 
 QString UserShapeStore::dir()
 {
-    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("shapes"));
+    return storage::dir(storage::Location::Shapes);
 }
 
 void UserShapeStore::ensureLoaded() const
@@ -93,7 +93,7 @@ void UserShapeStore::ensureLoaded() const
             continue;
         const QByteArray svg = file.readAll();
         UserShape shape;
-        if (!importSvgShapeData(svg, &shape.contours, &shape.fillRule, &shape.aspect, nullptr))
+        if (!importSvgShapeData(svg, &shape.contours, &shape.fillRule, &shape.aspect))
             continue;
         const Header header = readHeader(svg);
         shape.id = kIdPrefix + info.completeBaseName();
@@ -184,14 +184,14 @@ QString UserShapeStore::add(const QString &name, const QVector<ShapeContour> &co
     return shape.id;
 }
 
-QString UserShapeStore::addFromSvgFile(const QString &path, QString *error)
+Expected<QString> UserShapeStore::addFromSvgFile(const QString &path)
 {
     UserShape shape;
-    if (!importSvgShape(path, &shape.contours, &shape.fillRule, &shape.aspect, error))
-        return {};
+    if (const auto imported = importSvgShape(path, &shape.contours, &shape.fillRule, &shape.aspect); !imported)
+        return std::unexpected(imported.error());
     const QString id = add(QFileInfo(path).completeBaseName(), shape.contours, shape.fillRule, shape.aspect);
-    if (id.isEmpty() && error)
-        *error = QStringLiteral("could not save to the shape library");
+    if (id.isEmpty())
+        return std::unexpected(QStringLiteral("could not save to the shape library"));
     return id;
 }
 

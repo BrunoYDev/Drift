@@ -14,18 +14,15 @@ Popup {
     signal closeProjectRequested()
     signal openRecentRequested(string path)
     signal saveAsRequested()
+    signal restoreVersionRequested()
     signal exportRequested()
+    signal renderQueueRequested()
     signal packageRequested()
-    signal saveJsonRequested()
-    signal openJsonRequested()
-    signal importKdenliveRequested()
-    signal importOtioRequested()
-    // Disabled: these external project imports need more fixing before shipping. Re-enable the
-    // signals and ActionRows below together with the loadProject() routing in AppController.
-    // signal importPremiereRequested()
-    // signal importMogrtRequested()
-    // signal importResolveRequested()
-    // signal importEdlRequested()
+    signal openFolderRequested()
+    signal saveFolderRequested()
+    signal exportBundleRequested()
+    signal renderTemplateRequested()
+    signal importExportRequested()
     signal propertiesRequested()
     signal healthRequested()
 
@@ -236,7 +233,14 @@ Popup {
 
         RecentProjectsActionRow {
             popup: root
-            glyph: Theme.icons.package
+            glyph: Theme.icons.clock
+            text: qsTr("Restore previous version…")
+            onTriggered: root.restoreVersionRequested()
+        }
+
+        RecentProjectsActionRow {
+            popup: root
+            glyph: Theme.icons.packageIcon
             text: qsTr("Save with media…")
             onTriggered: root.packageRequested()
         }
@@ -246,6 +250,13 @@ Popup {
             glyph: Theme.icons.upload
             text: qsTr("Export video…")
             onTriggered: root.exportRequested()
+        }
+
+        RecentProjectsActionRow {
+            popup: root
+            glyph: Theme.icons.layers
+            text: qsTr("Render queue…")
+            onTriggered: root.renderQueueRequested()
         }
 
         RecentProjectsActionRow {
@@ -261,23 +272,30 @@ Popup {
                 implicitWidth: 280
 
                 ThemedMenuItem {
-                    text: qsTr("Save project as JSON…")
-                    onTriggered: { root.close(); root.saveJsonRequested() }
+                    text: qsTr("Open project folder…")
+                    onTriggered: { root.close(); root.openFolderRequested() }
                 }
 
                 ThemedMenuItem {
-                    text: qsTr("Open project from JSON…")
-                    onTriggered: { root.close(); root.openJsonRequested() }
+                    text: qsTr("Save as project folder…")
+                    onTriggered: { root.close(); root.saveFolderRequested() }
                 }
 
                 ThemedMenuItem {
-                    text: qsTr("Import Kdenlive / Shotcut project (experimental)…")
-                    onTriggered: { root.close(); root.importKdenliveRequested() }
+                    text: qsTr("Export .drift bundle…")
+                    onTriggered: { root.close(); root.exportBundleRequested() }
                 }
 
                 ThemedMenuItem {
-                    text: qsTr("Import OpenTimelineIO (.otio) (experimental)…")
-                    onTriggered: { root.close(); root.importOtioRequested() }
+                    text: qsTr("Render with data…")
+                    visible: EditorState.projectFile.folder.isTemplate
+                    height: visible ? implicitHeight : 0
+                    onTriggered: { root.close(); root.renderTemplateRequested() }
+                }
+
+                ThemedMenuItem {
+                    text: qsTr("Import/Export…")
+                    onTriggered: { root.close(); root.importExportRequested() }
                 }
             }
         }

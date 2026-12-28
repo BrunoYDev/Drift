@@ -26,9 +26,6 @@ Item {
 
     property string projectName: EditorState.projectFile.projectName
 
-    // Disabled: external project imports (Premiere Pro, DaVinci Resolve/FCPXML, Kdenlive/Shotcut,
-    // .mogrt, EDL, OTIO) need more fixing before shipping. Uncomment these entries, the open*()
-    // functions below and the RecentProjectsPopup connections when the readers are stable.
     readonly property var projectFilter: [
         qsTr("Drift project (*.drift)"),
         qsTr("JSON document (*.json)"),
@@ -65,7 +62,7 @@ Item {
 
     function closeTopDialog() {
         const dialogs = [unsavedDialog, exportDialogLoader.item, exportProgressDialogLoader.item,
-                         projectPropertiesDialogLoader.item, projectHealthDialogLoader.item, agentAccessDialog, videoSizeDialogLoader.item, bakesDialogLoader.item,
+                         projectPropertiesDialogLoader.item, projectHealthDialogLoader.item, restoreVersionDialogLoader.item, agentAccessDialog, videoSizeDialogLoader.item, bakesDialogLoader.item, renderQueueDialogLoader.item,
                          languageChooserDialogLoader.item, packageProgressDialog]
         for (var i = 0; i < dialogs.length; ++i) {
             const d = dialogs[i]
@@ -142,102 +139,36 @@ Item {
         return !EditorState.projectFile.hasUnsavedChanges
     }
 
-    // Raw document JSON: an export, not a project file. Always asks for a path and leaves the
-    // current .drift association untouched.
-    function saveProjectJson() {
-        var url = FileDialogs.saveFile(qsTr("Save Project JSON"),
-                                       [qsTr("JSON document (*.json)")],
-                                       EditorState.projectFile.projectName, "json", "",
-                                       ["application/json"])
-        if (url != "")
-            EditorState.projectFile.saveProjectJson(url)
-    }
-
-    // Inverse of saveProjectJson. Confirms unsaved work like Open, because it replaces the
-    // timeline. The JSON does not become the current project path.
-    //
-    // loadProjectJson() itself rejects a second call while another load is still in
-    // flight (see AppController::beginProjectLoad), so this check only saves the user a
-    // trip through the file dialog for a request the backend would refuse anyway.
-    function openProjectJson() {
+    // A project as a folder of JSON files that editors and agents can change on disk.
+    function openProjectFolder() {
         if (ShellBridge.main.rejectIfProjectOpenPending())
             return
         root.confirmIfDirty(function () {
-            var url = FileDialogs.openFile(qsTr("Open Project JSON"),
-                                           [qsTr("JSON document (*.json)")],
-                                           ["application/json"])
+            var url = FileDialogs.openDirectory(qsTr("Open Project Folder"))
             if (url != "")
-                EditorState.projectFile.loadProjectJson(url)
+                EditorState.projectFile.loadProject(url)
         })
     }
 
-    function openKdenliveProject() {
-        root.confirmIfDirty(function () {
-            var url = FileDialogs.openFile(qsTr("Import Kdenlive / Shotcut Project"),
-                                           [qsTr("Kdenlive & Shotcut project (*.kdenlive *.mlt)"),
-                                            qsTr("Kdenlive project (*.kdenlive)"),
-                                            qsTr("Shotcut project (*.mlt)")],
-                                           ["application/xml", "text/xml", "application/x-kdenlive"])
-            if (url != "")
-                EditorState.projectFile.loadKdenliveProject(url)
-        })
+    function saveProjectAsFolder() {
+        var url = FileDialogs.openDirectory(qsTr("Choose where to create the project folder"))
+        if (url != "")
+            EditorState.projectFile.folder.saveAsFolder(url, EditorState.projectFile.projectName)
     }
 
-    function openOtioTimeline() {
-        root.confirmIfDirty(function () {
-            var url = FileDialogs.openFile(qsTr("Import OpenTimelineIO (.otio)"),
-                                           [qsTr("OpenTimelineIO sequence (*.otio)")],
-                                           ["application/json", "text/plain", "application/octet-stream"])
-            if (url != "")
-                EditorState.projectFile.loadOtioTimeline(url)
-        })
+    function openRestoreVersion() {
+        if (ShellBridge.main.rejectIfProjectOpenPending())
+            return
+        restoreVersionDialogLoader.ensure().openDialog()
     }
 
-    // Disabled: external project imports (Premiere Pro, DaVinci Resolve/FCPXML, .mogrt, EDL).
-    // Uncomment alongside the loadProject() routing in AppController once the readers are stable.
-    //
-    // function openPremiereProject() {
-    //     root.confirmIfDirty(function () {
-    //         var url = FileDialogs.openFile(qsTr("Import Premiere Pro Project"),
-    //                                        [qsTr("Premiere Pro project (*.prproj *.xml)"),
-    //                                         qsTr("Premiere Pro project (*.prproj)"),
-    //                                         qsTr("Final Cut Pro XML (*.xml)")],
-    //                                        ["application/xml", "text/xml"])
-    //         if (url != "")
-    //             EditorState.projectFile.loadPremiereProject(url)
-    //     })
-    // }
-    //
-    // function openMogrt() {
-    //     var url = FileDialogs.openFile(qsTr("Import Motion Graphics Template"),
-    //                                    [qsTr("Motion Graphics Template (*.mogrt)"),
-    //                                     qsTr("All Files (*)")],
-    //                                    ["application/zip", "application/octet-stream"])
-    //     if (url != "")
-    //         EditorState.projectFile.importMogrt(url)
-    // }
-    //
-    // function openResolveProject() {
-    //     root.confirmIfDirty(function () {
-    //         var url = FileDialogs.openFile(qsTr("Import DaVinci Resolve Project / FCPXML"),
-    //                                        [qsTr("DaVinci Resolve project (*.drp *.fcpxml)"),
-    //                                         qsTr("DaVinci Resolve project archive (*.drp)"),
-    //                                         qsTr("Final Cut Pro X XML (*.fcpxml)")],
-    //                                        ["application/zip", "application/octet-stream", "application/xml", "text/xml"])
-    //         if (url != "")
-    //             EditorState.projectFile.loadResolveProject(url)
-    //     })
-    // }
-    //
-    // function openEdlTimeline() {
-    //     root.confirmIfDirty(function () {
-    //         var url = FileDialogs.openFile(qsTr("Import Edit Decision List (.edl)"),
-    //                                        [qsTr("Edit Decision List (*.edl)")],
-    //                                        ["text/plain", "application/octet-stream"])
-    //         if (url != "")
-    //             EditorState.projectFile.loadEdlTimeline(url)
-    //     })
-    // }
+    function exportDriftBundle() {
+        var url = FileDialogs.saveFile(qsTr("Export .drift Bundle"), root.projectFilter,
+                                       EditorState.projectFile.projectName, "drift", "",
+                                       root.projectMimeTypes)
+        if (url != "")
+            EditorState.projectFile.folder.exportBundle(url)
+    }
 
     // Save As with every source file copied in, so the result opens on a machine that has none of
     // the media. Always asks for a path: it is a different artefact from the working save.
@@ -259,6 +190,20 @@ Item {
         exportDialogLoader.ensure().openDialog()
     }
 
+    function openRenderQueue() {
+        renderQueueDialogLoader.ensure().openDialog()
+    }
+
+    function exportImage() {
+        const baseName = root.projectName.length > 0 ? root.projectName : qsTr("Untitled Project")
+        const url = FileDialogs.saveFile(qsTr("Save Current Frame"),
+                                         [qsTr("PNG image (*.png)")],
+                                         baseName + "-frame", "png",
+                                         EditorState.lastExportFolder(), ["image/png"])
+        if (url != "")
+            EditorState.exportCurrentFrame(url)
+    }
+
     // True once the user has dismissed the progress dialog while an export is
     // still running; drives the circular-progress badge next to Export.
     property bool exportProgressDismissed: false
@@ -273,7 +218,10 @@ Item {
             } else if (EditorState.exportByAgent && exportProgressDialogLoader.item) {
                 // An agent's export has no one waiting on the "Export finished" state; the
                 // toast reports the result and the agent gets it from export_status.
+                // Loader.item is typed as Item in qmllint; it is an ExportProgressDialog at runtime.
+                // qmllint disable missing-property
                 exportProgressDialogLoader.item.close()
+                // qmllint enable missing-property
             }
         }
     }
@@ -343,8 +291,24 @@ Item {
     }
 
     LazyLoader {
+        id: templateRenderDialogLoader
+        sourceComponent: Component { TemplateRenderDialog { } }
+    }
+
+    LazyLoader {
         id: projectPropertiesDialogLoader
         sourceComponent: Component { ProjectPropertiesDialog { } }
+    }
+
+    LazyLoader {
+        id: restoreVersionDialogLoader
+        sourceComponent: Component {
+            RestoreVersionDialog {
+                onRestoreRequested: (id) => root.confirmIfDirty(function () {
+                    EditorState.projectFile.restoreBackup(id)
+                })
+            }
+        }
     }
 
     PackageProgressDialog {
@@ -368,6 +332,11 @@ Item {
     LazyLoader {
         id: projectHealthDialogLoader
         sourceComponent: Component { ProjectHealthDialog { } }
+    }
+
+    LazyLoader {
+        id: renderQueueDialogLoader
+        sourceComponent: Component { RenderQueueDialog { } }
     }
 
     LazyLoader {
@@ -423,11 +392,14 @@ Item {
                 onCloseProjectRequested: root.closeProject()
                 onSaveAsRequested: root.saveProjectAs()
                 onExportRequested: root.exportVideo()
+                onRenderQueueRequested: root.openRenderQueue()
                 onPackageRequested: root.packageProject()
-                onSaveJsonRequested: root.saveProjectJson()
-                onOpenJsonRequested: root.openProjectJson()
-                onImportKdenliveRequested: root.openKdenliveProject()
-                onImportOtioRequested: root.openOtioTimeline()
+                onRestoreVersionRequested: root.openRestoreVersion()
+                onOpenFolderRequested: root.openProjectFolder()
+                onSaveFolderRequested: root.saveProjectAsFolder()
+                onExportBundleRequested: root.exportDriftBundle()
+                onRenderTemplateRequested: templateRenderDialogLoader.ensure().openDialog()
+                onImportExportRequested: ShellBridge.main?.openInterchange("import", "")
                 onPropertiesRequested: projectPropertiesDialogLoader.ensure().openDialog()
                 onHealthRequested: projectHealthDialogLoader.ensure().openDialog()
             }
@@ -437,6 +409,7 @@ Item {
                 variant: "ghost"
                 text: qsTr("Save")
                 tooltip: {
+                    Reactive.dependsOn(EditorState.keymap.chords)
                     const keys = EditorState.shortcutFor("save")
                     return keys.length > 0 ? qsTr("Save project (%1)").arg(Theme.shortcutDisplay(keys))
                                            : qsTr("Save project")

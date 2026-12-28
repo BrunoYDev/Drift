@@ -1,6 +1,8 @@
 #include "app/editor/PreferencesController.h"
 #include "app/GraphicsApiChoice.h"
-#include "core/base/CacheRoot.h"
+#include "core/storage/StorageManager.h"
+#include "core/base/Json.h"
+#include "engine/capture/RecordingLocation.h"
 #include "engine/encode/proxies/ProxyLocation.h"
 #include "engine/encode/proxies/ProxyNaming.h"
 #include "engine/encode/proxies/ReverseProxyCache.h"
@@ -15,10 +17,8 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QPointer>
-#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
-#include <QFutureWatcher>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -47,6 +47,26 @@
 
 #include <cmath>
 #include <limits>
+
+namespace drift::settings_file {
+
+struct SettingsFile
+{
+    int drift_settings = 0;
+    QVariantMap values;
+};
+
+}
+
+template <>
+struct glz::meta<drift::settings_file::SettingsFile>
+{
+    using T = drift::settings_file::SettingsFile;
+    static constexpr auto value = glz::object("drift_settings", &T::drift_settings, "values", &T::values);
+};
+
+using drift::settings_file::SettingsFile;
+namespace json = drift::json;
 
 namespace {
 
@@ -197,49 +217,6 @@ int normalizedAutosaveInterval(int seconds)
         ? seconds
         : 15;
 }
-
-// Owned by a live QNetworkDiskCache or an update download; deleting them breaks their owner.
-bool isLiveCacheFolder(const QString &name)
-{
-    return name == QLatin1String("qml-http") || name == QLatin1String("marketplace")
-        || name == QLatin1String("updates");
-}
-
-qint64 cacheFolderSize(const QString &root)
-{
-    qint64 total = 0;
-    const QFileInfoList entries = QDir(root).entryInfoList(
-        QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot | QDir::NoSymLinks);
-    for (const QFileInfo &entry : entries) {
-        if (isLiveCacheFolder(entry.fileName()))
-            continue;
-        if (!entry.isDir()) {
-            total += entry.size();
-            continue;
-        }
-        QDirIterator it(entry.absoluteFilePath(), QDir::Files | QDir::Hidden | QDir::NoSymLinks,
-                        QDirIterator::Subdirectories);
-        while (it.hasNext()) {
-            it.next();
-            total += it.fileInfo().size();
-        }
-    }
-    return total;
-}
-
-void clearCacheFolder(const QString &root)
-{
-    const QFileInfoList entries = QDir(root).entryInfoList(
-        QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot | QDir::NoSymLinks);
-    for (const QFileInfo &entry : entries) {
-        if (isLiveCacheFolder(entry.fileName()))
-            continue;
-        if (entry.isDir())
-            QDir(entry.absoluteFilePath()).removeRecursively();
-        else
-            QFile::remove(entry.absoluteFilePath());
-    }
-}
 } // namespace
 
 namespace {
@@ -248,7 +225,7 @@ const QStringList kWhatYouMake = {QString(), QStringLiteral("youtube"), QStringL
                                   QStringLiteral("tutorials")};
 const QStringList kExperienceLevels = {QStringLiteral("first"), QStringLiteral("some"), QStringLiteral("pro")};
 const QStringList kAgenticLevels = {QStringLiteral("none"), QStringLiteral("some"), QStringLiteral("lots")};
-const QStringList kAgenticWorkspaceIds = {QStringLiteral("ai"), QStringLiteral("procedural")};
+const QStringList kAgenticWorkspaceIds = {QStringLiteral("ai")};
 } // namespace
 
 QStringList PreferencesController::studioWorkspaceIds()
@@ -288,6 +265,15 @@ PreferencesController::PreferencesController(QObject *parent)
     if (!drift::proxyLocationFromString(m_proxyLocation)
         || (m_proxyLocation == QLatin1String("folder") && (m_proxyFolder.isEmpty() || !proxyFolderSupported())))
         m_proxyLocation = QStringLiteral("beside");
+    m_recordingFolder = settings.value(QStringLiteral("capture/folder")).toString();
+    m_recordingLocation =
+        settings.value(QStringLiteral("capture/location"), QStringLiteral("movies")).toString();
+    // An unknown value reads as the Movies folder; "folder" needs a folder to have been chosen.
+    // "project" is allowed with no project open — chooseRecordingTarget falls back and says so,
+    // which is better than silently rewriting the user's choice behind their back.
+    if (!drift::recordingLocationFromString(m_recordingLocation)
+        || (m_recordingLocation == QLatin1String("folder") && m_recordingFolder.isEmpty()))
+        m_recordingLocation = QStringLiteral("movies");
     m_undoHistoryMode = settings.value(QStringLiteral("editor/undoHistoryMode"), QStringLiteral("session")).toString();
     if (!undoHistoryModes().contains(m_undoHistoryMode))
         m_undoHistoryMode = QStringLiteral("session");
@@ -341,6 +327,8 @@ PreferencesController::PreferencesController(QObject *parent)
     m_transitionDurationSeconds = qBound(0.1,
         settings.value(QStringLiteral("timeline/transitionDurationSeconds"), 1.0).toDouble(), 5.0);
     m_recentTransitions = settings.value(QStringLiteral("timeline/recentTransitions")).toStringList();
+    m_recentTitleTemplates = settings.value(QStringLiteral("text/recentTitleTemplates")).toStringList();
+    m_recentFonts = settings.value(QStringLiteral("text/recentFonts")).toStringList();
     applyNetworkProxy(m_networkProxyMode, m_networkProxyHost, m_networkProxyPort, m_networkProxyUser,
                       m_networkProxyPassword);
     m_uiLanguage = storedUiLanguage();
@@ -677,6 +665,46 @@ void PreferencesController::setProxyLocation(const QString &location)
     emit proxyLocationChanged();
 }
 
+void PreferencesController::setRecordingLocation(const QString &location)
+{
+    const auto parsed = drift::recordingLocationFromString(location);
+    if (!parsed || location == m_recordingLocation)
+        return;
+    if (*parsed == drift::RecordingLocation::Folder && m_recordingFolder.isEmpty())
+        return;
+    m_recordingLocation = location;
+    QSettings().setValue(QStringLiteral("capture/location"), m_recordingLocation);
+    emit recordingLocationChanged();
+}
+
+QUrl PreferencesController::recordingFolderUrl() const
+{
+    return m_recordingFolder.isEmpty() ? QUrl() : QUrl::fromLocalFile(m_recordingFolder);
+}
+
+QString PreferencesController::setRecordingFolder(const QString &path)
+{
+    // The folder picker hands over a file:// URL; agents and the config hand over a path.
+    const QString raw = path.trimmed().startsWith(QLatin1String("file:"), Qt::CaseInsensitive)
+                            ? QUrl(path.trimmed()).toLocalFile()
+                            : path.trimmed();
+    const QString clean = QDir::cleanPath(raw);
+    if (raw.isEmpty() || !QDir::isAbsolutePath(clean))
+        return tr("Choose a folder by its full path.");
+    if (!QFileInfo(clean).isDir())
+        return tr("That folder doesn’t exist.");
+    // Tried by really writing: QFileInfo::isWritable lies on network shares, and finding that out
+    // when the recording stops would mean losing the take.
+    if (!drift::canWriteBeside(QDir(clean).filePath(QStringLiteral("drift-write-test"))))
+        return tr("Drift can’t write to that folder.");
+    if (clean != m_recordingFolder) {
+        m_recordingFolder = clean;
+        QSettings().setValue(QStringLiteral("capture/folder"), m_recordingFolder);
+        emit recordingFolderChanged();
+    }
+    return {};
+}
+
 QUrl PreferencesController::proxyFolderUrl() const
 {
     return m_proxyFolder.isEmpty() ? QUrl() : QUrl::fromLocalFile(m_proxyFolder);
@@ -955,6 +983,30 @@ void PreferencesController::pushRecentTransition(const QString &kind)
     emit recentTransitionsChanged();
 }
 
+void PreferencesController::pushRecentTitleTemplate(const QString &id)
+{
+    if (id.isEmpty() || (!m_recentTitleTemplates.isEmpty() && m_recentTitleTemplates.first() == id))
+        return;
+    m_recentTitleTemplates.removeAll(id);
+    m_recentTitleTemplates.prepend(id);
+    while (m_recentTitleTemplates.size() > 8)
+        m_recentTitleTemplates.removeLast();
+    QSettings().setValue(QStringLiteral("text/recentTitleTemplates"), m_recentTitleTemplates);
+    emit recentTitleTemplatesChanged();
+}
+
+void PreferencesController::pushRecentFont(const QString &family)
+{
+    if (family.isEmpty() || (!m_recentFonts.isEmpty() && m_recentFonts.first() == family))
+        return;
+    m_recentFonts.removeAll(family);
+    m_recentFonts.prepend(family);
+    while (m_recentFonts.size() > 8)
+        m_recentFonts.removeLast();
+    QSettings().setValue(QStringLiteral("text/recentFonts"), m_recentFonts);
+    emit recentFontsChanged();
+}
+
 QStringList PreferencesController::assetSearchHistory(const QString &key) const
 {
     const QString json = QSettings().value(QStringLiteral("assetSearchHistory/%1/json").arg(key)).toString();
@@ -1155,8 +1207,8 @@ void PreferencesController::resetPerformanceDefaults()
 QString PreferencesController::cacheLocation() const
 {
     const QString custom = QSettings().value(QStringLiteral("storage/cacheDir")).toString().trimmed();
-    return custom.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
-                            : drift::customCacheRoot(custom);
+    return custom.isEmpty() ? drift::storage::defaultCacheRoot()
+                            : drift::storage::customCacheRoot(custom);
 }
 
 bool PreferencesController::cacheLocationCustom() const
@@ -1166,7 +1218,7 @@ bool PreferencesController::cacheLocationCustom() const
 
 bool PreferencesController::cacheLocationPendingRestart() const
 {
-    return QDir::cleanPath(cacheLocation()) != QDir::cleanPath(drift::cacheRoot());
+    return QDir::cleanPath(cacheLocation()) != QDir::cleanPath(drift::storage::dir(drift::storage::Location::CacheRoot));
 }
 
 void PreferencesController::setCacheLocation(const QUrl &folder)
@@ -1182,38 +1234,6 @@ void PreferencesController::resetCacheLocation()
 {
     QSettings().remove(QStringLiteral("storage/cacheDir"));
     emit cacheLocationChanged();
-}
-
-void PreferencesController::refreshCacheSize()
-{
-    runCacheJob(false);
-}
-
-void PreferencesController::clearCache()
-{
-    runCacheJob(true);
-}
-
-void PreferencesController::runCacheJob(bool clear)
-{
-    if (m_cacheBusy)
-        return;
-    m_cacheBusy = true;
-    emit cacheSizeChanged();
-    // The active root, not the pending setting: this is what the session is actually writing to.
-    const QString root = drift::cacheRoot();
-    auto *watcher = new QFutureWatcher<qint64>(this);
-    connect(watcher, &QFutureWatcher<qint64>::finished, this, [this, watcher] {
-        m_cacheSizeBytes = watcher->result();
-        m_cacheBusy = false;
-        watcher->deleteLater();
-        emit cacheSizeChanged();
-    });
-    watcher->setFuture(QtConcurrent::run([root, clear] {
-        if (clear)
-            clearCacheFolder(root);
-        return cacheFolderSize(root);
-    }));
 }
 
 void PreferencesController::installUiTranslators()
@@ -1240,19 +1260,11 @@ void PreferencesController::installUiTranslators()
         app->installTranslator(&g_appTranslator);
 }
 
-QVariantList PreferencesController::uiLanguages() const
+QList<drift::UiLanguage> PreferencesController::uiLanguages() const
 {
-    QVariantList languages;
-
-    QVariantMap system;
-    system.insert(QStringLiteral("id"), QString());
-    system.insert(QStringLiteral("label"), tr("System default"));
-    languages.append(system);
-
-    QVariantMap english;
-    english.insert(QStringLiteral("id"), QStringLiteral("en"));
-    english.insert(QStringLiteral("label"), languageLabel(QStringLiteral("en")));
-    languages.append(english);
+    QList<drift::UiLanguage> languages;
+    languages.append(drift::UiLanguage{.id = QString(), .label = tr("System default")});
+    languages.append(drift::UiLanguage{.id = QStringLiteral("en"), .label = languageLabel(QStringLiteral("en"))});
 
     QStringList codes;
     const QDir dir(QStringLiteral(":/i18n"));
@@ -1267,12 +1279,8 @@ QVariantList PreferencesController::uiLanguages() const
             codes.append(code);
     }
     codes.sort(Qt::CaseInsensitive);
-    for (const QString &code : codes) {
-        QVariantMap entry;
-        entry.insert(QStringLiteral("id"), code);
-        entry.insert(QStringLiteral("label"), languageLabel(code));
-        languages.append(entry);
-    }
+    for (const QString &code : codes)
+        languages.append(drift::UiLanguage{.id = code, .label = languageLabel(code)});
     return languages;
 }
 
@@ -1497,43 +1505,39 @@ void PreferencesController::rerunQuickSetup()
 QString PreferencesController::exportSettings(const QUrl &url)
 {
     QSettings settings;
-    QJsonObject values;
+    SettingsFile file;
+    file.drift_settings = 1;
     for (const QString &key : settings.allKeys()) {
         if (isMachineOrSecretSetting(key))
             continue;
         const QVariant value = settings.value(key);
         if (value.typeId() == QMetaType::QByteArray)
             continue;
-        const QJsonValue json = QJsonValue::fromVariant(value);
-        if (json.isNull() || json.isUndefined())
+        if (!value.isValid() || value.typeId() == QMetaType::Nullptr)
             continue;
-        values.insert(key, json);
+        file.values.insert(key, value);
     }
 
-    const QJsonObject root{{QStringLiteral("drift_settings"), 1}, {QStringLiteral("values"), values}};
-    const QByteArray data = QJsonDocument(root).toJson(QJsonDocument::Indented);
-    std::unique_ptr<QFile> file = AndroidUri::openForWrite(url);
-    if (!file || file->write(data) != data.size())
+    const QByteArray data = json::write(file, true) + '\n';
+    std::unique_ptr<QFile> out = AndroidUri::openForWrite(url);
+    if (!out || out->write(data) != data.size())
         return tr("Could not write the settings file.");
     return {};
 }
 
 QString PreferencesController::importSettings(const QUrl &url)
 {
-    std::unique_ptr<QFile> file = AndroidUri::openForRead(url);
-    if (!file)
+    std::unique_ptr<QFile> in = AndroidUri::openForRead(url);
+    if (!in)
         return tr("Could not open the settings file.");
-    QJsonParseError error;
-    const QJsonObject root = QJsonDocument::fromJson(file->readAll(), &error).object();
-    if (error.error != QJsonParseError::NoError
-        || root.value(QStringLiteral("drift_settings")).toInt() != 1)
+    const auto root = json::readTolerant<SettingsFile>(in->readAll());
+    if (!root || root->drift_settings != 1)
         return tr("That file is not a Drift settings export.");
 
-    const QJsonObject values = root.value(QStringLiteral("values")).toObject();
     QSettings settings;
-    for (auto it = values.begin(); it != values.end(); ++it) {
+    for (auto it = root->values.begin(); it != root->values.end(); ++it) {
         if (!isMachineOrSecretSetting(it.key()))
-            settings.setValue(it.key(), it.value().toVariant());
+            settings.setValue(it.key(), it.value());
     }
     settings.sync();
     emit restartNoticeRequested(tr("Settings imported. Restart Drift to apply them all."));

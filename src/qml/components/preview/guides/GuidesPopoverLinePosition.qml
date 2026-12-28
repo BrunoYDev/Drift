@@ -4,11 +4,10 @@ import Drift
 Row {
     id: line
 
-    required property var item
+    required property guideItem item
     signal edited(real fraction)
 
     spacing: Theme.spacingSm
-    visible: line.item.kind === "v" || line.item.kind === "h"
 
     ThemedLabel {
         anchors.verticalCenter: parent.verticalCenter

@@ -6,6 +6,7 @@
 #include "core/project/Project.h"
 #include "core/project/Track.h"
 #include "core/base/ZipArchive.h"
+#include "core/interchange/ZipEntries.h"
 
 #include <QColor>
 #include <QDir>
@@ -40,8 +41,8 @@ QColor parseColorValue(const QJsonValue &val)
             double a = arr.size() >= 4 ? arr.at(3).toDouble() : 1.0;
             // Scale if in 0.0 - 1.0 range
             if (r <= 1.0 && g <= 1.0 && b <= 1.0) {
-                return QColor::fromRgbF(qBound(0.0, r, 1.0), qBound(0.0, g, 1.0),
-                                        qBound(0.0, b, 1.0), qBound(0.0, a, 1.0));
+                return QColor::fromRgbF(static_cast<float>(qBound(0.0, r, 1.0)), static_cast<float>(qBound(0.0, g, 1.0)),
+                                        static_cast<float>(qBound(0.0, b, 1.0)), static_cast<float>(qBound(0.0, a, 1.0)));
             }
             return QColor(qBound(0, static_cast<int>(r), 255),
                           qBound(0, static_cast<int>(g), 255),
@@ -82,11 +83,11 @@ void parseDefinitionJson(const QByteArray &jsonData, MogrtTemplate &tmpl)
     if (seqObj.contains(QStringLiteral("height")) && seqObj.value(QStringLiteral("height")).toInt() > 0)
         tmpl.height = seqObj.value(QStringLiteral("height")).toInt();
 
-    // FPS / Timebase
+    // FPS / Timebase. Clamped before the int cast: a double outside int's range is UB.
     if (seqObj.contains(QStringLiteral("fps")) && seqObj.value(QStringLiteral("fps")).toDouble() > 0)
-        tmpl.fps = qBound(1, static_cast<int>(seqObj.value(QStringLiteral("fps")).toDouble()), 120);
+        tmpl.fps = static_cast<int>(qBound(1.0, seqObj.value(QStringLiteral("fps")).toDouble(), 120.0));
     else if (seqObj.contains(QStringLiteral("framerate")) && seqObj.value(QStringLiteral("framerate")).toDouble() > 0)
-        tmpl.fps = qBound(1, static_cast<int>(seqObj.value(QStringLiteral("framerate")).toDouble()), 120);
+        tmpl.fps = static_cast<int>(qBound(1.0, seqObj.value(QStringLiteral("framerate")).toDouble(), 120.0));
 
     // Duration
     if (seqObj.contains(QStringLiteral("duration"))) {
@@ -238,7 +239,7 @@ bool isMogrtFile(const QString &filePath)
     if (!file.open(QIODevice::ReadOnly))
         return false;
 
-    const auto entries = drift::zip::readEntries(file, nullptr);
+    const auto entries = drift::zip::readEntries(file).value_or(QList<drift::zip::Entry>());
     for (const auto &e : entries) {
         if (e.path.endsWith(QLatin1String("definition.json"), Qt::CaseInsensitive)
             || e.path.endsWith(QLatin1String("manifest.json"), Qt::CaseInsensitive)) {
@@ -253,23 +254,19 @@ bool isMogrtData(const QByteArray &data)
     return drift::zip::looksLikeZip(data);
 }
 
-std::optional<MogrtTemplate> readTemplate(const QString &filePath,
-                                         const QString &destDir,
-                                         QString *error)
+Expected<MogrtTemplate> readTemplate(const QString &filePath, const QString &destDir)
 {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        if (error)
-            *error = QObject::tr("Cannot open file: %1").arg(filePath);
-        return std::nullopt;
+        return std::unexpected(QObject::tr("Cannot open file: %1").arg(filePath));
     }
 
-    const QList<drift::zip::Entry> entries = drift::zip::readEntries(file, error);
-    if (entries.isEmpty()) {
-        if (error && error->isEmpty())
-            *error = QObject::tr("MOGRT archive is empty or invalid");
-        return std::nullopt;
-    }
+    const auto zipEntries = drift::zip::readEntries(file);
+    if (!zipEntries)
+        return std::unexpected(zipEntries.error());
+    const QList<drift::zip::Entry> &entries = *zipEntries;
+    if (entries.isEmpty())
+        return std::unexpected(QObject::tr("MOGRT archive is empty or invalid"));
 
     QString extractRoot = destDir;
     if (extractRoot.isEmpty()) {
@@ -334,10 +331,137 @@ std::optional<MogrtTemplate> readTemplate(const QString &filePath,
     return tmpl;
 }
 
-bool applyTemplateToProject(const MogrtTemplate &tmpl,
-                            Project &project,
-                            TimeUs insertTimeUs,
-                            QString *error)
+Expected<> analyzeTemplate(const QString &path, MogrtTemplate *out, drift::interchange::InterchangeReport *report)
+{
+    using Severity = drift::interchange::InterchangeIssue::Severity;
+
+    const auto zipEntries = drift::interchange::readZipEntries(path, [](const QString &name) {
+        const QString fileName = QFileInfo(name).fileName();
+        return fileName.compare(QLatin1String("definition.json"), Qt::CaseInsensitive) == 0
+            || fileName.compare(QLatin1String("manifest.xml"), Qt::CaseInsensitive) == 0;
+    });
+    if (!zipEntries)
+        return std::unexpected(zipEntries.error());
+    const QList<drift::interchange::ZipEntryData> &metaEntries = *zipEntries;
+
+    // Names only: media and inner projects can be large, and nothing here needs their bytes.
+    bool hasPrproj = false;
+    int mediaCount = 0;
+    for (const QString &name : drift::interchange::zipEntryNames(path)) {
+        const QString ext = QFileInfo(name).suffix().toLower();
+        if (ext == QLatin1String("prproj"))
+            hasPrproj = true;
+        else if (isMediaExtension(ext))
+            mediaCount++;
+    }
+
+    MogrtTemplate tmpl;
+    tmpl.width = 0;
+    tmpl.height = 0;
+    tmpl.fps = 0;
+    tmpl.durationUs = 0;
+    tmpl.title = QFileInfo(path).completeBaseName();
+
+    QByteArray definitionJsonData;
+    QByteArray manifestXmlData;
+    for (const drift::interchange::ZipEntryData &entry : metaEntries) {
+        const QString fileName = QFileInfo(entry.name).fileName();
+        if (fileName.compare(QLatin1String("definition.json"), Qt::CaseInsensitive) == 0)
+            definitionJsonData = entry.data;
+        else
+            manifestXmlData = entry.data;
+    }
+
+    if (!definitionJsonData.isEmpty())
+        parseDefinitionJson(definitionJsonData, tmpl);
+    else if (!manifestXmlData.isEmpty())
+        parseManifestXml(manifestXmlData, tmpl);
+
+    if (report) {
+        report->formatId = QStringLiteral("mogrt");
+        if (definitionJsonData.isEmpty() && manifestXmlData.isEmpty()) {
+            report->add(Severity::Error, QStringLiteral("format"),
+                        QObject::tr("The archive has no definition.json or manifest.xml, so it is not a Premiere "
+                                    "motion graphics template."));
+        }
+        if (tmpl.width <= 0 || tmpl.height <= 0) {
+            report->add(Severity::Degraded, QStringLiteral("format"),
+                        QObject::tr("The template size was not found; 1920x1080 was assumed."));
+        }
+        if (tmpl.fps <= 0) {
+            report->add(Severity::Degraded, QStringLiteral("format"),
+                        QObject::tr("The template frame rate was not found; 30 fps was assumed."));
+        }
+        if (tmpl.durationUs <= 0) {
+            report->add(Severity::Degraded, QStringLiteral("format"),
+                        QObject::tr("The template duration was not found; 5 seconds was assumed."));
+        }
+    }
+    if (tmpl.width <= 0 || tmpl.height <= 0) {
+        tmpl.width = 1920;
+        tmpl.height = 1080;
+    }
+    if (tmpl.fps <= 0)
+        tmpl.fps = 30;
+    if (tmpl.durationUs <= 0)
+        tmpl.durationUs = 5000000;
+
+    bool hasText = false;
+    for (const MogrtProperty &p : tmpl.properties) {
+        if ((p.type == QLatin1String("text") || p.type == QLatin1String("string"))
+            && !p.stringValue.trimmed().isEmpty())
+            hasText = true;
+    }
+
+    if (report) {
+        if (hasPrproj) {
+            report->add(Severity::Degraded, QStringLiteral("nested"),
+                        QObject::tr("The bundled Premiere project is imported as tracks. Its effects, transitions "
+                                    "and keyframes are not reproduced."));
+            if (hasText) {
+                report->add(Severity::Dropped, QStringLiteral("text"),
+                            QObject::tr("Text properties are not applied when the template bundles a Premiere project."));
+            }
+            if (mediaCount > 0) {
+                report->add(Severity::Dropped, QStringLiteral("media"),
+                            QObject::tr("Media files are added to the bin only, not placed on the timeline."));
+            }
+        } else {
+            if (hasText) {
+                report->add(Severity::Degraded, QStringLiteral("text"),
+                            QObject::tr("Text is placed at a guessed position and size. The template's layout, "
+                                        "font weight and animation are not reproduced."));
+            }
+            for (const MogrtProperty &p : tmpl.properties) {
+                if (p.type == QLatin1String("text") || p.type == QLatin1String("string")
+                    || p.type == QLatin1String("color"))
+                    continue;
+                if (p.type == QLatin1String("image")) {
+                    report->add(Severity::Dropped, QStringLiteral("media"),
+                                QObject::tr("Image controls are not applied."), p.name);
+                } else {
+                    report->add(Severity::Dropped, QStringLiteral("effect"),
+                                QObject::tr("Controls of type \"%1\" are not applied.").arg(p.type), p.name);
+                }
+            }
+        }
+
+        report->add(Severity::Info, QStringLiteral("format"),
+                    QObject::tr("The template size and frame rate are applied only to an empty project."));
+        if (!hasPrproj && !hasText && mediaCount == 0) {
+            report->add(Severity::Error, QStringLiteral("format"),
+                        QObject::tr("The template has no text or media that this import can use."));
+        }
+    }
+
+    if (out)
+        *out = tmpl;
+    return {};
+}
+
+Expected<> applyTemplateToProject(const MogrtTemplate &tmpl,
+                                  Project &project,
+                                  TimeUs insertTimeUs)
 {
     // Check if the project currently has any clips
     bool hasExistingClips = false;
@@ -404,8 +528,7 @@ bool applyTemplateToProject(const MogrtTemplate &tmpl,
 
     // 3. If an inner Premiere project was bundled in the MOGRT, import its tracks
     if (!tmpl.prprojFilePath.isEmpty()) {
-        QString prprojError;
-        const auto prproj = drift::prproj::readProject(tmpl.prprojFilePath, &prprojError);
+        const auto prproj = drift::prproj::readProject(tmpl.prprojFilePath);
         if (prproj) {
             for (const Track &t : prproj->tracks()) {
                 Track copy = t;
@@ -416,15 +539,15 @@ bool applyTemplateToProject(const MogrtTemplate &tmpl,
                 project.tracks().append(copy);
             }
             project.ensureTrackIds();
-            return true;
+            return {};
         }
     }
 
     // 4. Instantiate visual and text clips on timeline
     // Find or create video track for background/overlay graphics
-    int visualTrackIdx = -1;
-    int textTrackIdx = -1;
-    int audioTrackIdx = -1;
+    qsizetype visualTrackIdx = -1;
+    qsizetype textTrackIdx = -1;
+    qsizetype audioTrackIdx = -1;
 
     for (int i = 0; i < project.tracks().size(); ++i) {
         if (project.tracks().at(i).type == TrackType::Video) {
@@ -538,14 +661,14 @@ bool applyTemplateToProject(const MogrtTemplate &tmpl,
             ? (project.height() * 0.38)
             : (project.height() * 0.35 + textIndex * 70);
         textClip.frameH = project.height() * 0.25;
-        textClip.positionY.setKeyframe(0, yPos + textClip.frameH / 2.0);
+        textClip.positionY.setStaticValue(yPos + textClip.frameH / 2.0);
 
         project.tracks()[textTrackIdx].clips.append(textClip);
         textIndex++;
     }
 
     project.ensureTrackIds();
-    return true;
+    return {};
 }
 
 } // namespace drift::mogrt

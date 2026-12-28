@@ -1,5 +1,5 @@
 #include "engine/encode/proxies/ReverseProxyCache.h"
-#include "core/base/CacheRoot.h"
+#include "core/storage/StorageManager.h"
 #include "engine/decode/readers/ClipReaderPool.h"
 
 #include <QDateTime>
@@ -13,6 +13,9 @@
 #include <QSet>
 #include <QStandardPaths>
 #include <QUuid>
+
+#include <iterator>
+#include <utility>
 
 namespace drift {
 
@@ -106,7 +109,7 @@ void ReverseProxyCache::insert(const QString &sourcePath, TimeUs coverInUs, Time
     QList<Entry> &list = m_entries[info.absoluteFilePath()];
     // A new render supersedes any older one it fully covers — keeping both would leave a large
     // file on disk that lookup can never prefer.
-    for (int i = list.size() - 1; i >= 0; --i) {
+    for (qsizetype i = list.size() - 1; i >= 0; --i) {
         const Entry &old = list.at(i);
         if (old.sourceMtimeMs != entry.sourceMtimeMs || old.sourceSize != entry.sourceSize
             || (!old.preview && entry.coverInUs <= old.coverInUs
@@ -162,7 +165,7 @@ void ReverseProxyCache::insertPreview(const QString &sourcePath, int shortSide,
     QList<Entry> &list = m_entries[info.absoluteFilePath()];
     // One preview proxy per source: a proxy at another size is dead weight once the setting
     // moved, and a stale-source entry of either kind can never be read again.
-    for (int i = list.size() - 1; i >= 0; --i) {
+    for (qsizetype i = list.size() - 1; i >= 0; --i) {
         const Entry &old = list.at(i);
         if (old.preview || old.sourceMtimeMs != entry.sourceMtimeMs
             || old.sourceSize != entry.sourceSize) {
@@ -186,7 +189,7 @@ void ReverseProxyCache::removePreview(const QString &sourcePath)
         if (it == m_entries.end())
             return;
         QList<Entry> &list = it.value();
-        for (int i = list.size() - 1; i >= 0; --i) {
+        for (qsizetype i = list.size() - 1; i >= 0; --i) {
             if (list.at(i).preview) {
                 removed.append(list.at(i).proxyPath);
                 list.removeAt(i);
@@ -246,7 +249,7 @@ void ReverseProxyCache::addReversedSidecar(const QString &sourcePath, TimeUs cov
     QStringList superseded;
     updateSidecars(sourcePath, [&](Sidecars &set) {
         // Same rule as insert(): a render that fully covers an older one makes it dead weight.
-        for (int i = set.reversed.size() - 1; i >= 0; --i) {
+        for (qsizetype i = set.reversed.size() - 1; i >= 0; --i) {
             const Sidecars::Reversed &old = set.reversed.at(i);
             if (old.path == path) {
                 set.reversed.removeAt(i);
@@ -357,7 +360,7 @@ void ReverseProxyCache::load()
     if (!settings.value(purgedKey, false).toBool()) {
         for (auto it = m_entries.begin(); it != m_entries.end();) {
             QList<Entry> &list = it.value();
-            for (int i = list.size() - 1; i >= 0; --i) {
+            for (qsizetype i = list.size() - 1; i >= 0; --i) {
                 if (list.at(i).preview) {
                     QFile::remove(list.at(i).proxyPath);
                     list.removeAt(i);
@@ -409,7 +412,7 @@ void ReverseProxyCache::sweep(qint64 maxBytes)
     QMutexLocker lock(&m_mutex);
     for (auto it = m_entries.begin(); it != m_entries.end();) {
         QList<Entry> &list = it.value();
-        for (int i = list.size() - 1; i >= 0; --i) {
+        for (qsizetype i = list.size() - 1; i >= 0; --i) {
             if (removed.contains(QFileInfo(list.at(i).proxyPath).absoluteFilePath()))
                 list.removeAt(i);
         }
@@ -419,6 +422,42 @@ void ReverseProxyCache::sweep(qint64 maxBytes)
             ++it;
     }
     saveLocked();
+}
+
+qint64 ReverseProxyCache::clear(const QDateTime &before, QStringList *failed)
+{
+    const QString dirPath = reverseCacheDir();
+    if (dirPath.isEmpty())
+        return 0;
+    QFileInfoList doomed = QDir(dirPath).entryInfoList(QDir::Files | QDir::Hidden | QDir::NoSymLinks);
+    doomed.removeIf([&before](const QFileInfo &file) {
+        return file.fileName() == QLatin1String("index.json") || file.lastModified() >= before;
+    });
+    QSet<QString> paths;
+    for (const QFileInfo &file : std::as_const(doomed))
+        paths.insert(file.absoluteFilePath());
+    {
+        QMutexLocker lock(&m_mutex);
+        for (auto it = m_entries.begin(); it != m_entries.end();) {
+            it->removeIf([&paths](const Entry &entry) {
+                return paths.contains(QFileInfo(entry.proxyPath).absoluteFilePath());
+            });
+            it = it->isEmpty() ? m_entries.erase(it) : std::next(it);
+        }
+        saveLocked();
+    }
+    // Outside m_mutex, as in removePreview.
+    qint64 freed = 0;
+    for (const QFileInfo &file : std::as_const(doomed)) {
+        const QString path = file.absoluteFilePath();
+        const qint64 size = file.size();
+        ClipReaderPool::instance().releasePath(path);
+        if (QFile::remove(path))
+            freed += size;
+        else if (failed)
+            failed->append(path);
+    }
+    return freed;
 }
 
 VideoRead resolveVideoRead(const Clip &clip, TimeUs timelineUs, bool allowPreviewProxy)
@@ -471,28 +510,22 @@ QString reverseCacheDir()
     //
     // Memoized so the one-time legacy cleanup below runs once per process rather than per call.
     static const QString dir = [] {
-        const QString base = drift::cacheRoot();
-        if (base.isEmpty())
+        const QString path = storage::dir(storage::Location::Reversed);
+        if (path.isEmpty())
             return QString();
-        const QString path = QDir(base).filePath(QStringLiteral("reversed"));
         QDir().mkpath(path);
         // Proxies written by an older build sit in the files dir along with the index that names
         // them by absolute path. Moving the files would leave every one of those paths dangling —
         // orphans that only the byte budget would ever reclaim — so drop the tree instead. The
         // cost is re-rendering an already-reversed clip; nothing here is project content.
-        const QString legacy = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        const QString legacy = storage::dir(storage::Location::AppDataRoot);
         if (!legacy.isEmpty())
             QDir(QDir(legacy).filePath(QStringLiteral("reversed"))).removeRecursively();
         return path;
     }();
     return dir;
 #else
-    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    if (base.isEmpty())
-        return {};
-    const QString dir = QDir(base).filePath(QStringLiteral("reversed"));
-    QDir().mkpath(dir);
-    return dir;
+    return storage::ensureDir(storage::Location::Reversed);
 #endif
 }
 

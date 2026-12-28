@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/base/Expected.h"
+
 #include <QByteArray>
 #include <QList>
 #include <QString>
@@ -43,11 +45,9 @@ struct StickerPackImportResult
     QString error; // empty on success
 };
 
-QString userStickerPacksDir();
-
 // Replaces an earlier import of the same name.
 StickerPackImportResult importStickerPackFromZip(const QString &zipPath, const QString &destRoot);
 StickerPackImportResult importStickerPackFromDirectory(const QString &dirPath, const QString &destRoot);
 
 // Only touches packs this importer wrote (pack.json with "custom": true).
-bool removeUserStickerPack(const QString &packId, QString *error, const QString &destRoot);
+[[nodiscard]] Expected<> removeUserStickerPack(const QString &packId, const QString &destRoot);

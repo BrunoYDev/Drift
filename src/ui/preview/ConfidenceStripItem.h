@@ -5,6 +5,7 @@
 #include <QColor>
 #include <QPointer>
 #include <QQuickItem>
+#include <QtQml/qqmlregistration.h>
 
 // A tracker's confidence over its clip: one colour run per stretch of buckets (none, bad, warn,
 // good), buckets about 3 px wide. Addressed by clip id, so a mask row can show the strip of the
@@ -12,15 +13,16 @@
 class ConfidenceStripItem : public QQuickItem
 {
     Q_OBJECT
+    QML_ELEMENT
 
-    Q_PROPERTY(QObject *tracking READ tracking WRITE setTracking NOTIFY trackingChanged)
-    Q_PROPERTY(QString clipId READ clipId WRITE setClipId NOTIFY clipIdChanged)
-    Q_PROPERTY(QString trackerId READ trackerId WRITE setTrackerId NOTIFY trackerIdChanged)
-    Q_PROPERTY(double minConfidence READ minConfidence WRITE setMinConfidence NOTIFY minConfidenceChanged)
-    Q_PROPERTY(QColor emptyColor MEMBER m_empty NOTIFY colorsChanged)
-    Q_PROPERTY(QColor goodColor MEMBER m_good NOTIFY colorsChanged)
-    Q_PROPERTY(QColor warnColor MEMBER m_warn NOTIFY colorsChanged)
-    Q_PROPERTY(QColor badColor MEMBER m_bad NOTIFY colorsChanged)
+    Q_PROPERTY(QObject *tracking READ tracking WRITE setTracking NOTIFY trackingChanged FINAL)
+    Q_PROPERTY(QString clipId READ clipId WRITE setClipId NOTIFY clipIdChanged FINAL)
+    Q_PROPERTY(QString trackerId READ trackerId WRITE setTrackerId NOTIFY trackerIdChanged FINAL)
+    Q_PROPERTY(double minConfidence READ minConfidence WRITE setMinConfidence NOTIFY minConfidenceChanged FINAL)
+    Q_PROPERTY(QColor emptyColor MEMBER m_empty NOTIFY colorsChanged FINAL)
+    Q_PROPERTY(QColor goodColor MEMBER m_good NOTIFY colorsChanged FINAL)
+    Q_PROPERTY(QColor warnColor MEMBER m_warn NOTIFY colorsChanged FINAL)
+    Q_PROPERTY(QColor badColor MEMBER m_bad NOTIFY colorsChanged FINAL)
 
 public:
     explicit ConfidenceStripItem(QQuickItem *parent = nullptr);
