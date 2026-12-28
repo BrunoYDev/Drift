@@ -26,7 +26,14 @@ flatpak-builder --show-manifest flatpak/org.cutwire.Drift.HdrLab.yml >/dev/null
 app="$RUNNER_TEMP/hdrlab-build";repo="$RUNNER_TEMP/hdrlab-repo";state="$RUNNER_TEMP/flatpak-state"
 mkdir -p "$state/ccache"
 CCACHE_DIR="$state/ccache" ccache --max-size=1500M
-flatpak-builder --user --force-clean --keep-build-dirs --ccache --jobs=2 --state-dir="$state" --install-deps-from=flathub --repo="$repo" "$app" flatpak/org.cutwire.Drift.HdrLab.yml
+flatpak-builder --user --arch=x86_64 --default-branch=stable --force-clean --keep-build-dirs --ccache --jobs=2 --state-dir="$state" --install-deps-from=flathub --repo="$repo" "$app" flatpak/org.cutwire.Drift.HdrLab.yml
+# Check the published ref immediately, before spending time on runtime regression.
+ref=app/org.cutwire.Drift.HdrLab/x86_64/stable
+if ! test -s "$repo/refs/heads/$ref"; then
+    echo "Missing mandatory Flatpak ref: $ref" >&2
+    find "$repo/refs/heads" -type f -printf "%P\n" >&2
+    exit 1
+fi
 bs=$(find "$state/build" -mindepth 1 -maxdepth 1 -type d -name 'drift-*' | head -1)
 test -n "$bs";test -x "$bs/build/tests/tst_hdrcompositor"
 # Run the complete candidate CTest inventory inside the same SDK on Xvfb/llvmpipe.

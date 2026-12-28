@@ -5,6 +5,8 @@ app='org.cutwire.Drift.HdrLab'
 m=yaml.safe_load((src/'flatpak/org.cutwire.Drift.yml').read_text())
 if m['app-id']!='org.cutwire.Drift' or m['command']!='drift':raise ValueError('Unexpected upstream identity')
 m['app-id']=app;m['command']='drift-hdrlab'
+# Match the installed app, signed release protocol and bundle export explicitly.
+m['branch']='stable'
 drift=next(x for x in m['modules'] if isinstance(x,dict) and x.get('name')=='drift')
 commands=drift['build-commands']
 idx=next(i for i,c in enumerate(commands) if c.startswith('cmake -S . -B build '))
