@@ -86,9 +86,20 @@ jobs:
       - name: Install Linux build tools
         run: |
           sudo apt-get update -o Acquire::Retries=3
-          sudo apt-get install -y flatpak flatpak-builder appstream desktop-file-utils libarchive-tools python3-yaml xvfb xauth
+          sudo apt-get install -y flatpak flatpak-builder appstream desktop-file-utils libarchive-tools python3-yaml xvfb xauth ccache
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           df -h /
+      - name: Cache Flatpak runtimes
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.local/share/flatpak
+          key: hdrlab-flatpak-runtimes-x86_64-${{ hashFiles('source/flatpak/org.cutwire.Drift.yml') }}
+      - name: Cache compiler objects
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/flatpak-state/ccache
+          key: hdrlab-ccache-x86_64-${{ needs.plan.outputs.candidate }}
+          restore-keys: hdrlab-ccache-x86_64-
       - name: Compile and validate candidate
         env:
           GH_TOKEN: ${{ github.token }}

@@ -16,13 +16,17 @@ cp -r "$RUNNER_TEMP/drift-addons/staging/fonts-essentials/fonts" fonts
 cp -r "$RUNNER_TEMP/drift-addons/staging/stickers-harmonyos/emoji-font" emoji-fonts
 test -f fonts/anton/Anton-400.ttf
 mkdir -p "$RUNNER_TEMP/models"
-gh release download packages -R CutWire-Studios/Drift-Addons -D "$RUNNER_TEMP/models" -p deepfilternet.v3-1.0.0.driftpkg -p silero.vad-1.0.0.driftpkg
+gh release download packages -R CutWire-Studios/Drift-Addons -D "$RUNNER_TEMP/models" -p deepfilternet.v3-1.0.0.driftpkg -p silero.vad-1.0.0.driftpkg -p onnxruntime.cpu.linux-x64-1.0.0.driftpkg
 python3 scripts/unpack-driftpkg.py "$RUNNER_TEMP/models/deepfilternet.v3-1.0.0.driftpkg" "$src"
 python3 scripts/unpack-driftpkg.py "$RUNNER_TEMP/models/silero.vad-1.0.0.driftpkg" "$RUNNER_TEMP/drift-addons/staging/silero-vad"
+python3 scripts/unpack-driftpkg.py "$RUNNER_TEMP/models/onnxruntime.cpu.linux-x64-1.0.0.driftpkg" "$RUNNER_TEMP/ort-fixture"
+test -s "$RUNNER_TEMP/ort-fixture/runtime/lib/libonnxruntime.so"
 python3 "$automation/packaging/hdrlab/ci/make-manifest.py" "$src" "$version" "$commit" "$tree"
 flatpak-builder --show-manifest flatpak/org.cutwire.Drift.HdrLab.yml >/dev/null
 app="$RUNNER_TEMP/hdrlab-build";repo="$RUNNER_TEMP/hdrlab-repo";state="$RUNNER_TEMP/flatpak-state"
-flatpak-builder --user --force-clean --keep-build-dirs --jobs=2 --state-dir="$state" --install-deps-from=flathub --repo="$repo" "$app" flatpak/org.cutwire.Drift.HdrLab.yml
+mkdir -p "$state/ccache"
+CCACHE_DIR="$state/ccache" ccache --max-size=1500M
+flatpak-builder --user --force-clean --keep-build-dirs --ccache --jobs=2 --state-dir="$state" --install-deps-from=flathub --repo="$repo" "$app" flatpak/org.cutwire.Drift.HdrLab.yml
 bs=$(find "$state/build" -mindepth 1 -maxdepth 1 -type d -name 'drift-*' | head -1)
 test -n "$bs";test -x "$bs/build/tests/tst_hdrcompositor"
 # Run the complete candidate CTest inventory inside the same SDK on Xvfb/llvmpipe.
@@ -31,7 +35,7 @@ Xvfb :91 -screen 0 1280x1024x24 -nolisten tcp -ac > "$out/xvfb.log" 2>&1 &
 xpid=$!;trap 'kill "$xpid" 2>/dev/null || true' EXIT
 export DISPLAY=:91
 for i in $(seq 1 50);do [[ -S /tmp/.X11-unix/X91 ]] && break;sleep .1;done
-sdk=(flatpak build --metadata=metadata --socket=x11 --share=network --device=dri --bind-mount="/run/build/drift=$bs" --bind-mount="/run/build/drift-addons=$RUNNER_TEMP/drift-addons" --build-dir=/run/build/drift --env=QT_QPA_PLATFORM=xcb --env=LIBGL_ALWAYS_SOFTWARE=1 "$app")
+sdk=(flatpak build --metadata=metadata --socket=x11 --share=network --device=dri --bind-mount="/run/build/drift=$bs" --bind-mount="/run/build/drift-addons=$RUNNER_TEMP/drift-addons" --bind-mount="/run/hdrlab-ort=$RUNNER_TEMP/ort-fixture" --env=DRIFT_ONNXRUNTIME_DIR=/run/hdrlab-ort/runtime --build-dir=/run/build/drift --env=QT_QPA_PLATFORM=xcb --env=LIBGL_ALWAYS_SOFTWARE=1 "$app")
 "${sdk[@]}" ctest --test-dir build -N > "$out/test-inventory.log"
 for test in HdrColorMath HdrMetadata HdrDecode HdrCompositor HdrExport;do grep -E "Test +#[0-9]+: $test$" "$out/test-inventory.log";done
 "${sdk[@]}" ctest --test-dir build --output-on-failure -j1 --timeout 420 | tee "$out/regression.log"
